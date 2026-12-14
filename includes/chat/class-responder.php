@@ -263,7 +263,8 @@ final class AICXA_Responder {
 				$vals[]  = $like;
 			}
 		}
-		$more = (array) $wpdb->get_results( $wpdb->prepare( "SELECT {$cols} FROM {$c} c INNER JOIN {$k} k ON k.id = c.knowledge_id WHERE {$where} AND (" . implode( ' OR ', $likes ) . ') LIMIT 200', $vals ) );
+		// The OR-list holds one %s placeholder per value in $vals.
+		$more = (array) $wpdb->get_results( $wpdb->prepare( "SELECT {$cols} FROM {$c} c INNER JOIN {$k} k ON k.id = c.knowledge_id WHERE {$where} AND (" . implode( ' OR ', $likes ) . ') LIMIT 200', $vals ) ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- placeholders are in the imploded OR-list.
 		// phpcs:enable
 
 		$by_id = array();
@@ -324,7 +325,7 @@ final class AICXA_Responder {
 		$needed = count( $terms ) <= 2 ? ( $scored[0]['title'] ? 0.5 : 1.0 ) : 0.6;
 		$best   = null;
 		if ( $scored[0]['coverage'] >= $needed ) {
-			$row  = $scored[0]['row'];
+			$row     = $scored[0]['row'];
 			$parts   = explode( ' › ', (string) $row->heading_path );
 			$heading = trim( (string) end( $parts ) );
 			$snippet = self::snippet( (string) $row->content, $terms );

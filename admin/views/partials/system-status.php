@@ -17,7 +17,7 @@ foreach ( $aicxa_report as $aicxa_entry ) {
 	$aicxa_healthy = $aicxa_healthy && $aicxa_entry['ok'];
 }
 
-$aicxa_env = array(
+$aicxa_env      = array(
 	__( 'Plugin version', 'ai-customer-experience' )       => AICXA_VERSION,
 	__( 'Database schema version', 'ai-customer-experience' ) => (string) get_option( AICXA_Database::OPTION_DB_VERSION, '—' ),
 	__( 'WordPress version', 'ai-customer-experience' )    => $wp_version,
@@ -42,7 +42,11 @@ $aicxa_upd      = AICXA_Updater::status();
 			?>
 		</p>
 		<?php if ( ! empty( $aicxa_db_error['errors'] ) ) : ?>
-			<ul><?php foreach ( (array) $aicxa_db_error['errors'] as $aicxa_err ) : ?><li><code><?php echo esc_html( $aicxa_err ); ?></code></li><?php endforeach; ?></ul>
+			<ul>
+			<?php
+			foreach ( (array) $aicxa_db_error['errors'] as $aicxa_err ) :
+				?>
+				<li><code><?php echo esc_html( $aicxa_err ); ?></code></li><?php endforeach; ?></ul>
 		<?php endif; ?>
 	</div>
 <?php endif; ?>

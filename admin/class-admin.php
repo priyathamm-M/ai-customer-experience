@@ -467,12 +467,12 @@ final class AICXA_Admin {
 			AICXA_Admin_Knowledge::notices( $count ),
 			AICXA_Admin_Crm::notices( $count ),
 			array(
-				'migration_retried'     => array( 'success', __( 'Migration check finished. See the result below.', 'ai-customer-experience' ) ),
-				'legacy_cleaned'        => array( 'success', __( 'Legacy data from plugin version 0.2 and earlier was removed.', 'ai-customer-experience' ) ),
-				'legacy_cleanup_failed' => array( 'error', __( 'Legacy data was not removed because the migration could not be verified.', 'ai-customer-experience' ) ),
-				'legacy_synced'         => array( 'success', __( 'Changes from the legacy data were copied.', 'ai-customer-experience' ) ),
-				'legacy_sync_failed'    => array( 'error', __( 'Legacy changes could not be copied.', 'ai-customer-experience' ) ),
-				'updates_checked'       => array( 'success', __( 'Update check finished. See the result below.', 'ai-customer-experience' ) ),
+				'migration_retried'      => array( 'success', __( 'Migration check finished. See the result below.', 'ai-customer-experience' ) ),
+				'legacy_cleaned'         => array( 'success', __( 'Legacy data from plugin version 0.2 and earlier was removed.', 'ai-customer-experience' ) ),
+				'legacy_cleanup_failed'  => array( 'error', __( 'Legacy data was not removed because the migration could not be verified.', 'ai-customer-experience' ) ),
+				'legacy_synced'          => array( 'success', __( 'Changes from the legacy data were copied.', 'ai-customer-experience' ) ),
+				'legacy_sync_failed'     => array( 'error', __( 'Legacy changes could not be copied.', 'ai-customer-experience' ) ),
+				'updates_checked'        => array( 'success', __( 'Update check finished. See the result below.', 'ai-customer-experience' ) ),
 				'updates_not_configured' => array( 'warning', __( 'Update checks are not configured: no GitHub repository is set.', 'ai-customer-experience' ) ),
 			)
 		);

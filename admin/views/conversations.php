@@ -62,10 +62,36 @@ if ( $aicxa_conv_id ) :
 					continue;
 				}
 				?>
-				<a class="button" href="<?php echo esc_url( AICXA_Admin_Crm::action_url( 'aicxa_conversation_action', array( 'id' => $aicxa_conv_id, 'task' => $aicxa_task ), $aicxa_here ) ); ?>"><?php echo esc_html( $aicxa_label ); ?></a>
+				<a class="button" href="
+				<?php
+				echo esc_url(
+					AICXA_Admin_Crm::action_url(
+						'aicxa_conversation_action',
+						array(
+							'id'   => $aicxa_conv_id,
+							'task' => $aicxa_task,
+						),
+						$aicxa_here
+					)
+				);
+				?>
+										"><?php echo esc_html( $aicxa_label ); ?></a>
 			<?php endforeach; ?>
 			<?php if ( current_user_can( AICXA_Capabilities::MANAGE ) ) : ?>
-				<a class="button aicxa-button-danger" href="<?php echo esc_url( AICXA_Admin_Crm::action_url( 'aicxa_conversation_action', array( 'id' => $aicxa_conv_id, 'task' => 'delete' ), $aicxa_here ) ); ?>" data-aicxa-confirm="<?php esc_attr_e( 'Delete this conversation and all its messages? This cannot be undone.', 'ai-customer-experience' ); ?>"><?php esc_html_e( 'Delete', 'ai-customer-experience' ); ?></a>
+				<a class="button aicxa-button-danger" href="
+				<?php
+				echo esc_url(
+					AICXA_Admin_Crm::action_url(
+						'aicxa_conversation_action',
+						array(
+							'id'   => $aicxa_conv_id,
+							'task' => 'delete',
+						),
+						$aicxa_here
+					)
+				);
+				?>
+															" data-aicxa-confirm="<?php esc_attr_e( 'Delete this conversation and all its messages? This cannot be undone.', 'ai-customer-experience' ); ?>"><?php esc_html_e( 'Delete', 'ai-customer-experience' ); ?></a>
 			<?php endif; ?>
 		</div>
 	</section>
@@ -90,7 +116,7 @@ if ( $aicxa_conv_id ) :
 						<?php if ( 'contact' === $aicxa_m->message_type ) : ?>
 							<span class="aicxa-pill aicxa-pill--lead-new"><?php esc_html_e( 'Contact form', 'ai-customer-experience' ); ?></span>
 						<?php endif; ?>
-						<time class="aicxa-muted aicxa-small" datetime="<?php echo esc_attr( mysql_to_rfc3339( $aicxa_m->created_at ) ); ?>"><?php echo esc_html( AICXA_Admin::format_datetime( $aicxa_m->created_at ) ); ?></time>
+						<?php /* phpcs:ignore PHPCompatibility.Extensions.RemovedExtensions -- mysql_to_rfc3339() is a WordPress function. */ ?><time class="aicxa-muted aicxa-small" datetime="<?php echo esc_attr( mysql_to_rfc3339( $aicxa_m->created_at ) ); ?>"><?php echo esc_html( AICXA_Admin::format_datetime( $aicxa_m->created_at ) ); ?></time>
 					</header>
 					<div class="aicxa-msg__body"><?php echo nl2br( esc_html( $aicxa_m->message_content ) ); ?></div>
 					<?php if ( ! empty( $aicxa_meta['contact'] ) && is_array( $aicxa_meta['contact'] ) ) : ?>

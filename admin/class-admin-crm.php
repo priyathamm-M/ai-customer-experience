@@ -95,20 +95,20 @@ final class AICXA_Admin_Crm {
 	 */
 	public static function notices( $count ) {
 		return array(
-			'visitor_saved'        => array( 'success', __( 'Visitor details saved.', 'ai-customer-experience' ) ),
+			'visitor_saved'         => array( 'success', __( 'Visitor details saved.', 'ai-customer-experience' ) ),
 			/* translators: %d: number of visitors. */
-			'visitors_updated'     => array( 'success', sprintf( _n( '%d visitor updated.', '%d visitors updated.', $count, 'ai-customer-experience' ), $count ) ),
+			'visitors_updated'      => array( 'success', sprintf( _n( '%d visitor updated.', '%d visitors updated.', $count, 'ai-customer-experience' ), $count ) ),
 			/* translators: %d: number of visitors. */
-			'visitors_deleted'     => array( 'success', sprintf( _n( '%d visitor and their conversations were deleted.', '%d visitors and their conversations were deleted.', $count, 'ai-customer-experience' ), $count ) ),
+			'visitors_deleted'      => array( 'success', sprintf( _n( '%d visitor and their conversations were deleted.', '%d visitors and their conversations were deleted.', $count, 'ai-customer-experience' ), $count ) ),
 			/* translators: %d: number of conversations. */
 			'conversations_updated' => array( 'success', sprintf( _n( '%d conversation updated.', '%d conversations updated.', $count, 'ai-customer-experience' ), $count ) ),
 			/* translators: %d: number of conversations. */
 			'conversations_deleted' => array( 'success', sprintf( _n( '%d conversation deleted.', '%d conversations deleted.', $count, 'ai-customer-experience' ), $count ) ),
-			'note_added'           => array( 'success', __( 'Note added.', 'ai-customer-experience' ) ),
-			'note_deleted'         => array( 'success', __( 'Note deleted.', 'ai-customer-experience' ) ),
-			'note_empty'           => array( 'error', __( 'The note is empty.', 'ai-customer-experience' ) ),
-			'invalid_email'        => array( 'error', __( 'The email address is not valid; the other details were saved.', 'ai-customer-experience' ) ),
-			'nothing_selected'     => array( 'error', __( 'Select at least one item and an action.', 'ai-customer-experience' ) ),
+			'note_added'            => array( 'success', __( 'Note added.', 'ai-customer-experience' ) ),
+			'note_deleted'          => array( 'success', __( 'Note deleted.', 'ai-customer-experience' ) ),
+			'note_empty'            => array( 'error', __( 'The note is empty.', 'ai-customer-experience' ) ),
+			'invalid_email'         => array( 'error', __( 'The email address is not valid; the other details were saved.', 'ai-customer-experience' ) ),
+			'nothing_selected'      => array( 'error', __( 'Select at least one item and an action.', 'ai-customer-experience' ) ),
 		);
 	}
 
@@ -117,14 +117,14 @@ final class AICXA_Admin_Crm {
 	 *
 	 * @param string $action admin-post action.
 	 * @param array  $args   Query args.
-	 * @param string $return Return URL.
+	 * @param string $return_url Return URL.
 	 * @return string
 	 */
-	public static function action_url( $action, array $args, $return ) {
+	public static function action_url( $action, array $args, $return_url ) {
 		$args = array_merge(
 			array(
 				'action' => $action,
-				'return' => rawurlencode( $return ),
+				'return' => rawurlencode( $return_url ),
 			),
 			$args
 		);
@@ -133,6 +133,13 @@ final class AICXA_Admin_Crm {
 	}
 
 	/* ------------------------------------------------------------------ */
+
+	/*
+	 * Every handler below calls self::gate() (capability check + check_admin_referer())
+	 * before it uses any submitted value. Only the object ID is read first, to
+	 * build the nonce action name; it is cast with absint().
+	 */
+	// phpcs:disable WordPress.Security.NonceVerification
 
 	/**
 	 * Saves contact details, lead status and visitor status.
@@ -309,6 +316,8 @@ final class AICXA_Admin_Crm {
 		self::back( $ok ? 'note_deleted' : 'nothing_selected', 0, 'visitor' === $type ? 'aicxa-visitors' : 'aicxa-conversations' );
 	}
 
+	// phpcs:enable WordPress.Security.NonceVerification
+
 	/* ------------------------------------------------------------------ */
 
 	/**
@@ -316,10 +325,10 @@ final class AICXA_Admin_Crm {
 	 *
 	 * @param string $type   visitor|conversation.
 	 * @param int    $id     Object ID.
-	 * @param string $return Return URL.
+	 * @param string $return_url Return URL.
 	 * @return void
 	 */
-	public static function render_notes( $type, $id, $return ) {
+	public static function render_notes( $type, $id, $return_url ) {
 		$notes = AICXA_Notes::for_object( $type, $id );
 		?>
 		<section class="aicxa-card aicxa-notes">
@@ -331,7 +340,7 @@ final class AICXA_Admin_Crm {
 				<input type="hidden" name="action" value="aicxa_note_add">
 				<input type="hidden" name="object_type" value="<?php echo esc_attr( $type ); ?>">
 				<input type="hidden" name="object_id" value="<?php echo esc_attr( $id ); ?>">
-				<input type="hidden" name="return" value="<?php echo esc_attr( $return ); ?>">
+				<input type="hidden" name="return" value="<?php echo esc_attr( $return_url ); ?>">
 				<?php wp_nonce_field( 'aicxa_note_add_' . $type . '_' . $id ); ?>
 				<label class="screen-reader-text" for="aicxa-note-<?php echo esc_attr( $type ); ?>"><?php esc_html_e( 'New note', 'ai-customer-experience' ); ?></label>
 				<textarea id="aicxa-note-<?php echo esc_attr( $type ); ?>" name="note" rows="3" class="large-text" maxlength="5000" placeholder="<?php esc_attr_e( 'Add a note…', 'ai-customer-experience' ); ?>"></textarea>
@@ -345,7 +354,21 @@ final class AICXA_Admin_Crm {
 							<div class="aicxa-note-list__text"><?php echo nl2br( esc_html( $note->note ) ); ?></div>
 							<div class="aicxa-muted aicxa-small">
 								<?php echo esc_html( ( $author ? $author->display_name : __( 'Unknown user', 'ai-customer-experience' ) ) . ' · ' . AICXA_Admin::format_datetime( $note->created_at ) ); ?>
-								· <a class="aicxa-link-danger" href="<?php echo esc_url( self::action_url( 'aicxa_note_delete', array( 'id' => (int) $note->id, 'object_type' => $type, 'object_id' => $id ), $return ) ); ?>" data-aicxa-confirm="<?php esc_attr_e( 'Delete this note?', 'ai-customer-experience' ); ?>"><?php esc_html_e( 'Delete', 'ai-customer-experience' ); ?></a>
+								· <a class="aicxa-link-danger" href="
+								<?php
+								echo esc_url(
+									self::action_url(
+										'aicxa_note_delete',
+										array(
+											'id'          => (int) $note->id,
+											'object_type' => $type,
+											'object_id'   => $id,
+										),
+										$return_url
+									)
+								);
+								?>
+																		" data-aicxa-confirm="<?php esc_attr_e( 'Delete this note?', 'ai-customer-experience' ); ?>"><?php esc_html_e( 'Delete', 'ai-customer-experience' ); ?></a>
 							</div>
 						</li>
 					<?php endforeach; ?>

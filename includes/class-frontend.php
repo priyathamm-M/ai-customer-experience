@@ -156,9 +156,9 @@ final class AICXA_Frontend {
 		$avatar = $s['avatar_id'] ? wp_get_attachment_image_url( (int) $s['avatar_id'], 'thumbnail' ) : '';
 
 		$config = array(
-			'version'   => AICXA_VERSION,
-			'css'       => AICXA_PLUGIN_URL . 'public/css/widget.css?ver=' . rawurlencode( AICXA_VERSION ),
-			'endpoints' => array(
+			'version'    => AICXA_VERSION,
+			'css'        => AICXA_PLUGIN_URL . 'public/css/widget.css?ver=' . rawurlencode( AICXA_VERSION ),
+			'endpoints'  => array(
 				'session' => rest_url( AICXA_Chat_Api::NS . '/chat/session' ),
 				'message' => rest_url( AICXA_Chat_Api::NS . '/chat/message' ),
 				'contact' => rest_url( AICXA_Chat_Api::NS . '/chat/contact' ),

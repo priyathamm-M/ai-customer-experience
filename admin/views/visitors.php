@@ -53,7 +53,20 @@ if ( $aicxa_visitor_id ) :
 		</div>
 		<?php if ( current_user_can( AICXA_Capabilities::MANAGE ) ) : ?>
 			<div class="aicxa-actions">
-				<a class="button aicxa-button-danger" href="<?php echo esc_url( AICXA_Admin_Crm::action_url( 'aicxa_visitor_action', array( 'id' => $aicxa_visitor_id, 'task' => 'delete' ), $aicxa_here ) ); ?>" data-aicxa-confirm="<?php esc_attr_e( 'Delete this visitor with all their conversations, messages, activity and notes? This cannot be undone.', 'ai-customer-experience' ); ?>"><?php esc_html_e( 'Delete visitor', 'ai-customer-experience' ); ?></a>
+				<a class="button aicxa-button-danger" href="
+				<?php
+				echo esc_url(
+					AICXA_Admin_Crm::action_url(
+						'aicxa_visitor_action',
+						array(
+							'id'   => $aicxa_visitor_id,
+							'task' => 'delete',
+						),
+						$aicxa_here
+					)
+				);
+				?>
+															" data-aicxa-confirm="<?php esc_attr_e( 'Delete this visitor with all their conversations, messages, activity and notes? This cannot be undone.', 'ai-customer-experience' ); ?>"><?php esc_html_e( 'Delete visitor', 'ai-customer-experience' ); ?></a>
 			</div>
 		<?php endif; ?>
 	</section>

@@ -184,13 +184,13 @@ final class AICXA_Analytics {
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 		$out = array(
-			'visitors'          => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['visitors']} WHERE first_seen >= %s AND first_seen < %s", $start, $end ) ),
-			'conversations'     => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['conversations']} WHERE started_at >= %s AND started_at < %s", $start, $end ) ),
-			'visitor_messages'  => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['messages']} WHERE sender_type = 'visitor' AND created_at >= %s AND created_at < %s", $start, $end ) ),
-			'bot_messages'      => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['messages']} WHERE sender_type <> 'visitor' AND created_at >= %s AND created_at < %s", $start, $end ) ),
-			'leads'             => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['visitors']} WHERE lead_at >= %s AND lead_at < %s", $start, $end ) ),
-			'contact_forms'     => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['activity']} WHERE activity_type = 'contact_submitted' AND created_at >= %s AND created_at < %s", $start, $end ) ),
-			'page_views'        => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['activity']} WHERE activity_type = 'page_view' AND created_at >= %s AND created_at < %s", $start, $end ) ),
+			'visitors'         => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['visitors']} WHERE first_seen >= %s AND first_seen < %s", $start, $end ) ),
+			'conversations'    => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['conversations']} WHERE started_at >= %s AND started_at < %s", $start, $end ) ),
+			'visitor_messages' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['messages']} WHERE sender_type = 'visitor' AND created_at >= %s AND created_at < %s", $start, $end ) ),
+			'bot_messages'     => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['messages']} WHERE sender_type <> 'visitor' AND created_at >= %s AND created_at < %s", $start, $end ) ),
+			'leads'            => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['visitors']} WHERE lead_at >= %s AND lead_at < %s", $start, $end ) ),
+			'contact_forms'    => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['activity']} WHERE activity_type = 'contact_submitted' AND created_at >= %s AND created_at < %s", $start, $end ) ),
+			'page_views'       => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['activity']} WHERE activity_type = 'page_view' AND created_at >= %s AND created_at < %s", $start, $end ) ),
 		);
 
 		$daily_rows = array(

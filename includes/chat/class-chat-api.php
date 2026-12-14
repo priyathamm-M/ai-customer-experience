@@ -614,7 +614,7 @@ final class AICXA_Chat_Api {
 			'sender' => 'visitor' === $message->sender_type ? 'visitor' : 'bot',
 			'type'   => (string) $message->message_type,
 			'text'   => (string) $message->message_content,
-			'time'   => mysql_to_rfc3339( $message->created_at ),
+			'time'   => mysql_to_rfc3339( $message->created_at ), // phpcs:ignore PHPCompatibility.Extensions.RemovedExtensions -- mysql_to_rfc3339() is a WordPress function.
 			'links'  => isset( $meta['links'] ) && is_array( $meta['links'] ) ? array_values( $meta['links'] ) : array(),
 		);
 	}

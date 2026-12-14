@@ -317,7 +317,14 @@ final class AICXA_Visitors {
 		if ( ! in_array( $status, self::STATUSES, true ) ) {
 			return false;
 		}
-		return (bool) $wpdb->update( self::t(), array( 'visitor_status' => $status, 'updated_at' => self::now() ), array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return (bool) $wpdb->update(
+			self::t(),
+			array(
+				'visitor_status' => $status,
+				'updated_at'     => self::now(),
+			),
+			array( 'id' => (int) $id )
+		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/**
@@ -347,7 +354,7 @@ final class AICXA_Visitors {
 		$n   = 0;
 		foreach ( array_chunk( $ids, 200 ) as $chunk ) {
 			$in    = implode( ',', $chunk );
-			$convs = $wpdb->get_col( 'SELECT id FROM ' . AICXA_Database::table( 'conversations' ) . " WHERE visitor_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
+			$convs = $wpdb->get_col( 'SELECT id FROM ' . AICXA_Database::table( 'conversations' ) . " WHERE visitor_id IN ({$in})" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- $in is a list of absint() IDs.
 			if ( $convs ) {
 				AICXA_Conversations::delete( array_map( 'intval', $convs ) );
 			}

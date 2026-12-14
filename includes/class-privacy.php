@@ -152,7 +152,7 @@ final class AICXA_Privacy {
 	 * @param int    $page  Page.
 	 * @return array{items_removed:int,items_retained:bool,messages:array,done:bool}
 	 */
-	public static function erase( $email, $page = 1 ) {
+	public static function erase( $email, $page = 1 ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- signature required by WordPress; each call erases the next batch.
 		$visitors = AICXA_Visitors::find_by_email( sanitize_email( $email ) );
 		$ids      = array_slice( wp_list_pluck( $visitors, 'id' ), 0, self::PER_PAGE );
 		$removed  = $ids ? AICXA_Visitors::delete( array_map( 'intval', $ids ) ) : 0;

@@ -127,6 +127,7 @@ final class AICXA_Export {
 		$last = 0;
 		do {
 			$batch = self::batch( $type, $args, $last );
+			$count = count( $batch );
 			foreach ( $batch as $row ) {
 				$last = (int) $row['_id'];
 				$line = array();
@@ -139,7 +140,7 @@ final class AICXA_Export {
 			if ( function_exists( 'flush' ) ) {
 				flush();
 			}
-		} while ( count( $batch ) === self::BATCH );
+		} while ( self::BATCH === $count );
 		return $rows;
 	}
 
