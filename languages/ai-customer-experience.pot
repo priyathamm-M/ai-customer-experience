@@ -1,0 +1,3538 @@
+# Copyright (C) Omaha SEO Company
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: AI Customer Experience Assistant 1.1.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"X-Domain: ai-customer-experience\n"
+
+#: admin/views/settings.php:13
+msgid "System Status"
+msgstr ""
+
+#: admin/views/settings.php:20
+msgid "Settings sections"
+msgstr ""
+
+#: admin/views/partials/settings-form.php:65
+msgid "opening hours, open today | We are open Monday to Friday, 9am to 5pm."
+msgstr ""
+
+#: admin/views/partials/settings-form.php:106
+msgid "Choose image"
+msgstr ""
+
+#: admin/views/partials/settings-form.php:107
+msgid "Remove"
+msgstr ""
+
+#: admin/views/partials/settings-form.php:131
+msgid "not currently registered (plugin inactive?)"
+msgstr ""
+
+#: admin/views/partials/settings-form.php:158 admin/views/knowledge-record.php:452
+msgid "Save changes"
+msgstr ""
+
+#: admin/views/partials/system-status.php:21
+msgid "Plugin version"
+msgstr ""
+
+#: admin/views/partials/system-status.php:22
+msgid "Database schema version"
+msgstr ""
+
+#: admin/views/partials/system-status.php:23
+msgid "WordPress version"
+msgstr ""
+
+#: admin/views/partials/system-status.php:24
+msgid "PHP version"
+msgstr ""
+
+#: admin/views/partials/system-status.php:25
+msgid "Database server"
+msgstr ""
+
+#: admin/views/partials/system-status.php:26
+msgid "Table prefix"
+msgstr ""
+
+#: admin/views/partials/system-status.php:27
+msgid "Full-text search indexes"
+msgstr ""
+
+#: admin/views/partials/system-status.php:27
+msgid "Available"
+msgstr ""
+
+#: admin/views/partials/system-status.php:27
+msgid "Not available — the chat search will use slower LIKE queries"
+msgstr ""
+
+#: admin/views/partials/system-status.php:28
+msgid "Background processing"
+msgstr ""
+
+#: admin/views/partials/system-status.php:28
+msgid "Action Scheduler (provided by another plugin)"
+msgstr ""
+
+#: admin/views/partials/system-status.php:28
+msgid "WP-Cron with admin-page fallback"
+msgstr ""
+
+#: admin/views/partials/system-status.php:29
+msgid "WP-Cron"
+msgstr ""
+
+#: admin/views/partials/system-status.php:29
+msgid "Disabled by DISABLE_WP_CRON (a server cron job must call wp-cron.php)"
+msgstr ""
+
+#: admin/views/partials/system-status.php:29
+msgid "Enabled"
+msgstr ""
+
+#: admin/views/partials/system-status.php:30
+msgid "Multisite"
+msgstr ""
+
+#: admin/views/partials/system-status.php:30
+msgid "Yes — this site has its own tables"
+msgstr ""
+
+#: admin/views/partials/system-status.php:30 admin/views/visitors.php:137
+msgid "No"
+msgstr ""
+
+#: admin/views/partials/system-status.php:31
+msgid "External AI services"
+msgstr ""
+
+#: admin/views/partials/system-status.php:31
+msgid "None. Chat replies are generated locally; the only outgoing request is the update check to GitHub (when configured)."
+msgstr ""
+
+#. translators: 1: old schema version, 2: new schema version.
+#: admin/views/partials/system-status.php:41
+#, php-format
+msgid "The last database upgrade (%1$s → %2$s) did not complete. Your existing data was not changed. It is retried automatically every hour, or use \"Repair database tables\" below."
+msgstr ""
+
+#: admin/views/partials/system-status.php:56
+msgid "Plugin updates"
+msgstr ""
+
+#: admin/views/partials/system-status.php:58
+msgid "Update checks active"
+msgstr ""
+
+#: admin/views/partials/system-status.php:60
+msgid "Not configured"
+msgstr ""
+
+#: admin/views/partials/system-status.php:64
+msgid "Update source"
+msgstr ""
+
+#: admin/views/partials/system-status.php:67
+msgid "stable GitHub releases, asset ai-customer-experience.zip"
+msgstr ""
+
+#: admin/views/partials/system-status.php:69
+msgid "No GitHub repository is set, so this site does not check for updates. Set AICXA_UPDATE_REPOSITORY in the plugin source (for all sites) or in wp-config.php (this site only)."
+msgstr ""
+
+#: admin/views/partials/system-status.php:72
+msgid "Installed version"
+msgstr ""
+
+#: admin/views/partials/system-status.php:74
+msgid "Available version"
+msgstr ""
+
+#: admin/views/partials/system-status.php:77
+msgid "update from the Plugins screen"
+msgstr ""
+
+#: admin/views/partials/system-status.php:79
+msgid "You have the latest version."
+msgstr ""
+
+#: admin/views/partials/system-status.php:82
+msgid "Last checked"
+msgstr ""
+
+#: admin/views/partials/system-status.php:82
+msgid "Not yet"
+msgstr ""
+
+#: admin/views/partials/system-status.php:84
+msgid "Last error"
+msgstr ""
+
+#: admin/views/partials/system-status.php:87
+msgid "Automatic updates"
+msgstr ""
+
+#: admin/views/partials/system-status.php:92
+msgid "Enabled on this site. WordPress installs new versions during its scheduled update runs (usually within 12 hours of being detected)."
+msgstr ""
+
+#: admin/views/partials/system-status.php:93
+msgid "Disabled. New versions are shown on the Plugins screen and installed when an administrator clicks \"Update now\". You can enable automatic updates with the \"Enable auto-updates\" link on the Plugins screen."
+msgstr ""
+
+#: admin/views/partials/system-status.php:102
+msgid "Check for updates now"
+msgstr ""
+
+#: admin/views/partials/system-status.php:108
+msgid "Database tables"
+msgstr ""
+
+#: admin/views/partials/system-status.php:110
+msgid "All tables verified"
+msgstr ""
+
+#: admin/views/partials/system-status.php:112
+msgid "Problems found"
+msgstr ""
+
+#: admin/views/partials/system-status.php:119 admin/views/partials/system-status.php:196
+msgid "Table"
+msgstr ""
+
+#: admin/views/partials/system-status.php:120 admin/views/visitors.php:151 admin/views/conversations.php:296 admin/views/scanner.php:185
+msgid "Status"
+msgstr ""
+
+#: admin/views/partials/system-status.php:121
+msgid "Engine"
+msgstr ""
+
+#: admin/views/partials/system-status.php:122
+msgid "Collation"
+msgstr ""
+
+#: admin/views/partials/system-status.php:123
+msgid "Rows"
+msgstr ""
+
+#: admin/views/partials/system-status.php:124 admin/views/conversations.php:166
+msgid "Details"
+msgstr ""
+
+#: admin/views/partials/system-status.php:133 admin/views/partials/system-status.php:207
+msgid "OK"
+msgstr ""
+
+#: admin/views/partials/system-status.php:135
+msgid "Missing"
+msgstr ""
+
+#: admin/views/partials/system-status.php:137
+msgid "Incomplete"
+msgstr ""
+
+#. translators: %s: column names.
+#: admin/views/partials/system-status.php:148
+#, php-format
+msgid "Missing columns: %s"
+msgstr ""
+
+#. translators: %s: index names.
+#: admin/views/partials/system-status.php:152
+#, php-format
+msgid "Missing indexes: %s"
+msgstr ""
+
+#: admin/views/partials/system-status.php:165
+msgid "Check and repair tables"
+msgstr ""
+
+#: admin/views/partials/system-status.php:166
+msgid "Creates missing tables, columns and indexes. Existing data is not changed."
+msgstr ""
+
+#: admin/views/partials/system-status.php:177
+msgid "Data from plugin version 0.2 and earlier"
+msgstr ""
+
+#: admin/views/partials/system-status.php:180
+msgid "Migrated and verified"
+msgstr ""
+
+#: admin/views/partials/system-status.php:181
+msgid "Migrated; legacy data removed"
+msgstr ""
+
+#: admin/views/partials/system-status.php:182
+msgid "Nothing to migrate"
+msgstr ""
+
+#: admin/views/partials/system-status.php:183
+msgid "Migration incomplete"
+msgstr ""
+
+#: admin/views/partials/system-status.php:184
+msgid "Migrating…"
+msgstr ""
+
+#: admin/views/partials/system-status.php:191
+msgid "Versions 0.1 and 0.2 stored data under the \"aca_\" prefix. It is copied to the current \"aicxa_\" tables, every row is verified, and the old data is left untouched as a rollback copy until you remove it."
+msgstr ""
+
+#: admin/views/partials/system-status.php:197
+msgid "Legacy rows"
+msgstr ""
+
+#: admin/views/partials/system-status.php:198
+msgid "Verified identical"
+msgstr ""
+
+#: admin/views/partials/system-status.php:199
+msgid "Result"
+msgstr ""
+
+#: admin/views/partials/system-status.php:207
+msgid "Mismatch"
+msgstr ""
+
+#: admin/views/partials/system-status.php:224
+msgid "Retry migration"
+msgstr ""
+
+#: admin/views/partials/system-status.php:229
+msgid "Copy changes from the legacy tables? New legacy rows are added. For rows that exist in both, the scanner and visitor fields are updated from the legacy data; manual knowledge-base edits are kept."
+msgstr ""
+
+#: admin/views/partials/system-status.php:232
+msgid "Sync from legacy data"
+msgstr ""
+
+#. translators: %s: comma-separated table keys.
+#: admin/views/partials/system-status.php:237
+#, php-format
+msgid "Changed after the upgrade: %s"
+msgstr ""
+
+#: admin/views/partials/system-status.php:242
+msgid "Permanently remove the legacy aca_ tables, options and capabilities? Your current data is not affected, but you can no longer roll back to plugin version 0.2."
+msgstr ""
+
+#: admin/views/partials/system-status.php:245
+msgid "Remove legacy data"
+msgstr ""
+
+#. translators: %s: comma-separated table names.
+#: admin/views/partials/system-status.php:250
+#, php-format
+msgid "Legacy tables kept as a rollback copy: %s"
+msgstr ""
+
+#: admin/views/partials/system-status.php:259
+msgid "Environment"
+msgstr ""
+
+#: admin/views/partials/layout-start.php:21
+msgid "Customer Experience navigation"
+msgstr ""
+
+#: admin/views/partials/layout-start.php:25 admin/class-admin.php:159
+msgid "Customer Experience"
+msgstr ""
+
+#. translators: %s: version.
+#: admin/views/partials/layout-start.php:26
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#: admin/views/partials/layout-start.php:46
+msgid "Local data · No external AI"
+msgstr ""
+
+#: admin/views/visitors.php:22
+msgid "This visitor no longer exists."
+msgstr ""
+
+#: admin/views/visitors.php:23
+msgid "← All visitors"
+msgstr ""
+
+#: admin/views/visitors.php:33
+msgid "← Visitors & Leads"
+msgstr ""
+
+#. translators: %s: lead status.
+#: admin/views/visitors.php:43
+#, php-format
+msgid "Lead: %s"
+msgstr ""
+
+#: admin/views/visitors.php:47
+msgid "Visitor (not a lead)"
+msgstr ""
+
+#: admin/views/visitors.php:50 admin/views/visitors.php:378 includes/models/class-visitors.php:57
+msgid "Blocked"
+msgstr ""
+
+#: admin/views/visitors.php:69
+msgid "Delete this visitor with all their conversations, messages, activity and notes? This cannot be undone."
+msgstr ""
+
+#: admin/views/visitors.php:69
+msgid "Delete visitor"
+msgstr ""
+
+#: admin/views/visitors.php:76
+msgid "Contact details and status"
+msgstr ""
+
+#: admin/views/visitors.php:84 admin/views/conversations.php:155 includes/class-export.php:156 includes/class-privacy.php:80
+msgid "Name"
+msgstr ""
+
+#: admin/views/visitors.php:85 admin/views/conversations.php:156 includes/class-export.php:157 includes/class-privacy.php:84
+msgid "Email"
+msgstr ""
+
+#: admin/views/visitors.php:86 admin/views/conversations.php:157 includes/class-export.php:158 includes/class-privacy.php:88
+msgid "Phone"
+msgstr ""
+
+#: admin/views/visitors.php:87 includes/class-export.php:159
+msgid "Company"
+msgstr ""
+
+#: admin/views/visitors.php:97 admin/views/visitors.php:284 admin/views/visitors.php:357 admin/views/export.php:53
+msgid "Lead status"
+msgstr ""
+
+#: admin/views/visitors.php:99 admin/views/visitors.php:184 admin/views/visitors.php:341 admin/views/conversations.php:158
+msgid "Not a lead"
+msgstr ""
+
+#: admin/views/visitors.php:106 admin/views/visitors.php:292 includes/class-export.php:172
+msgid "Chat access"
+msgstr ""
+
+#: admin/views/visitors.php:108 includes/models/class-visitors.php:56
+msgid "Active"
+msgstr ""
+
+#: admin/views/visitors.php:109
+msgid "Blocked — cannot send messages"
+msgstr ""
+
+#: admin/views/visitors.php:112
+msgid "Save"
+msgstr ""
+
+#: admin/views/visitors.php:117
+msgid "Visitor details"
+msgstr ""
+
+#: admin/views/visitors.php:119 includes/class-export.php:166 includes/class-export.php:188 includes/class-export.php:210
+msgid "Visitor ID"
+msgstr ""
+
+#: admin/views/visitors.php:120 admin/views/visitors.php:305 admin/views/visitors.php:360 includes/class-privacy.php:92
+msgid "First visit"
+msgstr ""
+
+#: admin/views/visitors.php:121 admin/views/visitors.php:304 admin/views/visitors.php:361 includes/class-privacy.php:96
+msgid "Last visit"
+msgstr ""
+
+#: admin/views/visitors.php:122 includes/class-export.php:177
+msgid "First page"
+msgstr ""
+
+#: admin/views/visitors.php:123 includes/class-export.php:178
+msgid "Last page"
+msgstr ""
+
+#: admin/views/visitors.php:124
+msgid "Pages viewed after opening the chat"
+msgstr ""
+
+#: admin/views/visitors.php:125
+msgid "Conversations / messages sent"
+msgstr ""
+
+#: admin/views/visitors.php:126 includes/class-export.php:176
+msgid "Device"
+msgstr ""
+
+#: admin/views/visitors.php:126
+msgid "Mobile"
+msgstr ""
+
+#: admin/views/visitors.php:126
+msgid "Desktop"
+msgstr ""
+
+#: admin/views/visitors.php:127 admin/views/visitors.php:306
+msgid "Became a lead"
+msgstr ""
+
+#: admin/views/visitors.php:137 includes/class-privacy.php:100
+msgid "Consent given"
+msgstr ""
+
+#: admin/views/visitors.php:143 admin/views/visitors.php:358 admin/views/dashboard.php:23 admin/views/analytics.php:89
+msgid "Conversations"
+msgstr ""
+
+#: admin/views/visitors.php:145
+msgid "This visitor opened the chat but has not sent a message."
+msgstr ""
+
+#: admin/views/visitors.php:150 admin/views/conversations.php:298
+msgid "Started"
+msgstr ""
+
+#: admin/views/visitors.php:152 admin/views/visitors.php:359 admin/views/dashboard.php:28 admin/views/analytics.php:261
+msgid "Messages"
+msgstr ""
+
+#: admin/views/visitors.php:153 includes/class-export.php:198
+msgid "Started on page"
+msgstr ""
+
+#: admin/views/visitors.php:154 admin/views/scanner.php:189 admin/views/knowledge.php:317
+msgid "Actions"
+msgstr ""
+
+#: admin/views/visitors.php:163 admin/views/scanner.php:229
+msgid "View"
+msgstr ""
+
+#: admin/views/visitors.php:174
+msgid "Activity"
+msgstr ""
+
+#: admin/views/visitors.php:174
+msgid "Latest 50"
+msgstr ""
+
+#: admin/views/visitors.php:176
+msgid "No activity recorded."
+msgstr ""
+
+#. translators: %s: new status.
+#: admin/views/visitors.php:185
+#, php-format
+msgid "Lead status changed to %s"
+msgstr ""
+
+#: admin/views/visitors.php:230 admin/views/analytics.php:259 includes/class-export.php:44
+msgid "Visitors"
+msgstr ""
+
+#: admin/views/visitors.php:231 admin/views/visitors.php:238 admin/views/analytics.php:262 includes/class-export.php:49
+msgid "Leads"
+msgstr ""
+
+#: admin/views/visitors.php:232 admin/views/dashboard.php:38 admin/views/analytics.php:71 admin/views/analytics.php:90
+msgid "New leads"
+msgstr ""
+
+#: admin/views/visitors.php:233 admin/views/dashboard.php:43
+msgid "Qualified leads"
+msgstr ""
+
+#: admin/views/visitors.php:234 admin/views/dashboard.php:48
+msgid "Converted leads"
+msgstr ""
+
+#: admin/views/visitors.php:237 admin/views/conversations.php:247 includes/class-settings.php:84
+msgid "All visitors"
+msgstr ""
+
+#: admin/views/visitors.php:239
+msgid "Not leads"
+msgstr ""
+
+#: admin/views/visitors.php:256
+msgid "Visitor and lead totals"
+msgstr ""
+
+#: admin/views/visitors.php:268
+msgid "Visitor views"
+msgstr ""
+
+#. translators: %s: number.
+#: admin/views/visitors.php:273
+#, php-format
+msgid "%s visitor"
+msgid_plural "%s visitors"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/visitors.php:282
+msgid "Search visitors"
+msgstr ""
+
+#: admin/views/visitors.php:283
+msgid "Name, email, phone, company or visitor ID"
+msgstr ""
+
+#: admin/views/visitors.php:286
+msgid "Any lead status"
+msgstr ""
+
+#: admin/views/visitors.php:294
+msgid "Any access"
+msgstr ""
+
+#: admin/views/visitors.php:302 admin/views/knowledge.php:251
+msgid "Date field"
+msgstr ""
+
+#: admin/views/visitors.php:309 admin/views/analytics.php:52 admin/views/export.php:47 admin/views/knowledge.php:257
+msgid "from"
+msgstr ""
+
+#: admin/views/visitors.php:310 admin/views/analytics.php:53 admin/views/export.php:48 admin/views/conversations.php:253
+msgid "to"
+msgstr ""
+
+#: admin/views/visitors.php:311 admin/views/conversations.php:254 admin/views/scanner.php:150
+msgid "Filter"
+msgstr ""
+
+#: admin/views/visitors.php:313 admin/views/conversations.php:256 admin/views/scanner.php:152
+msgid "Clear filters"
+msgstr ""
+
+#: admin/views/visitors.php:322
+msgid "No visitors yet"
+msgstr ""
+
+#: admin/views/visitors.php:323
+msgid "A visitor appears here when someone opens the chat on your website. Visitors become leads when they leave contact details or when you assign a lead status."
+msgstr ""
+
+#: admin/views/visitors.php:325
+msgid "No visitors match these filters"
+msgstr ""
+
+#: admin/views/visitors.php:334 admin/views/conversations.php:277 admin/views/scanner.php:169 admin/views/knowledge.php:287
+msgid "Bulk action"
+msgstr ""
+
+#: admin/views/visitors.php:336 admin/views/conversations.php:279 admin/views/scanner.php:171 admin/views/knowledge.php:289
+msgid "Bulk actions"
+msgstr ""
+
+#: admin/views/visitors.php:337
+msgid "Set lead status"
+msgstr ""
+
+#: admin/views/visitors.php:343
+msgid "Block from chat"
+msgstr ""
+
+#: admin/views/visitors.php:344
+msgid "Unblock"
+msgstr ""
+
+#: admin/views/visitors.php:346
+msgid "Delete the selected visitors with all their conversations, messages, activity and notes? This cannot be undone."
+msgstr ""
+
+#: admin/views/visitors.php:346 admin/views/conversations.php:96 admin/views/conversations.php:284 admin/views/knowledge.php:376
+msgid "Delete"
+msgstr ""
+
+#: admin/views/visitors.php:349 admin/views/conversations.php:287 admin/views/scanner.php:176 admin/views/knowledge.php:302
+msgid "Apply"
+msgstr ""
+
+#: admin/views/visitors.php:355 admin/views/conversations.php:293 admin/views/knowledge.php:309
+msgid "Select all on this page"
+msgstr ""
+
+#: admin/views/visitors.php:356 admin/views/conversations.php:114 admin/views/conversations.php:152 admin/views/conversations.php:294
+msgid "Visitor"
+msgstr ""
+
+#. translators: %s: title.
+#: admin/views/visitors.php:368 admin/views/scanner.php:199 admin/views/knowledge.php:327
+#, php-format
+msgid "Select %s"
+msgstr ""
+
+#: admin/views/visitors.php:410 admin/views/conversations.php:342 admin/views/knowledge.php:409
+msgid "Per page"
+msgstr ""
+
+#: admin/views/dashboard.php:18
+msgid "Total visitors"
+msgstr ""
+
+#: admin/views/dashboard.php:33
+msgid "Total leads"
+msgstr ""
+
+#: admin/views/dashboard.php:53
+msgid "Indexed pages"
+msgstr ""
+
+#: admin/views/dashboard.php:58 admin/views/analytics.php:264
+msgid "Indexed products"
+msgstr ""
+
+#: admin/views/dashboard.php:68
+msgid "One or more plugin database tables are missing or incomplete."
+msgstr ""
+
+#: admin/views/dashboard.php:69
+msgid "Open System Status"
+msgstr ""
+
+#: admin/views/dashboard.php:74
+msgid "Key figures"
+msgstr ""
+
+#: admin/views/dashboard.php:87 admin/views/analytics.php:266
+msgid "Content indexing status"
+msgstr ""
+
+#: admin/views/dashboard.php:92
+msgid "No content indexed yet"
+msgstr ""
+
+#: admin/views/dashboard.php:93
+msgid "Scan your website to build the knowledge base from your pages, posts and products."
+msgstr ""
+
+#: admin/views/dashboard.php:95
+msgid "Open Content Scanner"
+msgstr ""
+
+#. translators: %s: date and time.
+#: admin/views/dashboard.php:111
+#, php-format
+msgid "Last indexed: %s"
+msgstr ""
+
+#: admin/views/dashboard.php:120 admin/views/analytics.php:180
+msgid "Lead pipeline"
+msgstr ""
+
+#: admin/views/dashboard.php:125
+msgid "No leads yet"
+msgstr ""
+
+#: admin/views/dashboard.php:126
+msgid "Visitors become leads when they share contact details in the chat or when you assign them a lead status."
+msgstr ""
+
+#: admin/views/dashboard.php:149
+msgid "Database tables verified"
+msgstr ""
+
+#: admin/views/dashboard.php:154
+msgid "Website content scanned into the Knowledge Base"
+msgstr ""
+
+#: admin/views/dashboard.php:160
+msgid "Chat widget is visible to administrators only (preview) — switch to \"All visitors\" to go live"
+msgstr ""
+
+#: admin/views/dashboard.php:161
+msgid "Chat widget enabled on the website"
+msgstr ""
+
+#: admin/views/dashboard.php:166
+msgid "Predefined replies added for common questions (optional)"
+msgstr ""
+
+#: admin/views/dashboard.php:171
+msgid "Automatic update source (GitHub repository) configured"
+msgstr ""
+
+#: admin/views/dashboard.php:178
+msgid "Setup checklist"
+msgstr ""
+
+#: admin/views/dashboard.php:186 admin/views/conversations.php:207 includes/models/class-conversations.php:51
+msgid "Open"
+msgstr ""
+
+#: admin/views/analytics.php:24
+msgid "Answered from website content"
+msgstr ""
+
+#: admin/views/analytics.php:25 includes/class-settings.php:173
+msgid "Predefined replies"
+msgstr ""
+
+#: admin/views/analytics.php:26
+msgid "Default reply (no match found)"
+msgstr ""
+
+#: admin/views/analytics.php:27
+msgid "Requests to be contacted"
+msgstr ""
+
+#: admin/views/analytics.php:28
+msgid "Greetings"
+msgstr ""
+
+#: admin/views/analytics.php:29 admin/views/conversations.php:37
+msgid "Thanks"
+msgstr ""
+
+#: admin/views/analytics.php:33
+msgid "Date range"
+msgstr ""
+
+#: admin/views/analytics.php:36 admin/views/export.php:46
+msgid "Period"
+msgstr ""
+
+#: admin/views/analytics.php:40
+msgid "Last 7 days"
+msgstr ""
+
+#: admin/views/analytics.php:41
+msgid "Last 30 days"
+msgstr ""
+
+#: admin/views/analytics.php:42
+msgid "Last 90 days"
+msgstr ""
+
+#: admin/views/analytics.php:43
+msgid "Last 12 months"
+msgstr ""
+
+#: admin/views/analytics.php:44
+msgid "Custom dates"
+msgstr ""
+
+#: admin/views/analytics.php:54
+msgid "Show"
+msgstr ""
+
+#. translators: 1: start date, 2: end date.
+#: admin/views/analytics.php:58
+#, php-format
+msgid "%1$s – %2$s"
+msgstr ""
+
+#: admin/views/analytics.php:67
+msgid "New visitors"
+msgstr ""
+
+#: admin/views/analytics.php:67 includes/models/class-activity.php:28
+msgid "Opened the chat for the first time"
+msgstr ""
+
+#: admin/views/analytics.php:68
+msgid "Conversations started"
+msgstr ""
+
+#: admin/views/analytics.php:69
+msgid "Visitor messages"
+msgstr ""
+
+#: admin/views/analytics.php:70 includes/class-frontend.php:225
+msgid "Automated replies"
+msgstr ""
+
+#: admin/views/analytics.php:72
+msgid "Contact forms submitted"
+msgstr ""
+
+#: admin/views/analytics.php:75
+msgid "Figures for the selected period"
+msgstr ""
+
+#: admin/views/analytics.php:87
+msgid "Conversation activity"
+msgstr ""
+
+#: admin/views/analytics.php:126
+msgid "No conversations in this period"
+msgstr ""
+
+#: admin/views/analytics.php:136
+msgid "Conversations and new leads per day. The same figures are in the table below."
+msgstr ""
+
+#. translators: 1: conversations, 2: leads.
+#: admin/views/analytics.php:145
+#, php-format
+msgid "%1$d conversations, %2$d new leads"
+msgstr ""
+
+#: admin/views/analytics.php:154
+msgid "Show weekly figures as a table"
+msgstr ""
+
+#: admin/views/analytics.php:154
+msgid "Show daily figures as a table"
+msgstr ""
+
+#: admin/views/analytics.php:158
+msgid "Week starting"
+msgstr ""
+
+#: admin/views/analytics.php:158
+msgid "Date"
+msgstr ""
+
+#: admin/views/analytics.php:181 admin/views/analytics.php:256
+msgid "All time"
+msgstr ""
+
+#: admin/views/analytics.php:184
+msgid "No leads yet."
+msgstr ""
+
+#. translators: 1: total leads, 2: converted percentage.
+#: admin/views/analytics.php:200
+#, php-format
+msgid "%1$s leads in total; %2$s%% marked as converted."
+msgstr ""
+
+#: admin/views/analytics.php:208
+msgid "How visitor messages were answered"
+msgstr ""
+
+#: admin/views/analytics.php:209 admin/views/analytics.php:234
+msgid "Selected period"
+msgstr ""
+
+#: admin/views/analytics.php:213
+msgid "No automated replies in this period."
+msgstr ""
+
+#: admin/views/analytics.php:225
+msgid "A high share of default replies means visitors ask about things your pages or predefined replies do not cover yet."
+msgstr ""
+
+#: admin/views/analytics.php:233
+msgid "Pages where conversations start"
+msgstr ""
+
+#: admin/views/analytics.php:237
+msgid "No conversations in this period."
+msgstr ""
+
+#: admin/views/analytics.php:240 admin/views/scanner.php:43
+msgid "Page"
+msgstr ""
+
+#: admin/views/analytics.php:255
+msgid "Totals"
+msgstr ""
+
+#. translators: 1: total, 2: open, 3: closed, 4: archived.
+#: admin/views/analytics.php:260
+#, php-format
+msgid "%1$s (open %2$s, closed %3$s, archived %4$s)"
+msgstr ""
+
+#: admin/views/analytics.php:263
+msgid "Indexed pages and posts"
+msgstr ""
+
+#: admin/views/export.php:24
+msgid "Download a CSV file"
+msgstr ""
+
+#: admin/views/export.php:30
+msgid "What to export"
+msgstr ""
+
+#. translators: %s: number of records.
+#: admin/views/export.php:37
+#, php-format
+msgid "%s in total"
+msgstr ""
+
+#: admin/views/export.php:49
+msgid "Leave both empty to export everything."
+msgstr ""
+
+#: admin/views/export.php:55
+msgid "All lead statuses"
+msgstr ""
+
+#: admin/views/export.php:66
+msgid "Include contact details (name, email, phone, company)"
+msgstr ""
+
+#: admin/views/export.php:69
+msgid "Exports contain personal data when contact details or message text are included. Store and share the file securely and delete it when no longer needed. Times are in UTC."
+msgstr ""
+
+#: admin/views/export.php:71
+msgid "Download CSV"
+msgstr ""
+
+#: admin/views/export.php:76
+msgid "Personal data requests"
+msgstr ""
+
+#: admin/views/export.php:77
+msgid "To export or erase the chat data of one person who gave their email address in the chat, use the WordPress privacy tools. Chat profiles and conversations are included automatically."
+msgstr ""
+
+#: admin/views/export.php:80
+msgid "Export Personal Data"
+msgstr ""
+
+#: admin/views/export.php:82
+msgid "Erase Personal Data"
+msgstr ""
+
+#: admin/views/settings-section.php:15
+msgid "Voice conversations are not available in this version. When enabled, the voice button only tells visitors that voice is not available yet: it never requests microphone access and never records or processes audio."
+msgstr ""
+
+#: admin/views/settings-section.php:18
+msgid "Replies are automated: predefined replies, answers built from passages found by a local search of your Knowledge Base, and the default reply. No AI service is used, and every reply is labelled \"Automated reply\" for visitors."
+msgstr ""
+
+#: admin/views/conversations.php:22
+msgid "This conversation no longer exists."
+msgstr ""
+
+#: admin/views/conversations.php:23
+msgid "← All conversations"
+msgstr ""
+
+#: admin/views/conversations.php:30
+msgid "Predefined reply"
+msgstr ""
+
+#: admin/views/conversations.php:31
+msgid "Website content (local search)"
+msgstr ""
+
+#: admin/views/conversations.php:32
+msgid "Website content, partial (local search)"
+msgstr ""
+
+#: admin/views/conversations.php:33
+msgid "Asked to clarify"
+msgstr ""
+
+#: admin/views/conversations.php:34
+msgid "Default reply"
+msgstr ""
+
+#: admin/views/conversations.php:35
+msgid "Contact request"
+msgstr ""
+
+#: admin/views/conversations.php:36
+msgid "Greeting"
+msgstr ""
+
+#: admin/views/conversations.php:40 admin/views/conversations.php:280 admin/views/scanner.php:291
+msgid "Close"
+msgstr ""
+
+#: admin/views/conversations.php:41 admin/views/conversations.php:281
+msgid "Reopen"
+msgstr ""
+
+#: admin/views/conversations.php:42 admin/views/conversations.php:282
+msgid "Archive"
+msgstr ""
+
+#: admin/views/conversations.php:45
+msgid "← Conversations"
+msgstr ""
+
+#. translators: %s: visitor name.
+#: admin/views/conversations.php:52
+#, php-format
+msgid "Conversation with %s"
+msgstr ""
+
+#: admin/views/conversations.php:52
+msgid "a deleted visitor"
+msgstr ""
+
+#. translators: 1: date, 2: number of messages.
+#: admin/views/conversations.php:57
+#, php-format
+msgid "Started %1$s · %2$s messages"
+msgstr ""
+
+#: admin/views/conversations.php:96
+msgid "Delete this conversation and all its messages? This cannot be undone."
+msgstr ""
+
+#: admin/views/conversations.php:104
+msgid "No messages."
+msgstr ""
+
+#: admin/views/conversations.php:114 includes/class-privacy.php:130 includes/models/class-conversations.php:65 includes/class-frontend.php:227
+msgid "Automated reply"
+msgstr ""
+
+#: admin/views/conversations.php:119
+msgid "Contact form"
+msgstr ""
+
+#: admin/views/conversations.php:130
+msgid "Consent"
+msgstr ""
+
+#: admin/views/conversations.php:160
+msgid "Open visitor profile"
+msgstr ""
+
+#: admin/views/conversations.php:162
+msgid "The visitor record was deleted."
+msgstr ""
+
+#: admin/views/conversations.php:168
+msgid "Started on"
+msgstr ""
+
+#: admin/views/conversations.php:170 admin/views/conversations.php:299
+msgid "Last message"
+msgstr ""
+
+#: admin/views/conversations.php:171
+msgid "Ended"
+msgstr ""
+
+#: admin/views/conversations.php:172
+msgid "Reference"
+msgstr ""
+
+#: admin/views/conversations.php:206
+msgid "Open and closed"
+msgstr ""
+
+#: admin/views/conversations.php:208 includes/class-analytics.php:37 includes/models/class-conversations.php:52
+msgid "Closed"
+msgstr ""
+
+#: admin/views/conversations.php:209 includes/models/class-conversations.php:53
+msgid "Archived"
+msgstr ""
+
+#: admin/views/conversations.php:210
+msgid "All"
+msgstr ""
+
+#: admin/views/conversations.php:229
+msgid "Conversation status"
+msgstr ""
+
+#. translators: %s: number.
+#: admin/views/conversations.php:234
+#, php-format
+msgid "%s conversation"
+msgid_plural "%s conversations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/conversations.php:243
+msgid "Search conversations"
+msgstr ""
+
+#: admin/views/conversations.php:244
+msgid "Message text, visitor name or email, page"
+msgstr ""
+
+#: admin/views/conversations.php:245
+msgid "Visitor type"
+msgstr ""
+
+#: admin/views/conversations.php:248
+msgid "Leads only"
+msgstr ""
+
+#: admin/views/conversations.php:249
+msgid "Visitors who are not leads"
+msgstr ""
+
+#: admin/views/conversations.php:252
+msgid "Started from"
+msgstr ""
+
+#: admin/views/conversations.php:265
+msgid "No conversations yet"
+msgstr ""
+
+#: admin/views/conversations.php:266
+msgid "Conversations appear here when visitors send a message in the chat on your website."
+msgstr ""
+
+#: admin/views/conversations.php:268
+msgid "No conversations match these filters"
+msgstr ""
+
+#: admin/views/conversations.php:284
+msgid "Delete the selected conversations and all their messages? This cannot be undone."
+msgstr ""
+
+#: admin/views/conversations.php:295
+msgid "First message"
+msgstr ""
+
+#. translators: %d: visitor ID.
+#: admin/views/conversations.php:305 includes/models/class-visitors.php:384
+#, php-format
+msgid "Visitor #%d"
+msgstr ""
+
+#. translators: %s: visitor.
+#: admin/views/conversations.php:309
+#, php-format
+msgid "Select conversation with %s"
+msgstr ""
+
+#: admin/views/conversations.php:319
+msgid "(no message yet)"
+msgstr ""
+
+#: admin/views/scanner.php:44
+msgid "Post"
+msgstr ""
+
+#: admin/views/scanner.php:45 admin/views/knowledge.php:246
+msgid "Product"
+msgstr ""
+
+#: admin/views/scanner.php:46 admin/views/knowledge.php:244 admin/views/knowledge.php:346
+msgid "FAQ"
+msgstr ""
+
+#: admin/views/scanner.php:47 admin/views/knowledge.php:245
+msgid "Service"
+msgstr ""
+
+#: admin/views/scanner.php:48
+msgid "Other"
+msgstr ""
+
+#: admin/views/scanner.php:51 admin/views/knowledge.php:236
+msgid "Block / Classic editor"
+msgstr ""
+
+#: admin/views/scanner.php:52 admin/views/knowledge.php:237 admin/views/knowledge.php:349
+msgid "Elementor"
+msgstr ""
+
+#: admin/views/scanner.php:53 admin/views/knowledge.php:238
+msgid "WooCommerce"
+msgstr ""
+
+#: admin/views/scanner.php:62
+msgid "Scanner settings changed since the last scan. Run \"Reindex website\" to apply them to content that is already indexed."
+msgstr ""
+
+#: admin/views/scanner.php:69
+msgid "No content types are selected for indexing."
+msgstr ""
+
+#: admin/views/scanner.php:70
+msgid "Choose content types"
+msgstr ""
+
+#: admin/views/scanner.php:80
+msgid "Website scan"
+msgstr ""
+
+#: admin/views/scanner.php:87
+msgid "Indexing progress"
+msgstr ""
+
+#: admin/views/scanner.php:94
+msgid "Discovered"
+msgstr ""
+
+#: admin/views/scanner.php:95 includes/class-analytics.php:48
+msgid "Indexed"
+msgstr ""
+
+#: admin/views/scanner.php:96
+msgid "Waiting"
+msgstr ""
+
+#: admin/views/scanner.php:97 includes/class-analytics.php:52
+msgid "Failed"
+msgstr ""
+
+#: admin/views/scanner.php:98 admin/views/scanner.php:220 admin/views/knowledge-record.php:87 admin/views/knowledge-record.php:321
+msgid "Excluded"
+msgstr ""
+
+#: admin/views/scanner.php:99
+msgid "Last scan"
+msgstr ""
+
+#: admin/views/scanner.php:99 admin/views/knowledge.php:155
+msgid "Never"
+msgstr ""
+
+#: admin/views/scanner.php:103
+msgid "Scan website"
+msgstr ""
+
+#: admin/views/scanner.php:104 admin/views/scanner.php:267
+msgid "Scan selected content"
+msgstr ""
+
+#: admin/views/scanner.php:105
+msgid "Reindex website"
+msgstr ""
+
+#: admin/views/scanner.php:106
+msgid "Retry failed items"
+msgstr ""
+
+#: admin/views/scanner.php:107
+msgid "Stop scanning"
+msgstr ""
+
+#: admin/views/scanner.php:113
+msgid "Background processing: Action Scheduler. Scans continue after you leave this page."
+msgstr ""
+
+#: admin/views/scanner.php:114
+msgid "Background processing: WP-Cron. Scans continue after you leave this page when your site receives traffic or a server cron job runs; keeping this page open speeds them up."
+msgstr ""
+
+#: admin/views/scanner.php:122
+msgid "Indexed content"
+msgstr ""
+
+#. translators: %s: number of items.
+#: admin/views/scanner.php:126
+#, php-format
+msgid "%s item"
+msgid_plural "%s items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/scanner.php:133
+msgid "Search content"
+msgstr ""
+
+#: admin/views/scanner.php:134
+msgid "Search by title or URL"
+msgstr ""
+
+#: admin/views/scanner.php:135
+msgid "Filter by status"
+msgstr ""
+
+#: admin/views/scanner.php:137
+msgid "All statuses"
+msgstr ""
+
+#: admin/views/scanner.php:138
+msgid "Waiting (pending, needs reindex, processing)"
+msgstr ""
+
+#: admin/views/scanner.php:143
+msgid "Filter by content type"
+msgstr ""
+
+#: admin/views/scanner.php:145 admin/views/knowledge.php:196
+msgid "All content types"
+msgstr ""
+
+#: admin/views/scanner.php:161
+msgid "No items match these filters"
+msgstr ""
+
+#: admin/views/scanner.php:163
+msgid "Nothing indexed yet"
+msgstr ""
+
+#: admin/views/scanner.php:164
+msgid "Click \"Scan website\" to discover and index your published content."
+msgstr ""
+
+#: admin/views/scanner.php:172 admin/views/scanner.php:233 admin/views/knowledge-record.php:106 admin/views/knowledge.php:292
+msgid "Reindex"
+msgstr ""
+
+#: admin/views/scanner.php:173 admin/views/scanner.php:234 admin/views/knowledge-record.php:107 admin/views/knowledge.php:291
+msgid "Exclude"
+msgstr ""
+
+#: admin/views/scanner.php:174
+msgid "Include again"
+msgstr ""
+
+#: admin/views/scanner.php:182
+msgid "Select all"
+msgstr ""
+
+#: admin/views/scanner.php:183 admin/views/knowledge-record.php:350 admin/views/knowledge.php:310 includes/class-export.php:229
+msgid "Title"
+msgstr ""
+
+#: admin/views/scanner.php:184 admin/views/knowledge.php:311 includes/class-export.php:218
+msgid "Type"
+msgstr ""
+
+#: admin/views/scanner.php:186 includes/class-export.php:236
+msgid "Words"
+msgstr ""
+
+#: admin/views/scanner.php:187
+msgid "Chunks"
+msgstr ""
+
+#: admin/views/scanner.php:188 admin/views/knowledge-record.php:150 admin/views/knowledge.php:154 admin/views/knowledge.php:253
+msgid "Last indexed"
+msgstr ""
+
+#: admin/views/scanner.php:203 admin/views/knowledge.php:337
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: admin/views/scanner.php:231 admin/views/knowledge.php:290
+msgid "Include"
+msgstr ""
+
+#: admin/views/scanner.php:244 admin/views/knowledge.php:387 admin/class-admin-crm.php:393
+msgid "Pagination"
+msgstr ""
+
+#: admin/views/scanner.php:253 admin/views/knowledge.php:396 admin/class-admin-crm.php:401
+msgid "‹ Previous"
+msgstr ""
+
+#: admin/views/scanner.php:254 admin/views/knowledge.php:397 admin/class-admin-crm.php:402
+msgid "Next ›"
+msgstr ""
+
+#: admin/views/scanner.php:268
+msgid "Choose content types to scan, enter specific post IDs, or both. Selected content is extracted again even if it has not changed."
+msgstr ""
+
+#: admin/views/scanner.php:270
+msgid "Content types"
+msgstr ""
+
+#: admin/views/scanner.php:276
+msgid "Post IDs (optional)"
+msgstr ""
+
+#: admin/views/scanner.php:281 admin/views/scanner.php:302 includes/class-frontend.php:252
+msgid "Cancel"
+msgstr ""
+
+#: admin/views/scanner.php:282
+msgid "Start scan"
+msgstr ""
+
+#: admin/views/scanner.php:290
+msgid "Extracted content"
+msgstr ""
+
+#: admin/views/scanner.php:293 admin/class-admin.php:250
+msgid "Loading…"
+msgstr ""
+
+#: admin/views/scanner.php:299
+msgid "Please confirm"
+msgstr ""
+
+#: admin/views/scanner.php:303
+msgid "Continue"
+msgstr ""
+
+#: admin/views/knowledge-record.php:18 admin/class-admin-knowledge.php:317
+msgid "That record no longer exists."
+msgstr ""
+
+#: admin/views/knowledge-record.php:19
+msgid "← Back to the knowledge base"
+msgstr ""
+
+#: admin/views/knowledge-record.php:41
+msgid "Yes — included, published and indexed."
+msgstr ""
+
+#: admin/views/knowledge-record.php:43
+msgid "No — excluded by an administrator."
+msgstr ""
+
+#: admin/views/knowledge-record.php:45
+msgid "No — the source content is not public."
+msgstr ""
+
+#: admin/views/knowledge-record.php:47
+msgid "No — not indexed yet."
+msgstr ""
+
+#: admin/views/knowledge-record.php:68
+msgid "Not captured: this record was indexed by plugin 0.2.0, which did not store this field. Reindex the record to capture it."
+msgstr ""
+
+#: admin/views/knowledge-record.php:73
+msgid "Not stored: price indexing is turned off in Settings → Content Scanner."
+msgstr ""
+
+#: admin/views/knowledge-record.php:79
+msgid "← Knowledge base"
+msgstr ""
+
+#: admin/views/knowledge-record.php:89 admin/views/knowledge-record.php:321 admin/views/knowledge.php:314 admin/views/knowledge.php:363
+msgid "Included"
+msgstr ""
+
+#: admin/views/knowledge-record.php:92 admin/views/knowledge.php:110 admin/views/knowledge.php:223 includes/class-export.php:235
+msgid "Manually edited"
+msgstr ""
+
+#: admin/views/knowledge-record.php:98
+msgid "View page"
+msgstr ""
+
+#: admin/views/knowledge-record.php:101
+msgid "Edit in WordPress"
+msgstr ""
+
+#: admin/views/knowledge-record.php:104
+msgid "Restore (include)"
+msgstr ""
+
+#: admin/views/knowledge-record.php:107 admin/views/knowledge.php:374
+msgid "Exclude this record? Its data and manual edits are kept, but it will not be used until you restore it. The WordPress content is not changed."
+msgstr ""
+
+#: admin/views/knowledge-record.php:109 admin/views/knowledge.php:376
+msgid "Delete this knowledge-base record, including any manual edits? The WordPress content is not changed. If the content is still published, the next scan adds it back; use Exclude to keep it out permanently."
+msgstr ""
+
+#: admin/views/knowledge-record.php:109
+msgid "Delete record"
+msgstr ""
+
+#: admin/views/knowledge-record.php:116
+msgid "The source content changed after this record was edited. Your edits are still in use. Compare them with the new scanner text below, then keep them or restore the original."
+msgstr ""
+
+#: admin/views/knowledge-record.php:117
+msgid "Keep my edits (mark reviewed)"
+msgstr ""
+
+#: admin/views/knowledge-record.php:124
+msgid "Record"
+msgstr ""
+
+#: admin/views/knowledge-record.php:126 admin/views/knowledge.php:194 includes/class-export.php:228
+msgid "Content type"
+msgstr ""
+
+#: admin/views/knowledge-record.php:128 includes/class-export.php:227
+msgid "WordPress ID"
+msgstr ""
+
+#: admin/views/knowledge-record.php:130 includes/class-export.php:230
+msgid "URL"
+msgstr ""
+
+#: admin/views/knowledge-record.php:140
+msgid "Source status"
+msgstr ""
+
+#: admin/views/knowledge-record.php:142 admin/views/knowledge.php:218 includes/class-export.php:233
+msgid "Indexing status"
+msgstr ""
+
+#: admin/views/knowledge-record.php:144
+msgid "Extracted by"
+msgstr ""
+
+#: admin/views/knowledge-record.php:146
+msgid "Words / chunks"
+msgstr ""
+
+#: admin/views/knowledge-record.php:148 admin/views/knowledge.php:254 admin/views/knowledge.php:315
+msgid "Last modified"
+msgstr ""
+
+#: admin/views/knowledge-record.php:152
+msgid "Manual edits"
+msgstr ""
+
+#. translators: 1: list of fields, 2: user, 3: date.
+#: admin/views/knowledge-record.php:159
+#, php-format
+msgid "%1$s — by %2$s on %3$s"
+msgstr ""
+
+#: admin/views/knowledge-record.php:161
+msgid "unknown user"
+msgstr ""
+
+#: admin/views/knowledge-record.php:166
+msgid "None — scanner content is used."
+msgstr ""
+
+#: admin/views/knowledge-record.php:170
+msgid "Eligible for visitor-facing use"
+msgstr ""
+
+#: admin/views/knowledge-record.php:176
+msgid "Headings and FAQ"
+msgstr ""
+
+#: admin/views/knowledge-record.php:185
+msgid "No headings found."
+msgstr ""
+
+#. translators: %d: count.
+#: admin/views/knowledge-record.php:188
+#, php-format
+msgid "FAQ (%d)"
+msgstr ""
+
+#: admin/views/knowledge-record.php:203
+msgid "Product information"
+msgstr ""
+
+#: admin/views/knowledge-record.php:205
+msgid "Indexed by 0.2.0 — reindex for full product data"
+msgstr ""
+
+#: admin/views/knowledge-record.php:209
+msgid "Product name"
+msgstr ""
+
+#: admin/views/knowledge-record.php:210 admin/views/knowledge-record.php:212 admin/views/knowledge-record.php:218 admin/views/knowledge-record.php:247
+msgid "Not available"
+msgstr ""
+
+#: admin/views/knowledge-record.php:211
+msgid "Product type"
+msgstr ""
+
+#: admin/views/knowledge-record.php:213
+msgid "Product URL"
+msgstr ""
+
+#: admin/views/knowledge-record.php:221
+msgid "Product images"
+msgstr ""
+
+#: admin/views/knowledge-record.php:230
+msgid "No product image is set in WooCommerce."
+msgstr ""
+
+#: admin/views/knowledge-record.php:233 admin/views/knowledge-record.php:288 admin/views/knowledge.php:186 includes/class-export.php:231
+msgid "SKU"
+msgstr ""
+
+#: admin/views/knowledge-record.php:234
+msgid "No SKU is set in WooCommerce."
+msgstr ""
+
+#: admin/views/knowledge-record.php:234 admin/views/knowledge-record.php:242 admin/views/knowledge-record.php:251 admin/views/knowledge-record.php:269
+msgid "Edited"
+msgstr ""
+
+#: admin/views/knowledge-record.php:235
+msgid "Current price"
+msgstr ""
+
+#: admin/views/knowledge-record.php:236 admin/views/knowledge-record.php:242
+msgid "No price is set in WooCommerce."
+msgstr ""
+
+#: admin/views/knowledge-record.php:237
+msgid "Regular price"
+msgstr ""
+
+#: admin/views/knowledge-record.php:238
+msgid "Set per variation (see below)."
+msgstr ""
+
+#: admin/views/knowledge-record.php:238
+msgid "No regular price is set."
+msgstr ""
+
+#: admin/views/knowledge-record.php:239
+msgid "Sale price"
+msgstr ""
+
+#: admin/views/knowledge-record.php:240
+msgid "Not on sale."
+msgstr ""
+
+#: admin/views/knowledge-record.php:241
+msgid "Price as shown"
+msgstr ""
+
+#: admin/views/knowledge-record.php:243 includes/scanner/class-product-facts.php:28
+msgid "Stock status"
+msgstr ""
+
+#. translators: %d: quantity.
+#: admin/views/knowledge-record.php:249
+#, php-format
+msgid "%d in stock"
+msgstr ""
+
+#: admin/views/knowledge-record.php:254
+msgid "Categories"
+msgstr ""
+
+#: admin/views/knowledge-record.php:255
+msgid "No categories assigned."
+msgstr ""
+
+#: admin/views/knowledge-record.php:256
+msgid "Tags"
+msgstr ""
+
+#: admin/views/knowledge-record.php:257
+msgid "No tags assigned."
+msgstr ""
+
+#: admin/views/knowledge-record.php:258 admin/views/knowledge-record.php:287
+msgid "Attributes"
+msgstr ""
+
+#: admin/views/knowledge-record.php:265
+msgid "No visible attributes."
+msgstr ""
+
+#: admin/views/knowledge-record.php:268 includes/scanner/class-product-facts.php:30
+msgid "Short description"
+msgstr ""
+
+#: admin/views/knowledge-record.php:269
+msgid "No short description."
+msgstr ""
+
+#: admin/views/knowledge-record.php:270 includes/scanner/extractors/class-extractor-woocommerce.php:118
+msgid "Description"
+msgstr ""
+
+#: admin/views/knowledge-record.php:271
+msgid "No description."
+msgstr ""
+
+#: admin/views/knowledge-record.php:274 includes/scanner/class-product-facts.php:94
+msgid "Variations"
+msgstr ""
+
+#: admin/views/knowledge-record.php:278
+msgid "Not applicable: this is not a variable product."
+msgstr ""
+
+#: admin/views/knowledge-record.php:280
+msgid "This variable product has no enabled variations."
+msgstr ""
+
+#: admin/views/knowledge-record.php:286 admin/views/knowledge.php:312
+msgid "ID"
+msgstr ""
+
+#: admin/views/knowledge-record.php:289
+msgid "Price"
+msgstr ""
+
+#: admin/views/knowledge-record.php:290
+msgid "Regular"
+msgstr ""
+
+#: admin/views/knowledge-record.php:291
+msgid "Sale"
+msgstr ""
+
+#: admin/views/knowledge-record.php:292
+msgid "Stock"
+msgstr ""
+
+#: admin/views/knowledge-record.php:293 admin/views/knowledge-record.php:316
+msgid "Image"
+msgstr ""
+
+#: admin/views/knowledge-record.php:294
+msgid "In knowledge base"
+msgstr ""
+
+#: admin/views/knowledge-record.php:308
+msgid "Not stored"
+msgstr ""
+
+#: admin/views/knowledge-record.php:310
+msgid "Not on sale"
+msgstr ""
+
+#: admin/views/knowledge-record.php:320
+msgid "Uses product image"
+msgstr ""
+
+#. translators: %d: count.
+#: admin/views/knowledge-record.php:328
+#, php-format
+msgid "%d disabled variation is not public and was not indexed."
+msgid_plural "%d disabled variations are not public and were not indexed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/knowledge-record.php:336
+msgid "Edit knowledge-base content"
+msgstr ""
+
+#: admin/views/knowledge-record.php:337
+msgid "Edits are stored separately from the scanner data and are kept when the content is reindexed. The WordPress content is not changed."
+msgstr ""
+
+#: admin/views/knowledge-record.php:340
+msgid "Product fields can be edited after this product is reindexed with the current plugin version (it was indexed by 0.2.0). Title and text can be edited now."
+msgstr ""
+
+#: admin/views/knowledge-record.php:357
+msgid "Scanner title:"
+msgstr ""
+
+#: admin/views/knowledge-record.php:359
+msgid "Restore original title"
+msgstr ""
+
+#: admin/views/knowledge-record.php:391
+msgid "Scanner value:"
+msgstr ""
+
+#: admin/views/knowledge-record.php:391
+msgid "(empty)"
+msgstr ""
+
+#: admin/views/knowledge-record.php:393
+msgid "Restore original"
+msgstr ""
+
+#: admin/views/knowledge-record.php:402
+msgid "Variations to include"
+msgstr ""
+
+#: admin/views/knowledge-record.php:421
+msgid "Include all variations again"
+msgstr ""
+
+#: admin/views/knowledge-record.php:434
+msgid "Description text"
+msgstr ""
+
+#: admin/views/knowledge-record.php:434
+msgid "Extracted text"
+msgstr ""
+
+#: admin/views/knowledge-record.php:438
+msgid "Use \"## \" for headings and \"- \" for list items."
+msgstr ""
+
+#: admin/views/knowledge-record.php:443
+msgid "The product facts (price, stock, SKU, categories, attributes, variations) are added above this text automatically from the fields above."
+msgstr ""
+
+#: admin/views/knowledge-record.php:446
+msgid "Restore original text"
+msgstr ""
+
+#: admin/views/knowledge-record.php:454
+msgid "Remove all manual edits and use the scanner content again?"
+msgstr ""
+
+#: admin/views/knowledge-record.php:454
+msgid "Restore all original content"
+msgstr ""
+
+#: admin/views/knowledge-record.php:463
+msgid "Content in use"
+msgstr ""
+
+#: admin/views/knowledge-record.php:464
+msgid "Scanner content with your edits applied"
+msgstr ""
+
+#: admin/views/knowledge-record.php:464
+msgid "Scanner content"
+msgstr ""
+
+#: admin/views/knowledge-record.php:466 admin/views/knowledge-record.php:473
+msgid "No text."
+msgstr ""
+
+#: admin/views/knowledge-record.php:470
+msgid "Original scanner text"
+msgstr ""
+
+#: admin/views/knowledge-record.php:471
+msgid "Never changed by manual edits"
+msgstr ""
+
+#. translators: %d: count.
+#: admin/views/knowledge-record.php:479
+#, php-format
+msgid "Chunks (%d)"
+msgstr ""
+
+#: admin/views/knowledge-record.php:480
+msgid "Sections used by the chat's website search. Generated from the content in use."
+msgstr ""
+
+#: admin/views/knowledge-record.php:483
+msgid "No chunks: the record is unavailable, empty or not indexed yet."
+msgstr ""
+
+#: admin/views/knowledge-record.php:487
+msgid "includes manual edits"
+msgstr ""
+
+#: admin/views/knowledge-record.php:487
+msgid "scanner"
+msgstr ""
+
+#: admin/views/knowledge-record.php:495
+msgid "Metadata (structured data stored by the scanner)"
+msgstr ""
+
+#: admin/views/knowledge.php:55
+msgid "Published"
+msgstr ""
+
+#: admin/views/knowledge.php:56
+msgid "Draft"
+msgstr ""
+
+#: admin/views/knowledge.php:57
+msgid "Pending review"
+msgstr ""
+
+#: admin/views/knowledge.php:58
+msgid "Private"
+msgstr ""
+
+#: admin/views/knowledge.php:59
+msgid "Scheduled"
+msgstr ""
+
+#: admin/views/knowledge.php:60
+msgid "Trash"
+msgstr ""
+
+#: admin/views/knowledge.php:61
+msgid "Password protected"
+msgstr ""
+
+#: admin/views/knowledge.php:62
+msgid "Hidden product"
+msgstr ""
+
+#: admin/views/knowledge.php:63
+msgid "Noindex"
+msgstr ""
+
+#: admin/views/knowledge.php:64
+msgid "Excluded in settings"
+msgstr ""
+
+#: admin/views/knowledge.php:65
+msgid "Type not indexed"
+msgstr ""
+
+#: admin/views/knowledge.php:69
+msgid "Total records"
+msgstr ""
+
+#: admin/views/knowledge.php:71
+msgid "Published pages"
+msgstr ""
+
+#: admin/views/knowledge.php:80
+msgid "Published posts"
+msgstr ""
+
+#: admin/views/knowledge.php:89
+msgid "WooCommerce products"
+msgstr ""
+
+#: admin/views/knowledge.php:98
+msgid "Custom post types"
+msgstr ""
+
+#: admin/views/knowledge.php:106
+msgid "Elementor content"
+msgstr ""
+
+#: admin/views/knowledge.php:107
+msgid "FAQ content"
+msgstr ""
+
+#: admin/views/knowledge.php:109 admin/views/knowledge.php:221
+msgid "Needs review or reindex"
+msgstr ""
+
+#: admin/views/knowledge.php:144
+msgid "Knowledge base statistics"
+msgstr ""
+
+#. translators: %s: number of records.
+#: admin/views/knowledge.php:161
+#, php-format
+msgid "%s records are currently eligible for future visitor-facing use (included, published and indexed). Excluded, unpublished, private, password-protected and hidden content never is."
+msgstr ""
+
+#: admin/views/knowledge.php:167
+msgid "Records"
+msgstr ""
+
+#. translators: %s: number of records.
+#: admin/views/knowledge.php:171
+#, php-format
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/knowledge.php:179 admin/views/knowledge.php:188
+msgid "Search"
+msgstr ""
+
+#: admin/views/knowledge.php:180
+msgid "Search title, content, product name or SKU"
+msgstr ""
+
+#: admin/views/knowledge.php:181
+msgid "Search in"
+msgstr ""
+
+#: admin/views/knowledge.php:183
+msgid "Everywhere"
+msgstr ""
+
+#: admin/views/knowledge.php:184
+msgid "Title / product name"
+msgstr ""
+
+#: admin/views/knowledge.php:185
+msgid "Content"
+msgstr ""
+
+#: admin/views/knowledge.php:190
+msgid "Clear all"
+msgstr ""
+
+#: admin/views/knowledge.php:200
+msgid "All custom post types"
+msgstr ""
+
+#: admin/views/knowledge.php:203 includes/class-export.php:232
+msgid "Post status"
+msgstr ""
+
+#: admin/views/knowledge.php:205
+msgid "Any post status"
+msgstr ""
+
+#: admin/views/knowledge.php:211
+msgid "Included or excluded"
+msgstr ""
+
+#: admin/views/knowledge.php:213
+msgid "Included and excluded"
+msgstr ""
+
+#: admin/views/knowledge.php:214
+msgid "Included only"
+msgstr ""
+
+#: admin/views/knowledge.php:215
+msgid "Excluded only"
+msgstr ""
+
+#: admin/views/knowledge.php:220
+msgid "Any indexing status"
+msgstr ""
+
+#: admin/views/knowledge.php:222
+msgid "Edited, source changed since"
+msgstr ""
+
+#: admin/views/knowledge.php:233
+msgid "Source"
+msgstr ""
+
+#: admin/views/knowledge.php:235
+msgid "Any editor"
+msgstr ""
+
+#: admin/views/knowledge.php:241
+msgid "Role"
+msgstr ""
+
+#: admin/views/knowledge.php:243
+msgid "Any role"
+msgstr ""
+
+#: admin/views/knowledge.php:264
+msgid "Apply filters"
+msgstr ""
+
+#: admin/views/knowledge.php:272
+msgid "No records match these filters"
+msgstr ""
+
+#: admin/views/knowledge.php:274
+msgid "The knowledge base is empty"
+msgstr ""
+
+#: admin/views/knowledge.php:275
+msgid "Scan your website"
+msgstr ""
+
+#: admin/views/knowledge.php:293
+msgid "Delete knowledge-base record"
+msgstr ""
+
+#. translators: %s: number of records.
+#: admin/views/knowledge.php:299
+#, php-format
+msgid "Apply to all %s matching records"
+msgstr ""
+
+#: admin/views/knowledge.php:334
+msgid "Needs review"
+msgstr ""
+
+#. translators: %s: SKU.
+#: admin/views/knowledge.php:340 includes/scanner/class-product-facts.php:67 includes/scanner/class-product-facts.php:111
+#, php-format
+msgid "SKU: %s"
+msgstr ""
+
+#: admin/views/knowledge.php:369
+msgid "View / edit"
+msgstr ""
+
+#: admin/views/knowledge.php:371
+msgid "Restore"
+msgstr ""
+
+#: admin/class-admin-knowledge.php:114
+msgid "You do not have permission to manage the knowledge base."
+msgstr ""
+
+#. translators: %d: number of records.
+#: admin/class-admin-knowledge.php:305
+#, php-format
+msgid "%d record included in the knowledge base."
+msgid_plural "%d records included in the knowledge base."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of records.
+#: admin/class-admin-knowledge.php:307
+#, php-format
+msgid "%d record excluded. Its data is kept and it can be restored at any time."
+msgid_plural "%d records excluded. Their data is kept and they can be restored at any time."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of records.
+#: admin/class-admin-knowledge.php:309
+#, php-format
+msgid "%d record queued for reindexing. Manual edits are kept."
+msgid_plural "%d records queued for reindexing. Manual edits are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of records.
+#: admin/class-admin-knowledge.php:311
+#, php-format
+msgid "%d knowledge-base record deleted. The WordPress content was not changed."
+msgid_plural "%d knowledge-base records deleted. The WordPress content was not changed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-admin-knowledge.php:312
+msgid "Changes saved. They are kept when the content is reindexed."
+msgstr ""
+
+#: admin/class-admin-knowledge.php:313
+msgid "Original scanner content restored."
+msgstr ""
+
+#: admin/class-admin-knowledge.php:314
+msgid "Marked as reviewed."
+msgstr ""
+
+#: admin/class-admin-knowledge.php:315 admin/class-admin.php:267
+msgid "Select at least one record."
+msgstr ""
+
+#: admin/class-admin-knowledge.php:316 admin/class-admin.php:266
+msgid "Choose an action."
+msgstr ""
+
+#: admin/class-admin-knowledge.php:318
+msgid "The change could not be saved."
+msgstr ""
+
+#: admin/class-admin.php:76
+msgid "Overview"
+msgstr ""
+
+#: admin/class-admin.php:83
+msgid "Visitors & Leads"
+msgstr ""
+
+#: admin/class-admin.php:97
+msgid "Knowledge Base"
+msgstr ""
+
+#: admin/class-admin.php:104 includes/class-settings.php:43
+msgid "Content Scanner"
+msgstr ""
+
+#: admin/class-admin.php:111
+msgid "Chat Widget"
+msgstr ""
+
+#: admin/class-admin.php:119
+msgid "Voice Interface"
+msgstr ""
+
+#: admin/class-admin.php:127
+msgid "Analytics"
+msgstr ""
+
+#: admin/class-admin.php:134
+msgid "Export Data"
+msgstr ""
+
+#: admin/class-admin.php:141 admin/class-admin.php:302
+msgid "Settings"
+msgstr ""
+
+#: admin/class-admin.php:158
+msgid "AI Customer Experience"
+msgstr ""
+
+#: admin/class-admin.php:233
+msgid "Idle"
+msgstr ""
+
+#: admin/class-admin.php:234
+msgid "Scanning…"
+msgstr ""
+
+#: admin/class-admin.php:235
+msgid "Completed"
+msgstr ""
+
+#: admin/class-admin.php:236
+msgid "Stopped"
+msgstr ""
+
+#: admin/class-admin.php:237
+msgid "Discovering content"
+msgstr ""
+
+#: admin/class-admin.php:238
+msgid "Removing content that is no longer published"
+msgstr ""
+
+#: admin/class-admin.php:239
+msgid "Extracting and indexing content"
+msgstr ""
+
+#: admin/class-admin.php:240
+msgid "Processing content updates in the background"
+msgstr ""
+
+#: admin/class-admin.php:241
+msgid "Reindex the whole website? Every page is extracted again. Exclusions are kept."
+msgstr ""
+
+#: admin/class-admin.php:242
+msgid "Exclude the selected items? Their extracted text is removed and they will be skipped by future scans until you include them again."
+msgstr ""
+
+#: admin/class-admin.php:243
+msgid "Stop the scan? Items already indexed are kept; the rest return to their previous status."
+msgstr ""
+
+#: admin/class-admin.php:244
+msgid "Select at least one item first."
+msgstr ""
+
+#: admin/class-admin.php:245 includes/class-frontend.php:235
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#. translators: %d: number of items.
+#: admin/class-admin.php:247
+#, php-format
+msgid "%d item(s) updated."
+msgstr ""
+
+#: admin/class-admin.php:248
+msgid "No chunks stored."
+msgstr ""
+
+#: admin/class-admin.php:249
+msgid "No extracted text."
+msgstr ""
+
+#: admin/class-admin.php:261
+msgid "Are you sure?"
+msgstr ""
+
+#: admin/class-admin.php:262
+msgid "Select at least one item."
+msgstr ""
+
+#: admin/class-admin.php:263
+msgid "Choose avatar"
+msgstr ""
+
+#: admin/class-admin.php:264
+msgid "Use this image"
+msgstr ""
+
+#: admin/class-admin.php:268
+msgid "Delete the selected knowledge-base records, including any manual edits? WordPress content is not changed. Published content is added back by the next scan; use Exclude to keep it out."
+msgstr ""
+
+#: admin/class-admin.php:269
+msgid "Exclude the selected records? Their data and manual edits are kept and they can be restored at any time."
+msgstr ""
+
+#: admin/class-admin.php:270
+msgid "This applies to every record matching the current filters, not only this page."
+msgstr ""
+
+#: admin/class-admin.php:321
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: admin/class-admin.php:340 admin/class-admin.php:367 admin/class-admin.php:383 admin/class-admin.php:398
+msgid "You do not have permission to do this."
+msgstr ""
+
+#: admin/class-admin.php:435
+msgid "Data in the legacy tables changed after the upgrade (plugin version 0.2 was used again). Those changes are not in the current data yet."
+msgstr ""
+
+#: admin/class-admin.php:437
+msgid "Review and sync"
+msgstr ""
+
+#: admin/class-admin.php:443
+msgid "Data from the previous plugin version could not be fully migrated. Your previous data is untouched."
+msgstr ""
+
+#: admin/class-admin.php:445
+msgid "View details"
+msgstr ""
+
+#: admin/class-admin.php:461
+msgid "Database tables were checked and are up to date."
+msgstr ""
+
+#: admin/class-admin.php:462
+msgid "Some database tables could not be created or updated. Check that the database user can create and alter tables."
+msgstr ""
+
+#: admin/class-admin.php:470
+msgid "Migration check finished. See the result below."
+msgstr ""
+
+#: admin/class-admin.php:471
+msgid "Legacy data from plugin version 0.2 and earlier was removed."
+msgstr ""
+
+#: admin/class-admin.php:472
+msgid "Legacy data was not removed because the migration could not be verified."
+msgstr ""
+
+#: admin/class-admin.php:473
+msgid "Changes from the legacy data were copied."
+msgstr ""
+
+#: admin/class-admin.php:474
+msgid "Legacy changes could not be copied."
+msgstr ""
+
+#: admin/class-admin.php:475
+msgid "Update check finished. See the result below."
+msgstr ""
+
+#: admin/class-admin.php:476
+msgid "Update checks are not configured: no GitHub repository is set."
+msgstr ""
+
+#: admin/class-admin-crm.php:98
+msgid "Visitor details saved."
+msgstr ""
+
+#. translators: %d: number of visitors.
+#: admin/class-admin-crm.php:100
+#, php-format
+msgid "%d visitor updated."
+msgid_plural "%d visitors updated."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of visitors.
+#: admin/class-admin-crm.php:102
+#, php-format
+msgid "%d visitor and their conversations were deleted."
+msgid_plural "%d visitors and their conversations were deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of conversations.
+#: admin/class-admin-crm.php:104
+#, php-format
+msgid "%d conversation updated."
+msgid_plural "%d conversations updated."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of conversations.
+#: admin/class-admin-crm.php:106
+#, php-format
+msgid "%d conversation deleted."
+msgid_plural "%d conversations deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-admin-crm.php:107
+msgid "Note added."
+msgstr ""
+
+#: admin/class-admin-crm.php:108
+msgid "Note deleted."
+msgstr ""
+
+#: admin/class-admin-crm.php:109
+msgid "The note is empty."
+msgstr ""
+
+#: admin/class-admin-crm.php:110
+msgid "The email address is not valid; the other details were saved."
+msgstr ""
+
+#: admin/class-admin-crm.php:111
+msgid "Select at least one item and an action."
+msgstr ""
+
+#: admin/class-admin-crm.php:154
+msgid "Visitor not found."
+msgstr ""
+
+#: admin/class-admin-crm.php:192 admin/class-admin-crm.php:255
+msgid "Unknown action."
+msgstr ""
+
+#: admin/class-admin-crm.php:217
+msgid "You do not have permission to delete visitors."
+msgstr ""
+
+#: admin/class-admin-crm.php:280
+msgid "You do not have permission to delete conversations."
+msgstr ""
+
+#: admin/class-admin-crm.php:298
+msgid "Item not found."
+msgstr ""
+
+#: admin/class-admin-crm.php:336
+msgid "Internal notes"
+msgstr ""
+
+#: admin/class-admin-crm.php:337
+msgid "Only visible to administrators"
+msgstr ""
+
+#: admin/class-admin-crm.php:345
+msgid "New note"
+msgstr ""
+
+#: admin/class-admin-crm.php:346
+msgid "Add a note…"
+msgstr ""
+
+#: admin/class-admin-crm.php:347
+msgid "Add note"
+msgstr ""
+
+#: admin/class-admin-crm.php:356
+msgid "Unknown user"
+msgstr ""
+
+#: admin/class-admin-crm.php:371
+msgid "Delete this note?"
+msgstr ""
+
+#. translators: 1: required PHP version, 2: current PHP version.
+#: includes/class-requirements.php:39
+#, php-format
+msgid "AI Customer Experience Assistant requires PHP %1$s or newer. This site runs PHP %2$s."
+msgstr ""
+
+#. translators: 1: required WordPress version, 2: current WordPress version.
+#: includes/class-requirements.php:48
+#, php-format
+msgid "AI Customer Experience Assistant requires WordPress %1$s or newer. This site runs WordPress %2$s."
+msgstr ""
+
+#: includes/rest/class-rest-admin.php:40
+msgid "You do not have permission to manage the content scanner."
+msgstr ""
+
+#: includes/rest/class-rest-admin.php:235 includes/models/class-knowledge-base.php:592 includes/models/class-knowledge-base.php:675
+msgid "Record not found."
+msgstr ""
+
+#: includes/class-export.php:45
+msgid "Everyone who opened the chat in the period (by first visit)."
+msgstr ""
+
+#: includes/class-export.php:50
+msgid "Visitors with a lead status (by the date they became a lead)."
+msgstr ""
+
+#: includes/class-export.php:55
+msgid "One row per conversation (by start date)."
+msgstr ""
+
+#: includes/class-export.php:60
+msgid "Every message with its conversation and visitor (by message date)."
+msgstr ""
+
+#: includes/class-export.php:64
+msgid "Knowledge Base records"
+msgstr ""
+
+#: includes/class-export.php:65
+msgid "Indexed content: title, type, URL, status and the text in use (date filter not applied)."
+msgstr ""
+
+#: includes/class-export.php:78
+msgid "You do not have permission to export data."
+msgstr ""
+
+#: includes/class-export.php:84
+msgid "Unknown export type."
+msgstr ""
+
+#: includes/class-export.php:170
+msgid "Lead source"
+msgstr ""
+
+#: includes/class-export.php:171
+msgid "Became a lead (UTC)"
+msgstr ""
+
+#: includes/class-export.php:174
+msgid "Messages sent"
+msgstr ""
+
+#: includes/class-export.php:175
+msgid "Pages viewed"
+msgstr ""
+
+#: includes/class-export.php:179
+msgid "First visit (UTC)"
+msgstr ""
+
+#: includes/class-export.php:180
+msgid "Last visit (UTC)"
+msgstr ""
+
+#: includes/class-export.php:181
+msgid "Consent given (UTC)"
+msgstr ""
+
+#: includes/class-export.php:187 includes/class-export.php:209
+msgid "Conversation"
+msgstr ""
+
+#: includes/class-export.php:191 includes/class-export.php:213
+msgid "Visitor name"
+msgstr ""
+
+#: includes/class-export.php:192 includes/class-export.php:214
+msgid "Visitor email"
+msgstr ""
+
+#: includes/class-export.php:199
+msgid "Page URL"
+msgstr ""
+
+#: includes/class-export.php:200
+msgid "Started (UTC)"
+msgstr ""
+
+#: includes/class-export.php:201
+msgid "Last message (UTC)"
+msgstr ""
+
+#: includes/class-export.php:202
+msgid "Ended (UTC)"
+msgstr ""
+
+#: includes/class-export.php:208
+msgid "Message ID"
+msgstr ""
+
+#: includes/class-export.php:217
+msgid "Sender"
+msgstr ""
+
+#: includes/class-export.php:219
+msgid "Reply source"
+msgstr ""
+
+#: includes/class-export.php:220 includes/class-settings.php:130 includes/class-frontend.php:249
+msgid "Message"
+msgstr ""
+
+#: includes/class-export.php:221
+msgid "Sent (UTC)"
+msgstr ""
+
+#: includes/class-export.php:226
+msgid "Record ID"
+msgstr ""
+
+#: includes/class-export.php:237
+msgid "Last modified (UTC)"
+msgstr ""
+
+#: includes/class-export.php:238
+msgid "Last indexed (UTC)"
+msgstr ""
+
+#: includes/class-export.php:239
+msgid "Text in use"
+msgstr ""
+
+#: includes/class-privacy.php:43 includes/class-privacy.php:57
+msgid "Website chat (AI Customer Experience Assistant)"
+msgstr ""
+
+#: includes/class-privacy.php:106
+msgid "Website chat profile"
+msgstr ""
+
+#: includes/class-privacy.php:136
+msgid "Website chat conversations"
+msgstr ""
+
+#: includes/class-privacy.php:176
+msgid "When you use the chat on this website, the messages you write and the automated replies are stored on this website so the conversation can continue across pages and our team can review it."
+msgstr ""
+
+#: includes/class-privacy.php:177
+msgid "A random identifier is saved in your browser (local storage) to recognise your chat on later visits. After you have opened the chat, the pages you view on this website are recorded with your chat history."
+msgstr ""
+
+#: includes/class-privacy.php:178
+msgid "If you choose to leave your contact details (name, email, optionally phone), they are stored with your conversation so we can contact you. Your IP address is not stored; it is only used temporarily to prevent abuse."
+msgstr ""
+
+#: includes/class-privacy.php:179
+msgid "Chat replies are automated: they come from predefined answers and a search of this website. No chat data is sent to external services."
+msgstr ""
+
+#: includes/class-privacy.php:180
+msgid "AI Customer Experience Assistant"
+msgstr ""
+
+#: includes/class-settings.php:40
+msgid "General"
+msgstr ""
+
+#: includes/class-settings.php:41
+msgid "Chat"
+msgstr ""
+
+#: includes/class-settings.php:42
+msgid "Voice"
+msgstr ""
+
+#: includes/class-settings.php:44
+msgid "Data & Privacy"
+msgstr ""
+
+#: includes/class-settings.php:63
+msgid "Enable plugin features"
+msgstr ""
+
+#: includes/class-settings.php:64
+msgid "When off, the chat widget and voice interface are not shown on the website. Admin screens and stored data remain available."
+msgstr ""
+
+#: includes/class-settings.php:69
+msgid "Assistant"
+msgstr ""
+
+#: includes/class-settings.php:70
+msgid "Assistant display name"
+msgstr ""
+
+#: includes/class-settings.php:71
+msgid "Shown to visitors in the chat header."
+msgstr ""
+
+#: includes/class-settings.php:76
+msgid "Hi! How can we help you today?"
+msgstr ""
+
+#: includes/class-settings.php:77
+msgid "Default welcome message"
+msgstr ""
+
+#: includes/class-settings.php:85
+msgid "Logged-out visitors only"
+msgstr ""
+
+#: includes/class-settings.php:86
+msgid "Logged-in users only"
+msgstr ""
+
+#: includes/class-settings.php:87
+msgid "Administrators only (preview before going live)"
+msgstr ""
+
+#: includes/class-settings.php:89
+msgid "Widget visibility"
+msgstr ""
+
+#: includes/class-settings.php:98
+msgid "Bottom right"
+msgstr ""
+
+#: includes/class-settings.php:99
+msgid "Bottom left"
+msgstr ""
+
+#: includes/class-settings.php:101
+msgid "Widget position"
+msgstr ""
+
+#: includes/class-settings.php:107
+msgid "Primary color"
+msgstr ""
+
+#: includes/class-settings.php:108
+msgid "Launcher, header and visitor messages."
+msgstr ""
+
+#: includes/class-settings.php:114
+msgid "Secondary color"
+msgstr ""
+
+#: includes/class-settings.php:115
+msgid "Assistant message background."
+msgstr ""
+
+#: includes/class-settings.php:121
+msgid "Assistant avatar"
+msgstr ""
+
+#: includes/class-settings.php:122
+msgid "Square image, at least 96×96 px. Leave empty to use the default icon."
+msgstr ""
+
+#: includes/class-settings.php:129
+msgid "Chat bubble"
+msgstr ""
+
+#: includes/class-settings.php:131
+msgid "Question mark"
+msgstr ""
+
+#: includes/class-settings.php:132
+msgid "Headset"
+msgstr ""
+
+#: includes/class-settings.php:134
+msgid "Launcher icon"
+msgstr ""
+
+#: includes/class-settings.php:140
+msgid "Show on desktop"
+msgstr ""
+
+#: includes/class-settings.php:146
+msgid "Show on mobile"
+msgstr ""
+
+#: includes/class-settings.php:152
+msgid "Show \"automated replies\" notice in the chat window"
+msgstr ""
+
+#: includes/class-settings.php:153
+msgid "Every reply is always labelled \"Automated reply\". This adds a banner at the top of the chat window explaining that replies are automated and not written by a person or by AI."
+msgstr ""
+
+#: includes/class-settings.php:158
+msgid "Thanks for your message. I could not find an answer to that on this website. Leave your contact details and the team will get back to you."
+msgstr ""
+
+#: includes/class-settings.php:159
+msgid "Default demo reply"
+msgstr ""
+
+#: includes/class-settings.php:160
+msgid "Sent when no predefined reply or website content matches. Shown to visitors with an \"Automated reply\" label."
+msgstr ""
+
+#: includes/class-settings.php:166
+msgid "Answer from website content"
+msgstr ""
+
+#: includes/class-settings.php:167
+msgid "When a question matches indexed content, answer with the most relevant passages and link to their pages as sources. Uses a local search of the Knowledge Base (published, included content only); no AI."
+msgstr ""
+
+#: includes/class-settings.php:174
+msgid "One per line: keywords separated by commas, a vertical bar, then the reply. Example: opening hours, open today | We are open Monday to Friday, 9am to 5pm. Checked before website content."
+msgstr ""
+
+#: includes/class-settings.php:180
+msgid "Related words"
+msgstr ""
+
+#: includes/class-settings.php:181
+msgid "lawn, grass, turf"
+msgstr ""
+
+#: includes/class-settings.php:182
+msgid "Optional. One group per line, words separated by commas, for example: lawn, grass, turf. The chat treats words in a group as related when it searches your website content. Common English words (price, cost; security, protection; shipping, delivery…) are already included."
+msgstr ""
+
+#: includes/class-settings.php:188
+msgid "Suggest related pages (website search)"
+msgstr ""
+
+#: includes/class-settings.php:189
+msgid "Adds more links from the same local search of the indexed knowledge base (up to three links in total). It is ordinary search, not AI."
+msgstr ""
+
+#: includes/class-settings.php:195
+msgid "Offer optional contact form"
+msgstr ""
+
+#: includes/class-settings.php:200
+msgid "Want us to follow up? Leave your details (optional)."
+msgstr ""
+
+#: includes/class-settings.php:201
+msgid "Contact form prompt"
+msgstr ""
+
+#: includes/class-settings.php:208
+msgid "Do not ask"
+msgstr ""
+
+#: includes/class-settings.php:209
+msgid "Optional"
+msgstr ""
+
+#: includes/class-settings.php:210
+msgid "Required"
+msgstr ""
+
+#: includes/class-settings.php:212
+msgid "Phone number field"
+msgstr ""
+
+#: includes/class-settings.php:218
+msgid "Require consent checkbox on contact form"
+msgstr ""
+
+#: includes/class-settings.php:223
+msgid "I agree that my details and this conversation are stored so the team can contact me."
+msgstr ""
+
+#: includes/class-settings.php:224
+msgid "Consent text"
+msgstr ""
+
+#: includes/class-settings.php:231
+msgid "Email me when a visitor leaves contact details"
+msgstr ""
+
+#: includes/class-settings.php:232
+msgid "Sent with WordPress email (wp_mail) when a visitor becomes a new lead through the chat contact form."
+msgstr ""
+
+#: includes/class-settings.php:238
+msgid "Notification email address"
+msgstr ""
+
+#: includes/class-settings.php:239
+msgid "Leave empty to use the site administration email address."
+msgstr ""
+
+#: includes/class-settings.php:247
+msgid "Show voice interface"
+msgstr ""
+
+#: includes/class-settings.php:248
+msgid "Shows a voice button that explains voice conversations are not available yet. No microphone access is requested and no audio is recorded or processed."
+msgstr ""
+
+#: includes/class-settings.php:255
+msgid "Button inside the chat window"
+msgstr ""
+
+#: includes/class-settings.php:256
+msgid "Separate launcher button"
+msgstr ""
+
+#: includes/class-settings.php:258
+msgid "Voice interface placement"
+msgstr ""
+
+#: includes/class-settings.php:264
+msgid "Voice accent color"
+msgstr ""
+
+#: includes/class-settings.php:269
+msgid "Voice conversations are not available yet. Please type your message instead."
+msgstr ""
+
+#: includes/class-settings.php:270
+msgid "Placeholder message"
+msgstr ""
+
+#: includes/class-settings.php:278
+msgid "Index new content automatically"
+msgstr ""
+
+#: includes/class-settings.php:284
+msgid "Reindex content automatically when it changes"
+msgstr ""
+
+#: includes/class-settings.php:290
+msgid "Content types to index"
+msgstr ""
+
+#: includes/class-settings.php:291
+msgid "Only public content types are listed. Drafts, private, password-protected and trashed content is never indexed."
+msgstr ""
+
+#: includes/class-settings.php:297
+msgid "Excluded pages or posts"
+msgstr ""
+
+#: includes/class-settings.php:298
+msgid "Comma-separated post IDs that should never be indexed."
+msgstr ""
+
+#: includes/class-settings.php:306
+msgid "Indexing batch size"
+msgstr ""
+
+#: includes/class-settings.php:307
+msgid "Items processed per background request. Lower this on slow hosting."
+msgstr ""
+
+#: includes/class-settings.php:313
+msgid "Skip content marked \"noindex\" by SEO plugins"
+msgstr ""
+
+#: includes/class-settings.php:319
+msgid "Index public product prices"
+msgstr ""
+
+#: includes/class-settings.php:326
+msgid "Blocks and shortcodes only (recommended)"
+msgstr ""
+
+#: includes/class-settings.php:327
+msgid "Full the_content filter (includes output added by other plugins)"
+msgstr ""
+
+#: includes/class-settings.php:329
+msgid "Content rendering"
+msgstr ""
+
+#: includes/class-settings.php:339
+msgid "Delete conversations older than (days)"
+msgstr ""
+
+#: includes/class-settings.php:340
+msgid "0 keeps conversations until you delete them."
+msgstr ""
+
+#: includes/class-settings.php:348
+msgid "Close inactive conversations after (hours)"
+msgstr ""
+
+#: includes/class-settings.php:349
+msgid "Open conversations with no new message for this long are marked Closed. A visitor writing again reopens them. 0 never closes them automatically."
+msgstr ""
+
+#: includes/class-settings.php:357
+msgid "Delete activity records older than (days)"
+msgstr ""
+
+#: includes/class-settings.php:358
+msgid "0 keeps activity records indefinitely."
+msgstr ""
+
+#: includes/class-settings.php:364
+msgid "Delete all plugin data when the plugin is uninstalled"
+msgstr ""
+
+#: includes/class-settings.php:365
+msgid "Removes all plugin tables and settings when you delete the plugin from the Plugins screen. Deactivating never deletes data."
+msgstr ""
+
+#: includes/class-activator.php:26
+msgid "AI Customer Experience Assistant must be activated on each site individually. Network-wide activation is not supported. Activate it from the Plugins screen of each site that needs it."
+msgstr ""
+
+#: includes/class-activator.php:27 includes/class-activator.php:36
+msgid "Plugin activation error"
+msgstr ""
+
+#: includes/chat/class-responder.php:86
+msgid "Could you tell me which service, product or topic you mean? Then I can look it up on this website."
+msgstr ""
+
+#: includes/chat/class-responder.php:486
+msgid "You can leave your contact details with the form below and the team will get back to you."
+msgstr ""
+
+#: includes/chat/class-responder.php:497
+msgid "Hello! Ask a question about our website, products or services. These are automated replies; you can also leave your details for the team."
+msgstr ""
+
+#: includes/chat/class-responder.php:506
+msgid "You are welcome!"
+msgstr ""
+
+#: includes/chat/class-chat-api.php:194 includes/chat/class-chat-api.php:211 includes/chat/class-chat-api.php:259
+msgid "The chat is not available."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:208
+msgid "Your chat session has expired. Please reopen the chat."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:234
+msgid "You are sending messages too quickly. Please wait a moment and try again."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:319
+msgid "Please type a message."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:334
+msgid "Your message could not be saved. Please try again."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:383
+msgid "The contact form is not available."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:405
+msgid "Please enter your name."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:408 includes/class-frontend.php:254
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:414
+msgid "Please enter your phone number."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:416
+msgid "Please enter a valid phone number."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:420 includes/class-frontend.php:255
+msgid "Please confirm the consent statement."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:425
+msgid "Please check the highlighted fields."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:465
+msgid "Contact details submitted."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:485
+msgid "Thank you! Your details were sent to the team, who will get back to you."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:522 includes/chat/class-chat-api.php:574
+msgid "Conversation not found."
+msgstr ""
+
+#: includes/chat/class-chat-api.php:588 includes/models/class-visitors.php:111
+msgid "The chat is temporarily unavailable."
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/chat/class-chat-api.php:658
+#, php-format
+msgid "[%s] New lead from the website chat"
+msgstr ""
+
+#: includes/chat/class-chat-api.php:660
+msgid "A visitor left their contact details in the website chat."
+msgstr ""
+
+#. translators: %s: name.
+#: includes/chat/class-chat-api.php:663
+#, php-format
+msgid "Name: %s"
+msgstr ""
+
+#. translators: %s: email.
+#: includes/chat/class-chat-api.php:665
+#, php-format
+msgid "Email: %s"
+msgstr ""
+
+#. translators: %s: phone.
+#: includes/chat/class-chat-api.php:669
+#, php-format
+msgid "Phone: %s"
+msgstr ""
+
+#. translators: %s: message.
+#: includes/chat/class-chat-api.php:674
+#, php-format
+msgid "Message: %s"
+msgstr ""
+
+#. translators: %s: what the visitor asked about.
+#: includes/chat/class-answer-composer.php:86
+#, php-format
+msgid "These pages on our website cover %s:"
+msgstr ""
+
+#. translators: %s: what the visitor asked about.
+#: includes/chat/class-answer-composer.php:96
+#, php-format
+msgid "In short, this is what our website says about %s:"
+msgstr ""
+
+#: includes/chat/class-answer-composer.php:119
+msgid "Here is an example from our website:"
+msgstr ""
+
+#. translators: %s: what the visitor asked about.
+#: includes/chat/class-answer-composer.php:122
+#, php-format
+msgid "I could not find a specific example about %s on this website. Here is the most relevant information it gives:"
+msgstr ""
+
+#. translators: %s: what the visitor asked about.
+#: includes/chat/class-answer-composer.php:131
+#, php-format
+msgid "Our website mentions these benefits of %s:"
+msgstr ""
+
+#: includes/chat/class-answer-composer.php:131
+#, php-format
+msgid "Our website does not list advantages of %s as such. Here is what it says:"
+msgstr ""
+
+#. translators: %s: what the visitor asked about.
+#: includes/chat/class-answer-composer.php:138
+#, php-format
+msgid "I could not find drawbacks or limitations of %s described on this website. Here is what it says, so you can judge for yourself:"
+msgstr ""
+
+#. translators: %s: what the visitor asked about.
+#: includes/chat/class-answer-composer.php:147
+#, php-format
+msgid "Here are the technical details our website gives about %s:"
+msgstr ""
+
+#. translators: %s: what the visitor asked about.
+#: includes/chat/class-answer-composer.php:150
+#, php-format
+msgid "I could not find technical details about %s on this website. Here is what it says:"
+msgstr ""
+
+#. translators: %s: what the visitor asked about.
+#: includes/chat/class-answer-composer.php:165
+#, php-format
+msgid "Here is what our website says about %s:"
+msgstr ""
+
+#. translators: 1: attribute words that were not found (e.g. "opening hours"), 2: the subject (e.g. "data centers").
+#: includes/chat/class-answer-composer.php:187
+#, php-format
+msgid "I could not find %1$s mentioned for %2$s on this website. Here is what it says about %2$s:"
+msgstr ""
+
+#. translators: 1: words that were not found, 2: words that were found.
+#: includes/chat/class-answer-composer.php:194
+#, php-format
+msgid "I could not find anything about %1$s on this website. Here is what it says about %2$s:"
+msgstr ""
+
+#. translators: %s: what the visitor asked about.
+#: includes/chat/class-answer-composer.php:217
+#, php-format
+msgid "That is everything I found about %s on this website. For more detail, the team can help."
+msgstr ""
+
+#: includes/chat/class-answer-composer.php:234
+msgid "Here is how our website describes each option:"
+msgstr ""
+
+#: includes/chat/class-answer-composer.php:235
+msgid "The team can help you decide which option suits you best."
+msgstr ""
+
+#: includes/chat/class-answer-composer.php:237
+msgid "I found information about only one of these on this website, so I cannot compare them. Here is what it says:"
+msgstr ""
+
+#. translators: %s: things that were not found.
+#: includes/chat/class-answer-composer.php:242
+#, php-format
+msgid "I could not find anything about %s on this website."
+msgstr ""
+
+#: includes/class-analytics.php:33
+msgid "New"
+msgstr ""
+
+#: includes/class-analytics.php:34
+msgid "Qualified"
+msgstr ""
+
+#: includes/class-analytics.php:35
+msgid "Contacted"
+msgstr ""
+
+#: includes/class-analytics.php:36
+msgid "Converted"
+msgstr ""
+
+#: includes/class-analytics.php:49
+msgid "Pending"
+msgstr ""
+
+#: includes/class-analytics.php:50
+msgid "Processing"
+msgstr ""
+
+#: includes/class-analytics.php:51
+msgid "Needs reindex"
+msgstr ""
+
+#: includes/class-analytics.php:53
+msgid "Unavailable"
+msgstr ""
+
+#: includes/models/class-activity.php:29
+msgid "Viewed a page"
+msgstr ""
+
+#: includes/models/class-activity.php:30
+msgid "Started a conversation"
+msgstr ""
+
+#: includes/models/class-activity.php:31
+msgid "Submitted contact details"
+msgstr ""
+
+#: includes/models/class-activity.php:32
+msgid "Lead status changed"
+msgstr ""
+
+#: includes/models/class-activity.php:33
+msgid "Opened the voice interface notice"
+msgstr ""
+
+#: includes/models/class-conversations.php:66
+msgid "System"
+msgstr ""
+
+#: includes/models/class-visitors.php:68
+msgid "Chat contact form"
+msgstr ""
+
+#: includes/models/class-visitors.php:69
+msgid "Assigned by an administrator"
+msgstr ""
+
+#: includes/models/class-knowledge-base.php:571 includes/scanner/extractors/class-extractor-woocommerce.php:113
+msgid "Summary"
+msgstr ""
+
+#: includes/models/class-knowledge-base.php:696
+msgid "Unknown field."
+msgstr ""
+
+#. translators: %s: assistant name.
+#: includes/class-frontend.php:221
+#, php-format
+msgid "Open chat with %s"
+msgstr ""
+
+#: includes/class-frontend.php:222
+msgid "Close chat"
+msgstr ""
+
+#. translators: %s: assistant name.
+#: includes/class-frontend.php:224
+#, php-format
+msgid "Chat with %s"
+msgstr ""
+
+#: includes/class-frontend.php:226
+msgid "Replies in this chat are automated. They come from predefined answers and a search of this website, not from a person or AI. Leave your details if you would like the team to reply."
+msgstr ""
+
+#: includes/class-frontend.php:228
+msgid "You"
+msgstr ""
+
+#: includes/class-frontend.php:229
+msgid "Type your message…"
+msgstr ""
+
+#: includes/class-frontend.php:230
+msgid "Your message"
+msgstr ""
+
+#: includes/class-frontend.php:231
+msgid "Send"
+msgstr ""
+
+#: includes/class-frontend.php:232
+msgid "Sending…"
+msgstr ""
+
+#: includes/class-frontend.php:233
+msgid "Preparing a reply…"
+msgstr ""
+
+#: includes/class-frontend.php:234
+msgid "Loading conversation…"
+msgstr ""
+
+#: includes/class-frontend.php:236
+msgid "You appear to be offline. Check your connection and try again."
+msgstr ""
+
+#: includes/class-frontend.php:237
+msgid "Try again"
+msgstr ""
+
+#: includes/class-frontend.php:238
+msgid "Not sent"
+msgstr ""
+
+#: includes/class-frontend.php:239
+msgid "Pages on this website"
+msgstr ""
+
+#: includes/class-frontend.php:240
+msgid "Sources on this website"
+msgstr ""
+
+#: includes/class-frontend.php:241
+msgid "Start a new conversation"
+msgstr ""
+
+#: includes/class-frontend.php:242
+msgid "New conversation started."
+msgstr ""
+
+#: includes/class-frontend.php:243
+msgid "Leave your contact details"
+msgstr ""
+
+#: includes/class-frontend.php:244
+msgid "Your contact details"
+msgstr ""
+
+#: includes/class-frontend.php:248
+msgid "(optional)"
+msgstr ""
+
+#: includes/class-frontend.php:250
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/class-frontend.php:251
+msgid "Send details"
+msgstr ""
+
+#: includes/class-frontend.php:253
+msgid "This field is required."
+msgstr ""
+
+#: includes/class-frontend.php:256
+msgid "Your details were sent."
+msgstr ""
+
+#: includes/class-frontend.php:257
+msgid "Voice conversation"
+msgstr ""
+
+#: includes/class-frontend.php:258
+msgid "Voice is not available yet"
+msgstr ""
+
+#: includes/class-frontend.php:259
+msgid "Type a message instead"
+msgstr ""
+
+#: includes/class-frontend.php:260
+msgid "Ask a question to get started."
+msgstr ""
+
+#: includes/scanner/class-eligibility.php:75
+msgid "Content no longer exists."
+msgstr ""
+
+#: includes/scanner/class-eligibility.php:76
+msgid "Content is not published."
+msgstr ""
+
+#: includes/scanner/class-eligibility.php:77
+msgid "Content is password-protected."
+msgstr ""
+
+#: includes/scanner/class-eligibility.php:78
+msgid "This content type is not selected for indexing."
+msgstr ""
+
+#: includes/scanner/class-eligibility.php:79
+msgid "Excluded in scanner settings."
+msgstr ""
+
+#: includes/scanner/class-eligibility.php:80
+msgid "WooCommerce cart, checkout or account page."
+msgstr ""
+
+#: includes/scanner/class-eligibility.php:81
+msgid "Product is hidden from the catalog."
+msgstr ""
+
+#: includes/scanner/class-eligibility.php:82
+msgid "Marked \"noindex\" by an SEO plugin."
+msgstr ""
+
+#: includes/scanner/class-product-facts.php:27
+msgid "Price (as shown to visitors)"
+msgstr ""
+
+#: includes/scanner/class-product-facts.php:41
+msgid "In stock"
+msgstr ""
+
+#: includes/scanner/class-product-facts.php:42
+msgid "Out of stock"
+msgstr ""
+
+#: includes/scanner/class-product-facts.php:43
+msgid "Available on backorder"
+msgstr ""
+
+#. translators: %s: product price.
+#: includes/scanner/class-product-facts.php:59
+#, php-format
+msgid "Price: %s"
+msgstr ""
+
+#. translators: %s: stock status.
+#: includes/scanner/class-product-facts.php:63
+#, php-format
+msgid "Availability: %s"
+msgstr ""
+
+#. translators: %s: comma-separated category names.
+#: includes/scanner/class-product-facts.php:71
+#, php-format
+msgid "Categories: %s"
+msgstr ""
+
+#. translators: %s: comma-separated tag names.
+#: includes/scanner/class-product-facts.php:75
+#, php-format
+msgid "Tags: %s"
+msgstr ""
+
+#: includes/scanner/class-content-scanner.php:123
+msgid "Unknown scan type."
+msgstr ""
+
+#: includes/scanner/class-content-scanner.php:126
+msgid "A scan is already running. Stop it first or wait for it to finish."
+msgstr ""
+
+#: includes/scanner/class-content-scanner.php:145
+msgid "Select at least one content type or enter at least one ID."
+msgstr ""
+
+#: includes/scanner/class-content-scanner.php:165
+msgid "No content types are selected for indexing. Choose them in Settings → Content Scanner."
+msgstr ""
+
+#: includes/scanner/extractors/class-extractor-woocommerce.php:149
+msgid "Any"
+msgstr ""
+
+#. translators: 1: sale price, 2: regular price.
+#: includes/scanner/extractors/class-extractor-woocommerce.php:202
+#, php-format
+msgid "%1$s (regular price %2$s)"
+msgstr ""
+
+#: includes/scanner/class-indexer.php:170
+msgid "No readable text was found. The page may be built from images, embeds or dynamic content."
+msgstr ""
+
+#: includes/class-migration.php:325
+msgid "Sync is only available after a verified migration."
+msgstr ""
+
+#: includes/class-migration.php:328
+msgid "A migration task is already running."
+msgstr ""
+
+#: includes/class-migration.php:377
+msgid "Legacy data can only be removed after the migration has been verified."
+msgstr ""
+
+#: includes/class-migration.php:385
+msgid "Legacy data was not removed: it changed after the migration. Sync it first."
+msgstr ""
+

@@ -1,0 +1,55 @@
+# Basic checks on every push and pull request: PHP syntax on the minimum and
+# current PHP versions, and a test build of the plugin ZIP.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    name: PHP ${{ matrix.php }} syntax
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.4", "8.3", "8.4"]
+    container:
+      image: php:${{ matrix.php }}-cli
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint
+        run: |
+          FAILED=0
+          for f in $(find . -name '*.php' -not -path './vendor/*' -not -path './.git/*'); do
+            php -l "$f" > /dev/null || FAILED=1
+          done
+          exit $FAILED
+
+  package:
+    name: Test build of the ZIP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history: ZIP file times come from the last commit that changed plugin
+          # files, so the ZIP is identical to a local build of the same commit.
+          fetch-depth: 0
+      - name: Build ai-customer-experience.zip
+        run: bash bin/build-zip.sh
+      - name: Keep the ZIP for inspection (not a release)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ai-customer-experience-${{ github.sha }}
+          path: dist/ai-customer-experience.zip
+          if-no-files-found: error
+          retention-days: 14
