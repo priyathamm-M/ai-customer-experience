@@ -15,7 +15,7 @@ There are no tags or releases on GitHub yet. Version 1.0.0 was never released, a
 contains everything in 1.0.0. The first release can therefore be **v1.1.0**.
 
 Plugin ZIP (release candidate): `ai-customer-experience.zip`, version 1.1.0,
-SHA-256 `97dcb335965f8cdb9839921b51db4df34e67d4af5b6b456efe6f9caf22128d26`.
+SHA-256 `c5abb4f040f8ffbaedf545dbab6edf7f614b0067a2861f1517dcf058be59f3cb`.
 
 ---
 
@@ -69,7 +69,7 @@ Check, about a minute later:
 
 * Actions tab → "Build release ZIP" is green.
 * The release lists the asset **ai-customer-experience.zip**.
-* Its SHA-256 in the workflow summary is `97dcb335…8d26`, the same as the delivered ZIP.
+* Its SHA-256 in the workflow summary is `c5abb4f0…59f3cb`, the same as the delivered ZIP.
 
 If the workflow fails with "Resource not accessible by integration" (HTTP 403):
 
