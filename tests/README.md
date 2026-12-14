@@ -14,7 +14,7 @@ environment.
 | `m3/run.sh`, `m3/test-lifecycle.php` | Activation, deactivation, upgrade, settings, capabilities, uninstall |
 | `m3/m3-migration.sh` | Upgrades from 0.1.0 and 0.2.0 (`aca_` → `aicxa_`) including rollback |
 | `m3/m3-security.php` | Admin capability/nonce checks (Knowledge Base, scanner) |
-| `v1/upgrade-03.sh` | Upgrade 0.3.0 → 1.0.0 with data; interrupted/failed schema upgrade |
+| `v1/upgrade-03.sh` | Upgrade 0.3.0 → 1.0.0 with data; interrupted/failed schema upgrade (`v11/upgrade-03.sh`: same for 1.1.0) |
 | `v1/chat.php` | Public chat API: identity, ownership, replies, contact form, consent, leads, visibility, rate limits |
 | `v1/admin.php` | Visitors/leads/conversations admin actions over HTTP, CSV export, analytics, privacy tools, maintenance |
 | `v1/updates.sh` | GitHub update lifecycle with a simulated GitHub API (`v1/github-mock-mu.php`) |
@@ -23,3 +23,11 @@ environment.
 | `v1/widget-browser.py` | Chat widget in Chrome, Firefox and WebKit (Playwright) |
 | `v1/multiclient-browser.py` | Two sites in subdirectories of one host, plain permalinks, classic and block themes |
 | `v1/admin-browser.py` | Admin screens in Chrome |
+| `v11/fixtures-hosting.php` | Adds six hosting-company pages (servers, VPS, data centers, security, case study, email) used by the 1.1 chat tests |
+| `v11/retrieval.php` | 1.1 local search and answers: the reported question, word forms, related words, long questions, intents (detail, summary, comparison, example, advantages, technical, link), partial answers, fallback, only indexed/published/included content, Knowledge Base edits, Related words setting, formatting safety, speed |
+| `v11/conversation.php` | Follow-up questions through the public chat API, context per conversation and visitor, ownership, conversations from 1.0.0, admin transcript escaping |
+| `v11/answers-browser.py` | Structured answers in the widget (Chrome, Firefox, WebKit; desktop and mobile): headings, lists, sources, long replies, follow-ups, fallback, malicious reply text, history, keyboard |
+| `v11/admin-answers-browser.py` | Admin transcript with structured replies; Related words setting saved and sanitised |
+| `v11/upgrade-10.sh` | Upgrade 1.0.0 → 1.1.0 with chat data, rollback to 1.0.0, upgrade again |
+| `v11/updates.sh`, `v11/real-config.php` | Update lifecycle 1.1.0 → simulated 1.1.1 release; built-in repository configuration |
+| `v11/final-php.sh`, `v11/final-mysql8.sh`, `v11/final-browser.sh`, `v11/final-rest.sh` | Full regression runners for the 1.1.0 ZIP |
