@@ -42,6 +42,24 @@ final class AICXA_Admin {
 		AICXA_Export::register();
 		add_filter( 'plugin_action_links_' . AICXA_PLUGIN_BASENAME, array( $this, 'action_links' ) );
 		add_filter( 'admin_body_class', array( $this, 'body_class' ) );
+		// WooCommerce sends users without "edit_posts" to My Account; staff with plugin capabilities need the admin.
+		add_filter( 'woocommerce_prevent_admin_access', array( $this, 'allow_staff_admin_access' ) );
+	}
+
+	/**
+	 * Lets users with a plugin capability (for example a "chat agent" role) open
+	 * wp-admin on WooCommerce sites.
+	 *
+	 * @param bool $prevent Whether WooCommerce blocks admin access.
+	 * @return bool
+	 */
+	public function allow_staff_admin_access( $prevent ) {
+		foreach ( AICXA_Capabilities::all() as $cap ) {
+			if ( current_user_can( $cap ) ) {
+				return false;
+			}
+		}
+		return $prevent;
 	}
 
 	/**
