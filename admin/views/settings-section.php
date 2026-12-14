@@ -12,7 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 $aicxa_settings_section = $section['section'];
 
 if ( 'voice' === $aicxa_settings_section ) {
-	AICXA_Admin::notice( __( 'Live voice conversations are a Phase 2 feature. In Phase 1 the voice interface is a visual placeholder: it never requests microphone access and never processes audio.', 'ai-customer-experience' ), 'info' );
+	AICXA_Admin::notice( __( 'Voice conversations are not available in this version. When enabled, the voice button only tells visitors that voice is not available yet: it never requests microphone access and never records or processes audio.', 'ai-customer-experience' ), 'info' );
+}
+if ( 'chat' === $aicxa_settings_section ) {
+	AICXA_Admin::notice( __( 'Replies are automated: predefined replies, passages found by a keyword search of your Knowledge Base, and the default reply. No AI service is used, and every reply is labelled "Automated reply" for visitors.', 'ai-customer-experience' ), 'info' );
 }
 
 require AICXA_PLUGIN_DIR . 'admin/views/partials/settings-form.php';

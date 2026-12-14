@@ -347,3 +347,6 @@ body.aicxa-screen .wrap.aicxa-wrap > .error { margin: 12px 20px 0 20px; }
 	.aicxa-conversation-layout { grid-template-columns: 1fr; }
 	.aicxa-form-row { grid-template-columns: 1fr; }
 }
+.aicxa-conversation-side .aicxa-deflist { grid-template-columns: minmax(90px, 40%) 1fr; }
+.aicxa-conversation-side .aicxa-deflist dd { word-break: break-word; }
+.aicxa-conversation-side .aicxa-deflist code { font-size: 11px; word-break: break-all; }

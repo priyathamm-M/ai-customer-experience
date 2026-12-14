@@ -477,7 +477,7 @@ else :
 <section class="aicxa-card">
 	<header class="aicxa-card__head">
 		<h3><?php echo esc_html( sprintf( /* translators: %d: count. */ __( 'Chunks (%d)', 'ai-customer-experience' ), count( $aicxa_chunks ) ) ); ?></h3>
-		<span class="aicxa-muted"><?php esc_html_e( 'Sections prepared for future retrieval (Phase 2). Generated from the content in use.', 'ai-customer-experience' ); ?></span>
+		<span class="aicxa-muted"><?php esc_html_e( 'Sections used by the chat\'s website search. Generated from the content in use.', 'ai-customer-experience' ); ?></span>
 	</header>
 	<?php if ( ! $aicxa_chunks ) : ?>
 		<p class="aicxa-muted"><?php esc_html_e( 'No chunks: the record is unavailable, empty or not indexed yet.', 'ai-customer-experience' ); ?></p>

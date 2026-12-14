@@ -74,13 +74,10 @@ $aicxa_cards = array(
 ?>
 <section class="aicxa-grid aicxa-grid--stats" aria-label="<?php esc_attr_e( 'Figures for the selected period', 'ai-customer-experience' ); ?>">
 	<?php foreach ( $aicxa_cards as $aicxa_card ) : ?>
-		<div class="aicxa-card aicxa-stat">
+		<div class="aicxa-card aicxa-stat"<?php echo $aicxa_card[3] ? ' title="' . esc_attr( $aicxa_card[3] ) . '"' : ''; ?>>
 			<span class="aicxa-stat__icon"><?php echo wp_kses( AICXA_Admin::icon( $aicxa_card[2] ), AICXA_Admin::svg_kses() ); ?></span>
 			<span class="aicxa-stat__label"><?php echo esc_html( $aicxa_card[0] ); ?></span>
 			<span class="aicxa-stat__value" data-aicxa-stat="<?php echo esc_attr( sanitize_title( $aicxa_card[0] ) ); ?>"><?php echo esc_html( number_format_i18n( $aicxa_card[1] ) ); ?></span>
-			<?php if ( $aicxa_card[3] ) : ?>
-				<span class="aicxa-muted aicxa-small"><?php echo esc_html( $aicxa_card[3] ); ?></span>
-			<?php endif; ?>
 		</div>
 	<?php endforeach; ?>
 </section>
