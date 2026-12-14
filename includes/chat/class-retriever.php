@@ -88,7 +88,7 @@ final class AICXA_Retriever {
 		// Match every concept against every candidate.
 		$matrix = array();
 		foreach ( $rows as $r => $row ) {
-			$fields = array(
+			$fields             = array(
 				'title'   => self::field( $row->title ),
 				'heading' => self::field( str_replace( ' › ', ' ', (string) $row->heading_path ) ),
 				'body'    => self::field( $row->content ),
@@ -415,7 +415,7 @@ final class AICXA_Retriever {
 			$stem    = AICXA_Lexicon::stem( $first[0] );
 			$likes[] = mb_strlen( $stem ) >= 3 ? $stem : $first[0];
 		}
-		$words = array_slice( array_values( array_unique( $words ) ), 0, 40 );
+		$words         = array_slice( array_values( array_unique( $words ) ), 0, 40 );
 		$synonym_likes = array();
 		foreach ( $words as $word ) {
 			if ( mb_strlen( $word ) >= 4 ) {

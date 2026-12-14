@@ -45,7 +45,7 @@ final class AICXA_Chat_Api {
 	public static function routes() {
 		$credentials = array(
 			'visitor' => array(
-				'type'    => 'string',
+				'type'     => 'string',
 				'required' => false,
 				'default'  => '',
 			),

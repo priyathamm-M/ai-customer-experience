@@ -829,7 +829,7 @@ final class AICXA_Knowledge_Base {
 	}
 
 	/* ====================================================================
-	 * Phase 2 retrieval contract (no retrieval is implemented in Phase 1).
+	 * Retrieval contract: used by the local chat search (AICXA_Retriever) and by Phase 2.
 	 * ================================================================== */
 
 	/**

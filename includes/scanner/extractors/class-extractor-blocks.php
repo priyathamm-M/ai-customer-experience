@@ -100,7 +100,7 @@ class AICXA_Extractor_Blocks implements AICXA_Extractor_Interface {
 			$post = $previous_post;
 			foreach ( $keys as $key ) {
 				if ( array_key_exists( $key, $globals ) ) {
-					$GLOBALS[ $key ] = $globals[ $key ];
+					$GLOBALS[ $key ] = $globals[ $key ]; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- restores core globals.
 				} else {
 					unset( $GLOBALS[ $key ] );
 				}

@@ -47,34 +47,118 @@ final class AICXA_Lexicon {
 			// Amounts such as "$24", "24 €", "49 USD", "per month" also answer a price question.
 			'pattern' => '/([$€£¥₹]\s?\d|\d\s?(€|£|usd|eur|gbp|inr|aud|cad)\b|\b(per|a|each) (month|year|hour|night|person)\b|\/(mo|month|yr|year)\b)/iu',
 		),
-		array( 'facet' => false, 'words' => array( 'security', 'secure', 'protect', 'protection', 'protected', 'safe', 'safety', 'attack', 'attacks', 'ddos', 'firewall', 'malware', 'hack', 'hacker', 'hackers', 'threat', 'threats' ) ),
-		array( 'facet' => false, 'words' => array( 'server', 'servers', 'hosting', 'host', 'hosted' ) ),
-		array( 'facet' => false, 'words' => array( 'vps', 'virtual private server', 'virtual server', 'cloud server' ) ),
-		array( 'facet' => true, 'words' => array( 'speed', 'fast', 'faster', 'performance', 'quick', 'quickly', 'load time', 'latency', 'slow' ) ),
-		array( 'facet' => true, 'words' => array( 'support', 'assistance', 'helpdesk', 'help desk', 'customer service' ) ),
-		array( 'facet' => true, 'words' => array( 'buy', 'purchase', 'order', 'ordering', 'checkout' ) ),
-		array( 'facet' => true, 'words' => array( 'shipping', 'ship', 'ships', 'shipped', 'delivery', 'deliver', 'delivered', 'dispatch', 'postage', 'courier' ) ),
-		array( 'facet' => true, 'words' => array( 'return', 'returns', 'refund', 'refunds', 'exchange', 'money back' ) ),
-		array( 'facet' => true, 'words' => array( 'hours', 'opening hours', 'open', 'opening', 'closing', 'business hours', 'opening times' ) ),
-		array( 'facet' => true, 'words' => array( 'location', 'locations', 'address', 'located', 'directions', 'office', 'offices' ) ),
-		array( 'facet' => true, 'words' => array( 'warranty', 'guarantee', 'guaranteed' ) ),
-		array( 'facet' => true, 'words' => array( 'advantage', 'advantages', 'benefit', 'benefits', 'pros', 'why choose', 'strength', 'strengths' ) ),
-		array( 'facet' => true, 'words' => array( 'feature', 'features', 'capability', 'capabilities', 'functionality' ) ),
-		array( 'facet' => true, 'words' => array( 'specification', 'specifications', 'specs', 'hardware', 'cpu', 'processor', 'cores', 'memory', 'ram', 'storage', 'disk', 'ssd', 'nvme', 'bandwidth', 'configuration' ) ),
-		array( 'facet' => true, 'words' => array( 'backup', 'backups', 'snapshot', 'snapshots', 'restore' ) ),
-		array( 'facet' => false, 'words' => array( 'migration', 'migrate', 'migrating', 'transfer', 'moving', 'move' ) ),
-		array( 'facet' => false, 'words' => array( 'email', 'e-mail', 'mail', 'mailbox', 'mailboxes', 'inbox' ) ),
-		array( 'facet' => true, 'words' => array( 'appointment', 'appointments', 'booking', 'book', 'reservation', 'reserve' ) ),
-		array( 'facet' => true, 'words' => array( 'cancel', 'cancellation', 'cancelling', 'canceling' ) ),
-		array( 'facet' => true, 'words' => array( 'payment', 'payments', 'pay', 'paying', 'billing', 'invoice', 'invoices', 'credit card', 'paypal' ) ),
-		array( 'facet' => true, 'words' => array( 'uptime', 'reliability', 'reliable', 'availability', 'sla', 'downtime', 'redundant', 'redundancy' ) ),
-		array( 'facet' => true, 'words' => array( 'managed', 'management', 'maintenance', 'maintain', 'administration', 'monitoring' ) ),
-		array( 'facet' => false, 'words' => array( 'data center', 'data centers', 'datacenter', 'datacenters', 'data centre', 'data centres', 'facility', 'facilities' ) ),
-		array( 'facet' => true, 'words' => array( 'install', 'installation', 'setup', 'set up', 'configure', 'onboarding' ) ),
-		array( 'facet' => true, 'words' => array( 'contract', 'commitment', 'term', 'terms' ) ),
-		array( 'facet' => true, 'words' => array( 'discount', 'discounts', 'coupon', 'coupons', 'promo', 'promotion', 'sale' ) ),
-		array( 'facet' => false, 'words' => array( 'shop', 'shops', 'store', 'stores', 'online shop', 'online store', 'ecommerce', 'e-commerce', 'webshop' ) ),
-		array( 'facet' => false, 'words' => array( 'staff', 'team', 'employees', 'engineers', 'experts', 'specialists' ) ),
+		array(
+			'facet' => false,
+			'words' => array( 'security', 'secure', 'protect', 'protection', 'protected', 'safe', 'safety', 'attack', 'attacks', 'ddos', 'firewall', 'malware', 'hack', 'hacker', 'hackers', 'threat', 'threats' ),
+		),
+		array(
+			'facet' => false,
+			'words' => array( 'server', 'servers', 'hosting', 'host', 'hosted' ),
+		),
+		array(
+			'facet' => false,
+			'words' => array( 'vps', 'virtual private server', 'virtual server', 'cloud server' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'speed', 'fast', 'faster', 'performance', 'quick', 'quickly', 'load time', 'latency', 'slow' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'support', 'assistance', 'helpdesk', 'help desk', 'customer service' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'buy', 'purchase', 'order', 'ordering', 'checkout' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'shipping', 'ship', 'ships', 'shipped', 'delivery', 'deliver', 'delivered', 'dispatch', 'postage', 'courier' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'return', 'returns', 'refund', 'refunds', 'exchange', 'money back' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'hours', 'opening hours', 'open', 'opening', 'closing', 'business hours', 'opening times' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'location', 'locations', 'address', 'located', 'directions', 'office', 'offices' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'warranty', 'guarantee', 'guaranteed' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'advantage', 'advantages', 'benefit', 'benefits', 'pros', 'why choose', 'strength', 'strengths' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'feature', 'features', 'capability', 'capabilities', 'functionality' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'specification', 'specifications', 'specs', 'hardware', 'cpu', 'processor', 'cores', 'memory', 'ram', 'storage', 'disk', 'ssd', 'nvme', 'bandwidth', 'configuration' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'backup', 'backups', 'snapshot', 'snapshots', 'restore' ),
+		),
+		array(
+			'facet' => false,
+			'words' => array( 'migration', 'migrate', 'migrating', 'transfer', 'moving', 'move' ),
+		),
+		array(
+			'facet' => false,
+			'words' => array( 'email', 'e-mail', 'mail', 'mailbox', 'mailboxes', 'inbox' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'appointment', 'appointments', 'booking', 'book', 'reservation', 'reserve' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'cancel', 'cancellation', 'cancelling', 'canceling' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'payment', 'payments', 'pay', 'paying', 'billing', 'invoice', 'invoices', 'credit card', 'paypal' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'uptime', 'reliability', 'reliable', 'availability', 'sla', 'downtime', 'redundant', 'redundancy' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'managed', 'management', 'maintenance', 'maintain', 'administration', 'monitoring' ),
+		),
+		array(
+			'facet' => false,
+			'words' => array( 'data center', 'data centers', 'datacenter', 'datacenters', 'data centre', 'data centres', 'facility', 'facilities' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'install', 'installation', 'setup', 'set up', 'configure', 'onboarding' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'contract', 'commitment', 'term', 'terms' ),
+		),
+		array(
+			'facet' => true,
+			'words' => array( 'discount', 'discounts', 'coupon', 'coupons', 'promo', 'promotion', 'sale' ),
+		),
+		array(
+			'facet' => false,
+			'words' => array( 'shop', 'shops', 'store', 'stores', 'online shop', 'online store', 'ecommerce', 'e-commerce', 'webshop' ),
+		),
+		array(
+			'facet' => false,
+			'words' => array( 'staff', 'team', 'employees', 'engineers', 'experts', 'specialists' ),
+		),
 	);
 
 	/**
@@ -182,7 +266,7 @@ final class AICXA_Lexicon {
 				}
 				$rest = substr( $w, 0, -$len );
 				// Inflections need a vowel left ("string" stays) and keep "-eed" words ("speed", "need").
-				if ( in_array( $suffix, array( 'ed', 'edly', 'ing', 'ings', 'ingly' ), true ) && ( ! preg_match( '/[aeiouy]/', $rest ) || 'e' === substr( $rest, -1 ) && 'ed' === $suffix ) ) {
+				if ( in_array( $suffix, array( 'ed', 'edly', 'ing', 'ings', 'ingly' ), true ) && ( ! preg_match( '/[aeiouy]/', $rest ) || ( 'e' === substr( $rest, -1 ) && 'ed' === $suffix ) ) ) {
 					break;
 				}
 				$w = $rest . $replace;
@@ -319,8 +403,8 @@ final class AICXA_Lexicon {
 	 * @return array{forms:array<int,array{key:string,weight:float,phrase:bool}>,facet:bool,patterns:string[],groups:int[]}
 	 */
 	public static function expand( $term ) {
-		$own   = self::key( $term );
-		$forms = array(
+		$own      = self::key( $term );
+		$forms    = array(
 			$own => array(
 				'key'    => $own,
 				'weight' => 1.0,

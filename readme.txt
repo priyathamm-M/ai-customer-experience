@@ -4,7 +4,7 @@ Tags: chat, live chat widget, leads, knowledge base, customer experience
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,17 @@ Only from visitors who open the chat: a random identifier stored in their browse
 
 == Changelog ==
 
+= 1.1.0 =
+* Improved: answers from website content. A new local search (no AI, no external service) understands longer, conversational questions: words such as "explain", "in detail", "instead of showing the pages" no longer stop a question from being answered. It matches page titles, headings and text, word forms (server/servers, protect/protection) and related words (price/cost, security/DDoS/firewall, backups/snapshots), and ranks passages from several pages.
+* Improved: replies are structured (headings, paragraphs, lists) and combine the relevant passages of one or more pages without repeating text. The pages are listed as "Sources on this website". Every sentence comes from your indexed content or is a fixed connecting sentence; nothing is invented.
+* New: requests for an explanation, more detail, a summary, a comparison, an example, advantages, technical details or a link are recognised and answered accordingly.
+* New: follow-up questions such as "Explain that in more detail", "Can you give me an example?", "What about the technical side?", "How much does it cost?" or "Can you compare them?" use the subject of the same conversation (only the visitor's own conversation is read).
+* New: partial answers say what is missing ("I could not find anything about GPU on this website. Here is what it says about servers") and offer the contact form. The default reply is used only when nothing relevant is found.
+* New: "Related words" setting (Settings → Chat) for words specific to your business; aicxa_synonyms filter for developers.
+* Fixed: a published page that was edited disappeared from the chat until it was re-indexed. Its previous text is now used until the new text is indexed.
+* Fixed: indexing a page could leave WordPress post globals (such as $id) changed for code running later in the same request.
+* No database changes (schema stays 1.3.0). Settings, visitors, leads, conversations and the Knowledge Base are kept.
+
 = 1.0.0 =
 * New: chat widget on the website (launcher, chat window, conversation history, contact form with consent, mobile layout, keyboard accessibility). Fixes the missing chat launcher in 0.3.0, which had settings but no widget.
 * New: local automated replies (predefined replies, answers from website content, related pages, default reply), clearly labelled as automated.
@@ -136,6 +147,9 @@ Only from visitors who open the chat: a random identifier stored in their browse
 * Foundation: database, admin interface, settings.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Better answers from your website content, follow-up questions and structured replies. No database changes; all data and settings are kept.
 
 = 1.0.0 =
 Adds the chat widget, visitors, leads, conversations, analytics, export and GitHub updates. Back up before upgrading; all existing data and settings are kept.

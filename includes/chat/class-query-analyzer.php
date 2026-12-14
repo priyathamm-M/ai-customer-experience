@@ -118,8 +118,8 @@ final class AICXA_Query_Analyzer {
 	 * @return array{0:string[],1:string[]}
 	 */
 	private static function extract( $text ) {
-		$terms = array();
-		$soft  = array();
+		$terms   = array();
+		$soft    = array();
 		$words   = AICXA_Lexicon::words( $text );
 		$count   = count( $words );
 		$phrases = AICXA_Lexicon::phrases();
