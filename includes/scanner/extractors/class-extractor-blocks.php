@@ -72,7 +72,15 @@ class AICXA_Extractor_Blocks implements AICXA_Extractor_Interface {
 		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- temporarily set and restored below.
 		global $post;
 		$previous_post = $post;
-		$post          = $source;
+		// setup_postdata() also sets these globals; they are put back exactly as they were.
+		$keys    = array( 'id', 'authordata', 'currentday', 'currentmonth', 'page', 'pages', 'multipage', 'more', 'numpages' );
+		$globals = array();
+		foreach ( $keys as $key ) {
+			if ( array_key_exists( $key, $GLOBALS ) ) {
+				$globals[ $key ] = $GLOBALS[ $key ];
+			}
+		}
+		$post = $source;
 		setup_postdata( $post );
 		// phpcs:enable
 
@@ -90,10 +98,12 @@ class AICXA_Extractor_Blocks implements AICXA_Extractor_Interface {
 			$echoed = (string) ob_get_clean();
 			// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited
 			$post = $previous_post;
-			if ( $post instanceof WP_Post ) {
-				setup_postdata( $post );
-			} else {
-				wp_reset_postdata();
+			foreach ( $keys as $key ) {
+				if ( array_key_exists( $key, $globals ) ) {
+					$GLOBALS[ $key ] = $globals[ $key ];
+				} else {
+					unset( $GLOBALS[ $key ] );
+				}
 			}
 			// phpcs:enable
 		}

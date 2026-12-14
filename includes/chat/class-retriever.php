@@ -215,14 +215,23 @@ final class AICXA_Retriever {
 		$ranked = array_slice( $ranked, 0, 40 );
 		$best   = max( wp_list_pluck( $ranked, 'coverage' ) );
 
+		// Long questions contain incidental words, so they need a smaller share,
+		// but the best passage must still match at least two of their subjects.
+		$needed = self::needed( count( $concepts ) );
 		$status = 'none';
-		if ( $best >= self::ANSWER_COVERAGE ) {
+		if ( $best >= $needed && ( count( $concepts ) < 3 || self::best_hits( $ranked ) >= 2 ) ) {
 			$status = 'answer';
 			// Attributes asked about that no passage on the subject mentions
 			// ("opening hours" of the data centers): reported as missing.
+			$top = $ranked[0];
+			foreach ( $ranked as $item ) {
+				if ( $item['coverage'] > $top['coverage'] ) {
+					$top = $item;
+				}
+			}
 			$subjects = array();
 			foreach ( $concepts as $c => $concept ) {
-				if ( ! $concept['facet'] ) {
+				if ( ! $concept['facet'] && in_array( $c, $top['hit'], true ) ) {
 					$subjects[] = $c;
 				}
 			}
@@ -316,6 +325,35 @@ final class AICXA_Retriever {
 	}
 
 	/**
+	 * Coverage a passage needs for a full answer, by number of subject words.
+	 *
+	 * @param int $count Number of concepts.
+	 * @return float
+	 */
+	public static function needed( $count ) {
+		if ( $count <= 2 ) {
+			return self::ANSWER_COVERAGE;
+		}
+		return max( 0.35, self::ANSWER_COVERAGE - 0.05 * ( $count - 2 ) );
+	}
+
+	/**
+	 * Number of concepts the best passage matches.
+	 *
+	 * @param array $ranked Ranked items.
+	 * @return int
+	 */
+	private static function best_hits( array $ranked ) {
+		$top = $ranked[0];
+		foreach ( $ranked as $item ) {
+			if ( $item['coverage'] > $top['coverage'] ) {
+				$top = $item;
+			}
+		}
+		return count( $top['hit'] );
+	}
+
+	/**
 	 * All retrievable chunks of some pages, in page order.
 	 *
 	 * @param int[] $knowledge_ids Knowledge record IDs.
@@ -373,8 +411,9 @@ final class AICXA_Retriever {
 			foreach ( AICXA_Lexicon::search_words( $term ) as $word ) {
 				$words[] = $word;
 			}
-			$stem = AICXA_Lexicon::stem( $term );
-			$likes[] = mb_strlen( $stem ) >= 3 ? $stem : $term;
+			$first   = explode( ' ', $term );
+			$stem    = AICXA_Lexicon::stem( $first[0] );
+			$likes[] = mb_strlen( $stem ) >= 3 ? $stem : $first[0];
 		}
 		$words = array_slice( array_values( array_unique( $words ) ), 0, 40 );
 		$synonym_likes = array();

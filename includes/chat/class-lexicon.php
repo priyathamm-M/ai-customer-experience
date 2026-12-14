@@ -31,7 +31,7 @@ final class AICXA_Lexicon {
 	 *
 	 * @var string[]
 	 */
-	const FILLER = array( 'explain', 'explained', 'explaining', 'explanation', 'detail', 'details', 'detailed', 'elaborate', 'describe', 'describing', 'instead', 'show', 'showing', 'shown', 'page', 'pages', 'link', 'links', 'url', 'urls', 'webpage', 'website', 'site', 'info', 'information', 'example', 'examples', 'instance', 'sample', 'advantage', 'advantages', 'benefit', 'benefits', 'pros', 'cons', 'disadvantage', 'disadvantages', 'drawback', 'drawbacks', 'downside', 'downsides', 'technical', 'technically', 'side', 'compare', 'comparing', 'comparison', 'difference', 'differences', 'different', 'versus', 'vs', 'summary', 'summarize', 'summarise', 'overview', 'briefly', 'brief', 'short', 'else', 'thing', 'things', 'stuff', 'kind', 'kinds', 'sort', 'sorts', 'type', 'types', 'option', 'options', 'tell', 'know', 'want', 'wanted', 'need', 'needs', 'like', 'would', 'love', 'interested', 'interest', 'wondering', 'wonder', 'curious', 'question', 'questions', 'answer', 'looking', 'look', 'find', 'see', 'give', 'giving', 'provide', 'providing', 'provides', 'offer', 'offers', 'offering', 'sell', 'sells', 'selling', 'send', 'make', 'go', 'going', 'come', 'say', 'says', 'said', 'mean', 'means', 'talking', 'mentioned', 'mention', 'something', 'anything', 'everything', 'nothing', 'really', 'actually', 'exactly', 'possible', 'able', 'way', 'ways', 'bit', 'little', 'lot', 'lots', 'more', 'most', 'other', 'others', 'another', 'same', 'one', 'ones', 'kindly', 'right', 'well', 'sure', 'great', 'good', 'nice', 'cool', 'fine', 'help', 'deeper', 'further', 'better', 'best', 'work', 'works', 'include', 'includes', 'included', 'including', 'available', 'use', 'used', 'using', 'now', 'currently', 'today', 'still', 'already', 'ever', 'yet', 'maybe', 'perhaps', 'only', 'each', 'every', 'both', 'either', 'such', 'own', 'specific', 'specifically', 'general', 'generally', 'basically', 'simply', 'regarding', 'related', 'relating', 'concerning', 'side', 'part', 'parts', 'aspect', 'aspects' );
+	const FILLER = array( 'explain', 'explained', 'explaining', 'explanation', 'detail', 'details', 'detailed', 'elaborate', 'describe', 'describing', 'instead', 'show', 'showing', 'shown', 'page', 'pages', 'link', 'links', 'url', 'urls', 'webpage', 'website', 'site', 'info', 'information', 'example', 'examples', 'instance', 'sample', 'advantage', 'advantages', 'benefit', 'benefits', 'pros', 'cons', 'disadvantage', 'disadvantages', 'drawback', 'drawbacks', 'downside', 'downsides', 'technical', 'technically', 'side', 'compare', 'comparing', 'comparison', 'difference', 'differences', 'different', 'versus', 'vs', 'summary', 'summarize', 'summarise', 'overview', 'briefly', 'brief', 'short', 'else', 'thing', 'things', 'stuff', 'kind', 'kinds', 'sort', 'sorts', 'type', 'types', 'option', 'options', 'tell', 'know', 'want', 'wanted', 'need', 'needs', 'like', 'would', 'love', 'interested', 'interest', 'wondering', 'wonder', 'curious', 'question', 'questions', 'answer', 'looking', 'look', 'find', 'see', 'give', 'giving', 'provide', 'providing', 'provides', 'offer', 'offers', 'offering', 'sell', 'sells', 'selling', 'send', 'make', 'go', 'going', 'come', 'say', 'says', 'said', 'mean', 'means', 'talking', 'mentioned', 'mention', 'something', 'anything', 'everything', 'nothing', 'really', 'actually', 'exactly', 'possible', 'able', 'way', 'ways', 'bit', 'little', 'lot', 'lots', 'more', 'most', 'other', 'others', 'another', 'same', 'one', 'ones', 'kindly', 'right', 'well', 'sure', 'great', 'good', 'nice', 'cool', 'fine', 'help', 'deeper', 'further', 'better', 'best', 'work', 'works', 'include', 'includes', 'included', 'including', 'available', 'use', 'used', 'using', 'now', 'currently', 'today', 'still', 'already', 'ever', 'yet', 'maybe', 'perhaps', 'only', 'each', 'every', 'both', 'either', 'such', 'own', 'specific', 'specifically', 'general', 'generally', 'basically', 'simply', 'regarding', 'went', 'goes', 'gone', 'done', 'thinking', 'think', 'thought', 'somewhere', 'someone', 'somebody', 'anyone', 'anybody', 'hoping', 'hope', 'related', 'relating', 'concerning', 'side', 'part', 'parts', 'aspect', 'aspects' );
 
 	/**
 	 * Built-in groups of related words. The first entry names the group.
@@ -73,6 +73,7 @@ final class AICXA_Lexicon {
 		array( 'facet' => true, 'words' => array( 'install', 'installation', 'setup', 'set up', 'configure', 'onboarding' ) ),
 		array( 'facet' => true, 'words' => array( 'contract', 'commitment', 'term', 'terms' ) ),
 		array( 'facet' => true, 'words' => array( 'discount', 'discounts', 'coupon', 'coupons', 'promo', 'promotion', 'sale' ) ),
+		array( 'facet' => false, 'words' => array( 'shop', 'shops', 'store', 'stores', 'online shop', 'online store', 'ecommerce', 'e-commerce', 'webshop' ) ),
 		array( 'facet' => false, 'words' => array( 'staff', 'team', 'employees', 'engineers', 'experts', 'specialists' ) ),
 	);
 
@@ -362,17 +363,26 @@ final class AICXA_Lexicon {
 	 * @return string[]
 	 */
 	public static function search_words( $term ) {
-		$words = array( $term );
+		$words = array();
+		$all   = array( $term );
 		foreach ( self::groups_of( $term ) as $i ) {
 			foreach ( self::groups()[ $i ]['words'] as $word ) {
-				if ( false === strpos( $word, ' ' ) ) {
+				$all[] = $word;
+			}
+		}
+		// Phrases ("dedicated servers") are searched by their words.
+		foreach ( $all as $entry ) {
+			foreach ( explode( ' ', $entry ) as $word ) {
+				if ( mb_strlen( $word ) >= 3 && ! in_array( $word, self::STOP, true ) ) {
 					$words[] = $word;
 				}
 			}
 		}
-		$stem = self::stem( $term );
-		if ( $stem !== $term && mb_strlen( $stem ) >= 3 ) {
-			$words[] = $stem;
+		foreach ( explode( ' ', $term ) as $word ) {
+			$stem = self::stem( $word );
+			if ( $stem !== $word && mb_strlen( $stem ) >= 3 ) {
+				$words[] = $stem;
+			}
 		}
 		return array_values( array_unique( $words ) );
 	}

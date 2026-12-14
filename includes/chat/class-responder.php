@@ -223,7 +223,7 @@ final class AICXA_Responder {
 			'answer'  => $answer,
 			'related' => $related,
 			'context' => $answer ? array(
-				'terms'  => $search['terms'],
+				'terms'  => self::subject_terms( $search['terms'] ),
 				'pages'  => $answer['pages'],
 				'chunks' => $answer['chunks'],
 				'intent' => $search['intent'],
@@ -368,6 +368,24 @@ final class AICXA_Responder {
 			$out['compare'] = $out['pages']; // One subject: compare the pages of the last answer.
 		}
 		return $out;
+	}
+
+	/**
+	 * The subject words to remember for follow-ups: attribute words (price,
+	 * hours…) are left out when there is a subject.
+	 *
+	 * @param string[] $terms Words.
+	 * @return string[]
+	 */
+	private static function subject_terms( array $terms ) {
+		$out = array();
+		foreach ( $terms as $term ) {
+			$expanded = AICXA_Lexicon::expand( $term );
+			if ( ! $expanded['facet'] ) {
+				$out[] = $term;
+			}
+		}
+		return $out ? $out : $terms;
 	}
 
 	/**

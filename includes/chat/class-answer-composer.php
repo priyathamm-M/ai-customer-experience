@@ -52,7 +52,7 @@ final class AICXA_Answer_Composer {
 		$best    = $ranked[0];
 		// Broad answers (details, summaries) may use looser passages than a direct answer.
 		$spread  = in_array( $intent, array( 'detail', 'summary', 'technical', 'compare', 'link' ), true ) ? 0.3 : 0.2;
-		$floor   = max( AICXA_Retriever::ANSWER_COVERAGE - 0.1, $best['coverage'] - $spread );
+		$floor   = max( AICXA_Retriever::needed( count( $result['concepts'] ) ) - 0.1, $best['coverage'] - $spread );
 		$usable  = array_values(
 			array_filter(
 				$ranked,
