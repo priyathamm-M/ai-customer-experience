@@ -1,0 +1,19 @@
+# Files and folders that are not part of the installable plugin ZIP
+# (bin/build-zip.sh packages with "git archive", which honours export-ignore).
+/.github            export-ignore
+/.gitattributes     export-ignore
+/.gitignore         export-ignore
+/bin                export-ignore
+/tests              export-ignore
+/docs               export-ignore
+/dist               export-ignore
+/phpcs.xml          export-ignore
+/README.md          export-ignore
+/CHANGELOG.md       export-ignore
+
+# Consistent line endings for PHP, JS and CSS.
+*.php  text eol=lf
+*.js   text eol=lf
+*.css  text eol=lf
+*.txt  text eol=lf
+*.sh   text eol=lf

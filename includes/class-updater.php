@@ -13,8 +13,9 @@
  *   plugin update. Whether they install automatically is decided by each site's
  *   own "Enable auto-updates" setting; the plugin never forces it.
  *
- * Nothing about the site (URLs, data, settings) is sent anywhere: the update check
- * is a read-only request to the GitHub API, like WordPress' own update checks.
+ * The update check is a read-only request to the GitHub API. It sends no visitor,
+ * chat or settings data, and uses a generic user agent instead of WordPress'
+ * default one (which contains the site address).
  *
  * @package AI_Customer_Experience
  */
@@ -110,9 +111,33 @@ final class AICXA_Updater {
 			self::$checker->setAuthentication( AICXA_GITHUB_TOKEN );
 		}
 
+		// Do not reveal the site address to GitHub (WordPress' default user agent contains it).
+		add_filter( 'http_request_args', array( __CLASS__, 'anonymize_request' ), 10, 2 );
+
 		// Keep the last API error so System Status can explain a failed check.
 		add_action( 'puc_api_error', array( __CLASS__, 'record_error' ), 10, 4 );
 		self::$checker->addFilter( 'request_info_result', array( __CLASS__, 'clear_error' ) );
+	}
+
+	/**
+	 * Uses a generic user agent for requests to the update repository
+	 * (API calls and the package download).
+	 *
+	 * @param array  $args HTTP request arguments.
+	 * @param string $url  Request URL.
+	 * @return array
+	 */
+	public static function anonymize_request( $args, $url ) {
+		$path = wp_parse_url( untrailingslashit( self::repository() ), PHP_URL_PATH );
+		if ( ! $path || ! is_string( $url ) ) {
+			return $args;
+		}
+		$path = strtolower( trim( $path, '/' ) );
+		$url  = strtolower( $url );
+		if ( 0 === strpos( $url, 'https://api.github.com/repos/' . $path . '/' ) || 0 === strpos( $url, 'https://github.com/' . $path . '/' ) ) {
+			$args['user-agent'] = 'WordPress; ai-customer-experience/' . AICXA_VERSION;
+		}
+		return $args;
 	}
 
 	/**

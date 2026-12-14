@@ -1,0 +1,90 @@
+# Builds the installable plugin ZIP for a GitHub release and attaches it to that
+# release as "ai-customer-experience.zip". Client websites update from this asset
+# (Plugin Update Checker only accepts a release that has it, so sites never
+# receive GitHub's automatically generated source ZIP).
+#
+# Runs when a release is published. Pre-releases and drafts are skipped: they
+# are never offered to client sites either.
+#
+# Security: no deployment credentials are used. The only token is the
+# workflow's own GITHUB_TOKEN, limited to "contents: write" for this job so it
+# can upload the release asset. Nothing is deployed to any website.
+name: Build release ZIP
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to rebuild, e.g. v1.0.1"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and attach ai-customer-experience.zip
+    if: ${{ github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !github.event.release.draft) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Check out the exact release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name || inputs.tag }}
+          persist-credentials: false
+
+      - name: Validate the tag
+        run: |
+          VERSION="${TAG#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tag '$TAG' is not a stable version tag like v1.2.3."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build the plugin ZIP (checks versions, required files, PHP syntax)
+        run: |
+          php --version
+          bash bin/build-zip.sh "$VERSION" HEAD
+
+      - name: Check the package structure
+        run: |
+          unzip -Z1 dist/ai-customer-experience.zip > files.txt
+          grep -qx 'ai-customer-experience/ai-customer-experience.php' files.txt
+          grep -qx 'ai-customer-experience/vendor/plugin-update-checker/plugin-update-checker.php' files.txt
+          if grep -E '^ai-customer-experience/(\.github|tests|bin)/' files.txt; then
+            echo "::error::Development files found in the package."
+            exit 1
+          fi
+          echo "Files in package: $(grep -vc '/$' files.txt)"
+
+      - name: Attach the ZIP to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" dist/ai-customer-experience.zip --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Summary
+        if: ${{ always() }}
+        run: |
+          {
+            echo "### ai-customer-experience $TAG"
+            if [ -f dist/ai-customer-experience.zip ]; then
+              echo "- Package: \`ai-customer-experience.zip\`"
+              echo "- SHA-256: \`$(sha256sum dist/ai-customer-experience.zip | cut -d' ' -f1)\`"
+              echo "- Client sites detect it at their next update check (WordPress checks about every 12 hours)."
+            else
+              echo "- Build failed: no package was attached. Client sites are not offered this release."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

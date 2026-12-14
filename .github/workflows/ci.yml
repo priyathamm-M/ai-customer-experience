@@ -1,0 +1,44 @@
+# Basic checks on every push and pull request: PHP syntax on the minimum and
+# current PHP versions, and a test build of the plugin ZIP.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    name: PHP ${{ matrix.php }} syntax
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.4", "8.3", "8.4"]
+    container:
+      image: php:${{ matrix.php }}-cli
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Lint
+        run: |
+          FAILED=0
+          for f in $(find . -name '*.php' -not -path './vendor/*' -not -path './.git/*'); do
+            php -l "$f" > /dev/null || FAILED=1
+          done
+          exit $FAILED
+
+  package:
+    name: Test build of the ZIP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash bin/build-zip.sh
