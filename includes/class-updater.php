@@ -111,12 +111,30 @@ final class AICXA_Updater {
 			self::$checker->setAuthentication( AICXA_GITHUB_TOKEN );
 		}
 
+		/*
+		 * Only published, stable GitHub releases count. Plugin Update Checker would otherwise
+		 * fall back to the highest git tag and then to the default branch, both of which
+		 * install GitHub's source ZIP and would ship unreleased code.
+		 */
+		self::$checker->addFilter( 'vcs_update_detection_strategies', array( __CLASS__, 'releases_only' ), 999 );
+
 		// Do not reveal the site address to GitHub (WordPress' default user agent contains it).
 		add_filter( 'http_request_args', array( __CLASS__, 'anonymize_request' ), 10, 2 );
 
 		// Keep the last API error so System Status can explain a failed check.
 		add_action( 'puc_api_error', array( __CLASS__, 'record_error' ), 10, 4 );
 		self::$checker->addFilter( 'request_info_result', array( __CLASS__, 'clear_error' ) );
+	}
+
+	/**
+	 * Keeps only the "latest release" update detection strategy.
+	 *
+	 * @param array $strategies Strategy key => callable.
+	 * @return array
+	 */
+	public static function releases_only( $strategies ) {
+		$key = \YahnisElsts\PluginUpdateChecker\v6p0\Vcs\Api::STRATEGY_LATEST_RELEASE;
+		return isset( $strategies[ $key ] ) ? array( $key => $strategies[ $key ] ) : array();
 	}
 
 	/**

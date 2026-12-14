@@ -33,13 +33,12 @@ define( 'AICXA_MIN_PHP', '7.4' );
 define( 'AICXA_MIN_WP', '6.6' );
 
 /*
- * GitHub repository that publishes releases of this plugin.
- * Replace the placeholder with the real repository before building a release,
- * or define AICXA_UPDATE_REPOSITORY in wp-config.php to override it on one site.
- * While the placeholder is in place, update checks are switched off.
+ * GitHub repository that publishes releases of this plugin. Sites check its
+ * latest stable release for the asset "ai-customer-experience.zip".
+ * Can be overridden for one site by defining AICXA_UPDATE_REPOSITORY in wp-config.php.
  */
 if ( ! defined( 'AICXA_UPDATE_REPOSITORY' ) ) {
-	define( 'AICXA_UPDATE_REPOSITORY', 'https://github.com/YOUR-GITHUB-USERNAME/ai-customer-experience/' );
+	define( 'AICXA_UPDATE_REPOSITORY', 'https://github.com/priyathamm-M/ai-customer-experience/' );
 }
 
 require_once AICXA_PLUGIN_DIR . 'includes/class-autoloader.php';
