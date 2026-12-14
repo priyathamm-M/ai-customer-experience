@@ -81,6 +81,9 @@ rm -f "$OUT_DIR/$SLUG.zip"
 # documentation-only commit gives the same ZIP. Every version has newer file times
 # than the one before, so PHP OPcache (validate_timestamps) never keeps running old
 # code after files are extracted with their stored times (FTP, cPanel, unzip).
+if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+	echo "Warning: shallow clone; file times may differ from a full-history build (use fetch-depth: 0)." >&2
+fi
 EXCLUDES=()
 while read -r path attr; do
 	[ "$attr" = "export-ignore" ] && EXCLUDES+=( ":(exclude)${path#/}" )

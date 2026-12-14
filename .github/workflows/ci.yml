@@ -41,6 +41,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Full history: ZIP file times come from the last commit that changed plugin
+          # files, so the ZIP is identical to a local build of the same commit.
+          fetch-depth: 0
       - name: Build ai-customer-experience.zip
         run: bash bin/build-zip.sh
       - name: Keep the ZIP for inspection (not a release)

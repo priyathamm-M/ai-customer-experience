@@ -44,6 +44,9 @@ jobs:
         with:
           ref: refs/tags/${{ github.event.release.tag_name || inputs.tag }}
           persist-credentials: false
+          # Full history: ZIP file times come from the last commit that changed plugin
+          # files, so the ZIP is identical to a local build of the same commit.
+          fetch-depth: 0
 
       - name: Validate the tag
         run: |
