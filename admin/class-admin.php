@@ -36,7 +36,10 @@ final class AICXA_Admin {
 		add_action( 'admin_post_aicxa_cleanup_legacy', array( $this, 'handle_cleanup_legacy' ) );
 		add_action( 'admin_post_aicxa_sync_legacy', array( $this, 'handle_sync_legacy' ) );
 		add_action( 'admin_notices', array( $this, 'migration_notice' ) );
+		add_action( 'admin_post_aicxa_check_updates', array( $this, 'handle_check_updates' ) );
 		AICXA_Admin_Knowledge::register();
+		AICXA_Admin_Crm::register();
+		AICXA_Export::register();
 		add_filter( 'plugin_action_links_' . AICXA_PLUGIN_BASENAME, array( $this, 'action_links' ) );
 		add_filter( 'admin_body_class', array( $this, 'body_class' ) );
 	}
@@ -44,8 +47,7 @@ final class AICXA_Admin {
 	/**
 	 * Plugin sections in navigation order.
 	 *
-	 * Each section: slug, title, capability, icon, view, and 'milestone' when
-	 * the section is not implemented yet (rendered as an honest "planned" state).
+	 * Each section: slug, title, capability, icon and view.
 	 *
 	 * @return array<string,array>
 	 */
@@ -59,22 +61,18 @@ final class AICXA_Admin {
 				'view'  => 'dashboard',
 			),
 			'visitors'      => array(
-				'slug'      => 'aicxa-visitors',
-				'title'     => __( 'Visitors & Leads', 'ai-customer-experience' ),
-				'cap'       => AICXA_Capabilities::VIEW,
-				'icon'      => 'users',
-				'view'      => 'planned',
-				'milestone' => 4,
-				'summary'   => __( 'Visitor profiles, contact details submitted through the chat, lead status (New, Qualified, Contacted, Converted, Closed), internal notes and associated conversations.', 'ai-customer-experience' ),
+				'slug'  => 'aicxa-visitors',
+				'title' => __( 'Visitors & Leads', 'ai-customer-experience' ),
+				'cap'   => AICXA_Capabilities::VIEW,
+				'icon'  => 'users',
+				'view'  => 'visitors',
 			),
 			'conversations' => array(
-				'slug'      => 'aicxa-conversations',
-				'title'     => __( 'Conversations', 'ai-customer-experience' ),
-				'cap'       => AICXA_Capabilities::VIEW,
-				'icon'      => 'chat',
-				'view'      => 'planned',
-				'milestone' => 4,
-				'summary'   => __( 'All chat and voice-interface conversations with search, date, visitor and status filters, full message history, visitor details, source page and internal notes.', 'ai-customer-experience' ),
+				'slug'  => 'aicxa-conversations',
+				'title' => __( 'Conversations', 'ai-customer-experience' ),
+				'cap'   => AICXA_Capabilities::VIEW,
+				'icon'  => 'chat',
+				'view'  => 'conversations',
 			),
 			'knowledge'     => array(
 				'slug'  => 'aicxa-knowledge',
@@ -107,22 +105,18 @@ final class AICXA_Admin {
 				'section' => 'voice',
 			),
 			'analytics'     => array(
-				'slug'      => 'aicxa-analytics',
-				'title'     => __( 'Analytics', 'ai-customer-experience' ),
-				'cap'       => AICXA_Capabilities::VIEW,
-				'icon'      => 'chart',
-				'view'      => 'planned',
-				'milestone' => 7,
-				'summary'   => __( 'Daily and monthly visitors and conversations, lead conversions, conversation status breakdown, top source pages, most active visitors and chat versus voice-interface usage — all from local data.', 'ai-customer-experience' ),
+				'slug'  => 'aicxa-analytics',
+				'title' => __( 'Analytics', 'ai-customer-experience' ),
+				'cap'   => AICXA_Capabilities::VIEW,
+				'icon'  => 'chart',
+				'view'  => 'analytics',
 			),
 			'export'        => array(
-				'slug'      => 'aicxa-export',
-				'title'     => __( 'Export Data', 'ai-customer-experience' ),
-				'cap'       => AICXA_Capabilities::EXPORT,
-				'icon'      => 'download',
-				'view'      => 'planned',
-				'milestone' => 7,
-				'summary'   => __( 'CSV, JSON and TXT exports of individual or filtered conversations, visitors, leads and message history.', 'ai-customer-experience' ),
+				'slug'  => 'aicxa-export',
+				'title' => __( 'Export Data', 'ai-customer-experience' ),
+				'cap'   => AICXA_Capabilities::EXPORT,
+				'icon'  => 'download',
+				'view'  => 'export',
 			),
 			'settings'      => array(
 				'slug'  => 'aicxa-settings',
@@ -247,6 +241,7 @@ final class AICXA_Admin {
 			array(
 				'i18n' => array(
 					'confirm'     => __( 'Are you sure?', 'ai-customer-experience' ),
+					'selectItems' => __( 'Select at least one item.', 'ai-customer-experience' ),
 					'chooseImage' => __( 'Choose avatar', 'ai-customer-experience' ),
 					'useImage'    => __( 'Use this image', 'ai-customer-experience' ),
 					'kb'          => array(
@@ -391,6 +386,21 @@ final class AICXA_Admin {
 	}
 
 	/**
+	 * Runs a GitHub update check now (System Status).
+	 *
+	 * @return void
+	 */
+	public function handle_check_updates() {
+		if ( ! current_user_can( 'update_plugins' ) || ! current_user_can( AICXA_Capabilities::MANAGE ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'ai-customer-experience' ), 403 );
+		}
+		check_admin_referer( 'aicxa_check_updates' );
+		$result = AICXA_Updater::check_now();
+		wp_safe_redirect( admin_url( 'admin.php?page=aicxa-settings&tab=status&aicxa_notice=' . ( $result['checked'] ? 'updates_checked' : 'updates_not_configured' ) ) );
+		exit;
+	}
+
+	/**
 	 * Warns administrators on plugin screens when the legacy migration failed.
 	 *
 	 * @return void
@@ -437,12 +447,15 @@ final class AICXA_Admin {
 		$notices = array_merge(
 			$notices,
 			AICXA_Admin_Knowledge::notices( $count ),
+			AICXA_Admin_Crm::notices( $count ),
 			array(
 				'migration_retried'     => array( 'success', __( 'Migration check finished. See the result below.', 'ai-customer-experience' ) ),
 				'legacy_cleaned'        => array( 'success', __( 'Legacy data from plugin version 0.2 and earlier was removed.', 'ai-customer-experience' ) ),
 				'legacy_cleanup_failed' => array( 'error', __( 'Legacy data was not removed because the migration could not be verified.', 'ai-customer-experience' ) ),
 				'legacy_synced'         => array( 'success', __( 'Changes from the legacy data were copied.', 'ai-customer-experience' ) ),
 				'legacy_sync_failed'    => array( 'error', __( 'Legacy changes could not be copied.', 'ai-customer-experience' ) ),
+				'updates_checked'       => array( 'success', __( 'Update check finished. See the result below.', 'ai-customer-experience' ) ),
+				'updates_not_configured' => array( 'warning', __( 'Update checks are not configured: no GitHub repository is set.', 'ai-customer-experience' ) ),
 			)
 		);
 

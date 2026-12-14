@@ -47,9 +47,7 @@ final class AICXA_Settings {
 	 * Settings schema.
 	 *
 	 * Keys per field: section, type, default, label, description, and for some
-	 * types: options, min, max. 'milestone' marks settings whose behaviour is
-	 * implemented in a later milestone; the UI shows this so nothing appears
-	 * more finished than it is.
+	 * types: options, min, max.
 	 *
 	 * @return array<string,array>
 	 */
@@ -62,7 +60,6 @@ final class AICXA_Settings {
 				'default'     => true,
 				'label'       => __( 'Enable plugin features', 'ai-customer-experience' ),
 				'description' => __( 'When off, the chat widget and voice interface are not shown on the website. Admin screens and stored data remain available.', 'ai-customer-experience' ),
-				'milestone'   => 5,
 			),
 			'assistant_name'              => array(
 				'section'     => 'general',
@@ -70,14 +67,12 @@ final class AICXA_Settings {
 				'default'     => __( 'Assistant', 'ai-customer-experience' ),
 				'label'       => __( 'Assistant display name', 'ai-customer-experience' ),
 				'description' => __( 'Shown to visitors in the chat header.', 'ai-customer-experience' ),
-				'milestone'   => 5,
 			),
 			'welcome_message'             => array(
 				'section'   => 'general',
 				'type'      => 'textarea',
 				'default'   => __( 'Hi! How can we help you today?', 'ai-customer-experience' ),
 				'label'     => __( 'Default welcome message', 'ai-customer-experience' ),
-				'milestone' => 5,
 			),
 			'widget_visibility'           => array(
 				'section'   => 'general',
@@ -87,10 +82,9 @@ final class AICXA_Settings {
 					'everyone'   => __( 'All visitors', 'ai-customer-experience' ),
 					'logged_out' => __( 'Logged-out visitors only', 'ai-customer-experience' ),
 					'logged_in'  => __( 'Logged-in users only', 'ai-customer-experience' ),
-					'admins'     => __( 'Administrators only (testing)', 'ai-customer-experience' ),
+					'admins'     => __( 'Administrators only (preview before going live)', 'ai-customer-experience' ),
 				),
 				'label'     => __( 'Widget visibility', 'ai-customer-experience' ),
-				'milestone' => 5,
 			),
 
 			// Chat.
@@ -103,7 +97,6 @@ final class AICXA_Settings {
 					'bottom-left'  => __( 'Bottom left', 'ai-customer-experience' ),
 				),
 				'label'     => __( 'Widget position', 'ai-customer-experience' ),
-				'milestone' => 5,
 			),
 			'primary_color'               => array(
 				'section'     => 'chat',
@@ -111,7 +104,6 @@ final class AICXA_Settings {
 				'default'     => '#2563eb',
 				'label'       => __( 'Primary color', 'ai-customer-experience' ),
 				'description' => __( 'Launcher, header and visitor messages.', 'ai-customer-experience' ),
-				'milestone'   => 5,
 			),
 			'secondary_color'             => array(
 				'section'     => 'chat',
@@ -119,7 +111,6 @@ final class AICXA_Settings {
 				'default'     => '#f1f5f9',
 				'label'       => __( 'Secondary color', 'ai-customer-experience' ),
 				'description' => __( 'Assistant message background.', 'ai-customer-experience' ),
-				'milestone'   => 5,
 			),
 			'avatar_id'                   => array(
 				'section'     => 'chat',
@@ -127,7 +118,6 @@ final class AICXA_Settings {
 				'default'     => 0,
 				'label'       => __( 'Assistant avatar', 'ai-customer-experience' ),
 				'description' => __( 'Square image, at least 96×96 px. Leave empty to use the default icon.', 'ai-customer-experience' ),
-				'milestone'   => 5,
 			),
 			'launcher_icon'               => array(
 				'section'   => 'chat',
@@ -140,73 +130,103 @@ final class AICXA_Settings {
 					'headset' => __( 'Headset', 'ai-customer-experience' ),
 				),
 				'label'     => __( 'Launcher icon', 'ai-customer-experience' ),
-				'milestone' => 5,
 			),
 			'show_on_desktop'             => array(
 				'section'   => 'chat',
 				'type'      => 'bool',
 				'default'   => true,
 				'label'     => __( 'Show on desktop', 'ai-customer-experience' ),
-				'milestone' => 5,
 			),
 			'show_on_mobile'              => array(
 				'section'   => 'chat',
 				'type'      => 'bool',
 				'default'   => true,
 				'label'     => __( 'Show on mobile', 'ai-customer-experience' ),
-				'milestone' => 5,
 			),
 			'demo_notice'                 => array(
 				'section'     => 'chat',
 				'type'        => 'bool',
 				'default'     => true,
-				'label'       => __( 'Show "demo mode" notice in the chat window', 'ai-customer-experience' ),
-				'description' => __( 'Automated replies are always labelled as demo replies. This adds a banner at the top of the chat window as well.', 'ai-customer-experience' ),
-				'milestone'   => 5,
+				'label'       => __( 'Show "automated replies" notice in the chat window', 'ai-customer-experience' ),
+				'description' => __( 'Every reply is always labelled "Automated reply". This adds a banner at the top of the chat window explaining that replies are automated and not written by a person or by AI.', 'ai-customer-experience' ),
 			),
 			'fallback_reply'              => array(
 				'section'     => 'chat',
 				'type'        => 'textarea',
-				'default'     => __( 'Thanks for your message. This chat is in demo mode, so replies are predefined. Leave your contact details and our team will get back to you.', 'ai-customer-experience' ),
+				'default'     => __( 'Thanks for your message. I could not find an answer to that on this website. Leave your contact details and the team will get back to you.', 'ai-customer-experience' ),
 				'label'       => __( 'Default demo reply', 'ai-customer-experience' ),
-				'description' => __( 'Sent when no predefined reply matches. It is shown to visitors with an "Automated demo reply" label.', 'ai-customer-experience' ),
-				'milestone'   => 5,
+				'description' => __( 'Sent when no predefined reply or website content matches. Shown to visitors with an "Automated reply" label.', 'ai-customer-experience' ),
+			),
+			'kb_answers'                  => array(
+				'section'     => 'chat',
+				'type'        => 'bool',
+				'default'     => true,
+				'label'       => __( 'Answer from website content', 'ai-customer-experience' ),
+				'description' => __( 'When a question matches indexed content, quote the matching passage with a link to its page. Uses a local keyword search of the Knowledge Base (published, included content only); no AI.', 'ai-customer-experience' ),
+			),
+			'predefined_replies'          => array(
+				'section'     => 'chat',
+				'type'        => 'rules',
+				'default'     => '',
+				'label'       => __( 'Predefined replies', 'ai-customer-experience' ),
+				'description' => __( 'One per line: keywords separated by commas, a vertical bar, then the reply. Example: opening hours, open today | We are open Monday to Friday, 9am to 5pm. Checked before website content.', 'ai-customer-experience' ),
 			),
 			'related_pages_search'        => array(
 				'section'     => 'chat',
 				'type'        => 'bool',
 				'default'     => false,
 				'label'       => __( 'Suggest related pages (website search)', 'ai-customer-experience' ),
-				'description' => __( 'Adds up to three links from a local keyword search of the indexed knowledge base. Labelled "Website search results" — it is ordinary search, not AI.', 'ai-customer-experience' ),
-				'milestone'   => 5,
+				'description' => __( 'Adds up to three links from a local keyword search of the indexed knowledge base. Shown as "Pages on this website" — it is ordinary search, not AI.', 'ai-customer-experience' ),
 			),
 			'contact_form_enabled'        => array(
 				'section'   => 'chat',
 				'type'      => 'bool',
 				'default'   => true,
 				'label'     => __( 'Offer optional contact form', 'ai-customer-experience' ),
-				'milestone' => 5,
 			),
 			'contact_form_prompt'         => array(
 				'section'   => 'chat',
 				'type'      => 'textarea',
 				'default'   => __( 'Want us to follow up? Leave your details (optional).', 'ai-customer-experience' ),
 				'label'     => __( 'Contact form prompt', 'ai-customer-experience' ),
-				'milestone' => 5,
+			),
+			'contact_phone'               => array(
+				'section' => 'chat',
+				'type'    => 'select',
+				'default' => 'optional',
+				'options' => array(
+					'hidden'   => __( 'Do not ask', 'ai-customer-experience' ),
+					'optional' => __( 'Optional', 'ai-customer-experience' ),
+					'required' => __( 'Required', 'ai-customer-experience' ),
+				),
+				'label'   => __( 'Phone number field', 'ai-customer-experience' ),
 			),
 			'contact_require_consent'     => array(
 				'section'   => 'chat',
 				'type'      => 'bool',
 				'default'   => true,
 				'label'     => __( 'Require consent checkbox on contact form', 'ai-customer-experience' ),
-				'milestone' => 5,
 			),
 			'consent_text'                => array(
 				'section'   => 'chat',
 				'type'      => 'textarea',
 				'default'   => __( 'I agree that my details and this conversation are stored so the team can contact me.', 'ai-customer-experience' ),
 				'label'     => __( 'Consent text', 'ai-customer-experience' ),
-				'milestone' => 5,
+			),
+
+			'lead_notification'           => array(
+				'section'     => 'chat',
+				'type'        => 'bool',
+				'default'     => true,
+				'label'       => __( 'Email me when a visitor leaves contact details', 'ai-customer-experience' ),
+				'description' => __( 'Sent with WordPress email (wp_mail) when a visitor becomes a new lead through the chat contact form.', 'ai-customer-experience' ),
+			),
+			'lead_notification_email'     => array(
+				'section'     => 'chat',
+				'type'        => 'email',
+				'default'     => '',
+				'label'       => __( 'Notification email address', 'ai-customer-experience' ),
+				'description' => __( 'Leave empty to use the site administration email address.', 'ai-customer-experience' ),
 			),
 
 			// Voice.
@@ -215,8 +235,7 @@ final class AICXA_Settings {
 				'type'        => 'bool',
 				'default'     => false,
 				'label'       => __( 'Show voice interface', 'ai-customer-experience' ),
-				'description' => __( 'Phase 1 shows the voice interface design only. No microphone access is requested and no audio is processed.', 'ai-customer-experience' ),
-				'milestone'   => 6,
+				'description' => __( 'Shows a voice button that explains voice conversations are not available yet. No microphone access is requested and no audio is recorded or processed.', 'ai-customer-experience' ),
 			),
 			'voice_display'               => array(
 				'section'   => 'voice',
@@ -227,21 +246,18 @@ final class AICXA_Settings {
 					'launcher' => __( 'Separate launcher button', 'ai-customer-experience' ),
 				),
 				'label'     => __( 'Voice interface placement', 'ai-customer-experience' ),
-				'milestone' => 6,
 			),
 			'voice_accent_color'          => array(
 				'section'   => 'voice',
 				'type'      => 'color',
 				'default'   => '#7c3aed',
 				'label'     => __( 'Voice accent color', 'ai-customer-experience' ),
-				'milestone' => 6,
 			),
 			'voice_placeholder'           => array(
 				'section'   => 'voice',
 				'type'      => 'textarea',
-				'default'   => __( 'Voice conversations are coming soon. For now, please type your message below.', 'ai-customer-experience' ),
+				'default'   => __( 'Voice conversations are not available yet. Please type your message instead.', 'ai-customer-experience' ),
 				'label'     => __( 'Placeholder message', 'ai-customer-experience' ),
-				'milestone' => 6,
 			),
 
 			// Content scanner.
@@ -263,7 +279,6 @@ final class AICXA_Settings {
 				'default'     => array( 'page', 'post', 'product' ),
 				'label'       => __( 'Content types to index', 'ai-customer-experience' ),
 				'description' => __( 'Only public content types are listed. Drafts, private, password-protected and trashed content is never indexed.', 'ai-customer-experience' ),
-				'milestone'   => 2,
 			),
 			'excluded_ids'                => array(
 				'section'     => 'scanner',
@@ -271,7 +286,6 @@ final class AICXA_Settings {
 				'default'     => array(),
 				'label'       => __( 'Excluded pages or posts', 'ai-customer-experience' ),
 				'description' => __( 'Comma-separated post IDs that should never be indexed.', 'ai-customer-experience' ),
-				'milestone'   => 2,
 			),
 			'batch_size'                  => array(
 				'section'     => 'scanner',
@@ -281,7 +295,6 @@ final class AICXA_Settings {
 				'max'         => 100,
 				'label'       => __( 'Indexing batch size', 'ai-customer-experience' ),
 				'description' => __( 'Items processed per background request. Lower this on slow hosting.', 'ai-customer-experience' ),
-				'milestone'   => 2,
 			),
 			'respect_noindex'             => array(
 				'section' => 'scanner',
@@ -315,7 +328,15 @@ final class AICXA_Settings {
 				'max'         => 3650,
 				'label'       => __( 'Delete conversations older than (days)', 'ai-customer-experience' ),
 				'description' => __( '0 keeps conversations until you delete them.', 'ai-customer-experience' ),
-				'milestone'   => 7,
+			),
+			'auto_close_hours'            => array(
+				'section'     => 'data',
+				'type'        => 'int',
+				'default'     => 24,
+				'min'         => 0,
+				'max'         => 8760,
+				'label'       => __( 'Close inactive conversations after (hours)', 'ai-customer-experience' ),
+				'description' => __( 'Open conversations with no new message for this long are marked Closed. A visitor writing again reopens them. 0 never closes them automatically.', 'ai-customer-experience' ),
 			),
 			'activity_retention_days'     => array(
 				'section'     => 'data',
@@ -325,7 +346,6 @@ final class AICXA_Settings {
 				'max'         => 3650,
 				'label'       => __( 'Delete activity records older than (days)', 'ai-customer-experience' ),
 				'description' => __( '0 keeps activity records indefinitely.', 'ai-customer-experience' ),
-				'milestone'   => 7,
 			),
 			'delete_data_on_uninstall'    => array(
 				'section'     => 'data',
@@ -392,6 +412,39 @@ final class AICXA_Settings {
 	public static function install_defaults() {
 		if ( false === get_option( self::OPTION, false ) ) {
 			add_option( self::OPTION, self::defaults(), '', true );
+		}
+	}
+
+	/**
+	 * Updates stored values that still equal a previous version's default text.
+	 *
+	 * Only untouched defaults are replaced; text an administrator changed is kept.
+	 *
+	 * @param string $from Schema version before the upgrade ('' for new installs).
+	 * @return void
+	 */
+	public static function upgrade_defaults( $from ) {
+		if ( '' === (string) $from || version_compare( $from, '1.3.0', '>=' ) ) {
+			return;
+		}
+		$saved = get_option( self::OPTION );
+		if ( ! is_array( $saved ) ) {
+			return;
+		}
+		$old     = array(
+			'fallback_reply'    => 'Thanks for your message. This chat is in demo mode, so replies are predefined. Leave your contact details and our team will get back to you.',
+			'voice_placeholder' => 'Voice conversations are coming soon. For now, please type your message below.',
+		);
+		$changed = false;
+		foreach ( $old as $key => $text ) {
+			if ( isset( $saved[ $key ] ) && $text === $saved[ $key ] ) {
+				$saved[ $key ] = self::defaults()[ $key ];
+				$changed       = true;
+			}
+		}
+		if ( $changed ) {
+			update_option( self::OPTION, $saved );
+			self::flush_cache();
 		}
 	}
 
@@ -486,6 +539,13 @@ final class AICXA_Settings {
 
 			case 'textarea':
 				return mb_substr( sanitize_textarea_field( (string) $value ), 0, 1000 );
+
+			case 'rules':
+				return mb_substr( sanitize_textarea_field( (string) $value ), 0, 10000 );
+
+			case 'email':
+				$email = sanitize_email( (string) $value );
+				return is_email( $email ) ? $email : '';
 
 			case 'color':
 				$color = sanitize_hex_color( (string) $value );

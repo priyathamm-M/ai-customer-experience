@@ -140,41 +140,51 @@ $aicxa_cards = array(
 	</section>
 </div>
 
+<?php
+$aicxa_settings = AICXA_Settings::all();
+$aicxa_updates  = AICXA_Updater::status();
+$aicxa_checks   = array(
+	array(
+		'done' => $aicxa_health,
+		'text' => __( 'Database tables verified', 'ai-customer-experience' ),
+		'link' => admin_url( 'admin.php?page=aicxa-settings&tab=status' ),
+	),
+	array(
+		'done' => $aicxa_stats['indexed_pages'] + $aicxa_stats['indexed_products'] > 0,
+		'text' => __( 'Website content scanned into the Knowledge Base', 'ai-customer-experience' ),
+		'link' => admin_url( 'admin.php?page=aicxa-scanner' ),
+	),
+	array(
+		'done' => ! empty( $aicxa_settings['enabled'] ) && 'admins' !== $aicxa_settings['widget_visibility'],
+		'text' => 'admins' === $aicxa_settings['widget_visibility']
+			? __( 'Chat widget is visible to administrators only (preview) — switch to "All visitors" to go live', 'ai-customer-experience' )
+			: __( 'Chat widget enabled on the website', 'ai-customer-experience' ),
+		'link' => admin_url( 'admin.php?page=aicxa-settings&tab=general' ),
+	),
+	array(
+		'done' => '' !== trim( (string) $aicxa_settings['predefined_replies'] ),
+		'text' => __( 'Predefined replies added for common questions (optional)', 'ai-customer-experience' ),
+		'link' => admin_url( 'admin.php?page=aicxa-chat-widget' ),
+	),
+	array(
+		'done' => $aicxa_updates['configured'],
+		'text' => __( 'Automatic update source (GitHub repository) configured', 'ai-customer-experience' ),
+		'link' => admin_url( 'admin.php?page=aicxa-settings&tab=status' ),
+	),
+);
+?>
 <section class="aicxa-card">
 	<header class="aicxa-card__head">
-		<h3><?php esc_html_e( 'Build progress', 'ai-customer-experience' ); ?></h3>
-		<span class="aicxa-muted"><?php esc_html_e( 'Sections marked "Soon" are not available yet.', 'ai-customer-experience' ); ?></span>
+		<h3><?php esc_html_e( 'Setup checklist', 'ai-customer-experience' ); ?></h3>
 	</header>
 	<ul class="aicxa-checklist">
-		<li class="is-done">
-			<?php echo wp_kses( AICXA_Admin::icon( 'check' ), AICXA_Admin::svg_kses() ); ?>
-			<span><?php esc_html_e( 'Foundation: database tables, settings, admin interface', 'ai-customer-experience' ); ?></span>
-			<?php if ( $aicxa_health ) : ?>
-				<span class="aicxa-pill aicxa-pill--indexed"><?php esc_html_e( 'Tables verified', 'ai-customer-experience' ); ?></span>
-			<?php endif; ?>
-		</li>
-		<li class="is-done">
-			<?php echo wp_kses( AICXA_Admin::icon( 'check' ), AICXA_Admin::svg_kses() ); ?>
-			<span><?php esc_html_e( 'Content Scanner: Gutenberg, Classic, Elementor, WooCommerce and custom post types', 'ai-customer-experience' ); ?></span>
-		</li>
-		<li class="is-done">
-			<?php echo wp_kses( AICXA_Admin::icon( 'check' ), AICXA_Admin::svg_kses() ); ?>
-			<span><?php esc_html_e( 'Knowledge Base: search, review, manual edits, exclusions and product data', 'ai-customer-experience' ); ?></span>
-		</li>
-		<?php foreach ( AICXA_Admin::sections() as $aicxa_item ) : ?>
-			<?php
-			if ( empty( $aicxa_item['milestone'] ) ) {
-				continue; }
-			?>
-			<li>
-				<?php echo wp_kses( AICXA_Admin::icon( 'clock' ), AICXA_Admin::svg_kses() ); ?>
-				<span><?php echo esc_html( $aicxa_item['title'] ); ?></span>
-				<span class="aicxa-pill aicxa-pill--neutral">
-					<?php
-					/* translators: %d: milestone number. */
-					echo esc_html( sprintf( __( 'Milestone %d', 'ai-customer-experience' ), $aicxa_item['milestone'] ) );
-					?>
-				</span>
+		<?php foreach ( $aicxa_checks as $aicxa_check ) : ?>
+			<li class="<?php echo $aicxa_check['done'] ? 'is-done' : ''; ?>">
+				<?php echo wp_kses( AICXA_Admin::icon( $aicxa_check['done'] ? 'check' : 'clock' ), AICXA_Admin::svg_kses() ); ?>
+				<span><?php echo esc_html( $aicxa_check['text'] ); ?></span>
+				<?php if ( ! $aicxa_check['done'] && current_user_can( AICXA_Capabilities::MANAGE ) ) : ?>
+					<a href="<?php echo esc_url( $aicxa_check['link'] ); ?>"><?php esc_html_e( 'Open', 'ai-customer-experience' ); ?></a>
+				<?php endif; ?>
 			</li>
 		<?php endforeach; ?>
 	</ul>

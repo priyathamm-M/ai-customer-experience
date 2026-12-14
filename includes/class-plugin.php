@@ -36,10 +36,19 @@ final class AICXA_Plugin {
 		add_filter( 'wpmu_drop_tables', array( 'AICXA_Database', 'filter_drop_tables' ) );
 		add_action( 'admin_init', array( 'AICXA_Settings', 'register' ) );
 
-		// Content scanner (Milestone 2): background batches, change detection, admin REST API.
+		// Content scanner: background batches, change detection, admin REST API.
 		AICXA_Content_Scanner::register();
 		AICXA_Change_Detector::register();
 		AICXA_Rest_Admin::register();
+
+		// Visitors, conversations and the public chat widget.
+		AICXA_Chat_Api::register();
+		AICXA_Frontend::register();
+		AICXA_Maintenance::register();
+		AICXA_Privacy::register();
+
+		// Updates from GitHub releases (inactive until a repository is configured).
+		AICXA_Updater::register();
 
 		if ( is_admin() ) {
 			$this->admin = new AICXA_Admin();

@@ -28,9 +28,77 @@ $aicxa_env = array(
 	__( 'Background processing', 'ai-customer-experience' ) => function_exists( 'as_enqueue_async_action' ) ? __( 'Action Scheduler (provided by another plugin)', 'ai-customer-experience' ) : __( 'WP-Cron with admin-page fallback', 'ai-customer-experience' ),
 	__( 'WP-Cron', 'ai-customer-experience' )              => ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) ? __( 'Disabled by DISABLE_WP_CRON (a server cron job must call wp-cron.php)', 'ai-customer-experience' ) : __( 'Enabled', 'ai-customer-experience' ),
 	__( 'Multisite', 'ai-customer-experience' )            => is_multisite() ? __( 'Yes — this site has its own tables', 'ai-customer-experience' ) : __( 'No', 'ai-customer-experience' ),
-	__( 'External AI services', 'ai-customer-experience' ) => __( 'None. Phase 1 makes no external AI or API requests.', 'ai-customer-experience' ),
+	__( 'External AI services', 'ai-customer-experience' ) => __( 'None. Chat replies are generated locally; the only outgoing request is the update check to GitHub (when configured).', 'ai-customer-experience' ),
 );
+$aicxa_db_error = get_option( AICXA_Database::OPTION_LAST_ERROR );
+$aicxa_upd      = AICXA_Updater::status();
 ?>
+<?php if ( is_array( $aicxa_db_error ) ) : ?>
+	<div class="aicxa-notice aicxa-notice--error" role="alert">
+		<p>
+			<?php
+			/* translators: 1: old schema version, 2: new schema version. */
+			echo esc_html( sprintf( __( 'The last database upgrade (%1$s → %2$s) did not complete. Your existing data was not changed. It is retried automatically every hour, or use "Repair database tables" below.', 'ai-customer-experience' ), $aicxa_db_error['from'] ? $aicxa_db_error['from'] : '—', $aicxa_db_error['to'] ) );
+			?>
+		</p>
+		<?php if ( ! empty( $aicxa_db_error['errors'] ) ) : ?>
+			<ul><?php foreach ( (array) $aicxa_db_error['errors'] as $aicxa_err ) : ?><li><code><?php echo esc_html( $aicxa_err ); ?></code></li><?php endforeach; ?></ul>
+		<?php endif; ?>
+	</div>
+<?php endif; ?>
+
+<section class="aicxa-card" id="aicxa-updates">
+	<header class="aicxa-card__head">
+		<h3><?php esc_html_e( 'Plugin updates', 'ai-customer-experience' ); ?></h3>
+		<?php if ( $aicxa_upd['active'] ) : ?>
+			<span class="aicxa-pill aicxa-pill--indexed"><?php esc_html_e( 'Update checks active', 'ai-customer-experience' ); ?></span>
+		<?php else : ?>
+			<span class="aicxa-pill aicxa-pill--stale"><?php esc_html_e( 'Not configured', 'ai-customer-experience' ); ?></span>
+		<?php endif; ?>
+	</header>
+	<dl class="aicxa-deflist">
+		<dt><?php esc_html_e( 'Update source', 'ai-customer-experience' ); ?></dt>
+		<dd>
+			<?php if ( $aicxa_upd['configured'] ) : ?>
+				<code><?php echo esc_html( $aicxa_upd['repository'] ); ?></code> — <?php esc_html_e( 'stable GitHub releases, asset ai-customer-experience.zip', 'ai-customer-experience' ); ?>
+			<?php else : ?>
+				<?php esc_html_e( 'No GitHub repository is set, so this site does not check for updates. Set AICXA_UPDATE_REPOSITORY in the plugin source (for all sites) or in wp-config.php (this site only).', 'ai-customer-experience' ); ?>
+			<?php endif; ?>
+		</dd>
+		<dt><?php esc_html_e( 'Installed version', 'ai-customer-experience' ); ?></dt><dd><?php echo esc_html( $aicxa_upd['installed'] ); ?></dd>
+		<?php if ( $aicxa_upd['active'] ) : ?>
+			<dt><?php esc_html_e( 'Available version', 'ai-customer-experience' ); ?></dt>
+			<dd>
+				<?php if ( $aicxa_upd['available'] ) : ?>
+					<strong><?php echo esc_html( $aicxa_upd['available'] ); ?></strong> — <a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'update from the Plugins screen', 'ai-customer-experience' ); ?></a>
+				<?php else : ?>
+					<?php esc_html_e( 'You have the latest version.', 'ai-customer-experience' ); ?>
+				<?php endif; ?>
+			</dd>
+			<dt><?php esc_html_e( 'Last checked', 'ai-customer-experience' ); ?></dt><dd><?php echo esc_html( $aicxa_upd['last_check'] ? wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $aicxa_upd['last_check'] ) : __( 'Not yet', 'ai-customer-experience' ) ); ?></dd>
+			<?php if ( $aicxa_upd['error'] ) : ?>
+				<dt><?php esc_html_e( 'Last error', 'ai-customer-experience' ); ?></dt><dd class="aicxa-unavailable"><?php echo esc_html( $aicxa_upd['error'] ); ?></dd>
+			<?php endif; ?>
+		<?php endif; ?>
+		<dt><?php esc_html_e( 'Automatic updates', 'ai-customer-experience' ); ?></dt>
+		<dd>
+			<?php
+			echo esc_html(
+				$aicxa_upd['auto_update']
+					? __( 'Enabled on this site. WordPress installs new versions during its scheduled update runs (usually within 12 hours of being detected).', 'ai-customer-experience' )
+					: __( 'Disabled. New versions are shown on the Plugins screen and installed when an administrator clicks "Update now". You can enable automatic updates with the "Enable auto-updates" link on the Plugins screen.', 'ai-customer-experience' )
+			);
+			?>
+		</dd>
+	</dl>
+	<?php if ( $aicxa_upd['active'] && current_user_can( 'update_plugins' ) ) : ?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="aicxa_check_updates">
+			<?php wp_nonce_field( 'aicxa_check_updates' ); ?>
+			<button type="submit" class="button"><?php esc_html_e( 'Check for updates now', 'ai-customer-experience' ); ?></button>
+		</form>
+	<?php endif; ?>
+</section>
 <section class="aicxa-card">
 	<header class="aicxa-card__head">
 		<h3><?php esc_html_e( 'Database tables', 'ai-customer-experience' ); ?></h3>

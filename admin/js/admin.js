@@ -138,4 +138,73 @@
 			}
 		} );
 	}
+
+	/**
+	 * Visitors and Conversations lists: select all, and checks before bulk actions.
+	 */
+	document.addEventListener( 'change', function ( event ) {
+		if ( event.target.matches( '[data-aicxa-check-all]' ) ) {
+			var form = event.target.closest( 'form' );
+			( form || document ).querySelectorAll( '[data-aicxa-check]' ).forEach( function ( box ) {
+				box.checked = event.target.checked;
+			} );
+		}
+	} );
+
+	document.querySelectorAll( '[data-aicxa-bulk-form]' ).forEach( function ( form ) {
+		form.addEventListener( 'submit', function ( event ) {
+			var select = form.querySelector( 'select[name="bulk_action"]' );
+			var t = i18n.kb || {};
+			if ( ! select || ! select.value ) {
+				event.preventDefault();
+				window.alert( t.chooseAction || 'Choose an action.' );
+				return;
+			}
+			if ( ! form.querySelectorAll( '[data-aicxa-check]:checked' ).length ) {
+				event.preventDefault();
+				window.alert( i18n.selectItems || 'Select at least one item.' );
+				return;
+			}
+			var option = select.options[ select.selectedIndex ];
+			var danger = option ? option.getAttribute( 'data-aicxa-danger' ) : '';
+			if ( danger && ! window.confirm( danger ) ) {
+				event.preventDefault();
+			}
+		} );
+	} );
+
+	/**
+	 * Export screen: show only the options that apply to the chosen export.
+	 */
+	function syncExport() {
+		var picked = document.querySelector( '[data-aicxa-export-type]:checked' );
+		if ( ! picked ) {
+			return;
+		}
+		var toggle = function ( selector, show ) {
+			var box = document.querySelector( selector );
+			if ( box ) {
+				box.hidden = ! show;
+				box.querySelectorAll( 'input, select' ).forEach( function ( input ) {
+					input.disabled = ! show;
+				} );
+			}
+		};
+		toggle( '[data-aicxa-export-dates]', picked.getAttribute( 'data-dated' ) === '1' );
+		toggle( '[data-aicxa-export-leads]', picked.getAttribute( 'data-leads' ) === '1' );
+		toggle( '[data-aicxa-export-contact]', picked.getAttribute( 'data-contact' ) === '1' );
+	}
+	document.addEventListener( 'change', function ( event ) {
+		if ( event.target.matches( '[data-aicxa-export-type]' ) ) {
+			syncExport();
+		}
+		// Analytics: editing a date switches the period to "Custom dates".
+		if ( event.target.matches( '.aicxa-range input[type="date"]' ) ) {
+			var range = document.querySelector( '[data-aicxa-range]' );
+			if ( range ) {
+				range.value = 'custom';
+			}
+		}
+	} );
+	syncExport();
 }() );

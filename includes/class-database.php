@@ -20,6 +20,9 @@ final class AICXA_Database {
 
 	const OPTION_DB_VERSION = 'aicxa_db_version';
 	const OPTION_FULLTEXT   = 'aicxa_fulltext_support';
+	const OPTION_LOCK       = 'aicxa_db_upgrade_lock';
+	const OPTION_LAST_ERROR = 'aicxa_db_last_error';
+	const RETRY_TRANSIENT   = 'aicxa_db_upgrade_retry';
 
 	/**
 	 * Logical table keys (without prefix).
@@ -74,6 +77,12 @@ final class AICXA_Database {
   phone varchar(50) DEFAULT NULL,
   company varchar(191) DEFAULT NULL,
   lead_status varchar(20) NOT NULL DEFAULT '',
+  lead_source varchar(20) NOT NULL DEFAULT '',
+  lead_at datetime DEFAULT NULL,
+  lead_status_at datetime DEFAULT NULL,
+  visitor_status varchar(20) NOT NULL DEFAULT 'active',
+  page_views int(10) unsigned NOT NULL DEFAULT 0,
+  message_count int(10) unsigned NOT NULL DEFAULT 0,
   first_page_url text DEFAULT NULL,
   last_page_url text DEFAULT NULL,
   conversation_count int(10) unsigned NOT NULL DEFAULT 0,
@@ -88,6 +97,8 @@ final class AICXA_Database {
   UNIQUE KEY token_hash (token_hash),
   KEY email (email),
   KEY lead_status (lead_status),
+  KEY lead_at (lead_at),
+  KEY visitor_status (visitor_status),
   KEY last_seen (last_seen),
   KEY created_at (created_at)
 ) $collate;";
@@ -271,32 +282,96 @@ final class AICXA_Database {
 	}
 
 	/**
-	 * Creates or updates all tables.
+	 * Creates or updates all tables (idempotent; dbDelta only adds).
 	 *
-	 * @return void
+	 * @return bool Whether all tables verified afterwards.
 	 */
 	public static function install() {
+		global $wpdb;
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
-		foreach ( self::schema() as $sql ) {
+		// One upgrade at a time: a second request arriving mid-upgrade skips it.
+		if ( ! add_option( self::OPTION_LOCK, time(), '', false ) ) {
+			if ( ( time() - (int) get_option( self::OPTION_LOCK, 0 ) ) < 600 ) {
+				return false;
+			}
+			update_option( self::OPTION_LOCK, time(), false ); // Stale lock from an interrupted request.
+		}
+
+		$from   = (string) get_option( self::OPTION_DB_VERSION, '' );
+		$errors = array();
+		foreach ( self::schema() as $key => $sql ) {
+			$wpdb->last_error = '';
 			dbDelta( $sql );
+			if ( '' !== $wpdb->last_error ) {
+				$errors[] = $key . ': ' . $wpdb->last_error;
+			}
 		}
 
 		self::maybe_add_fulltext();
 
-		update_option( self::OPTION_DB_VERSION, AICXA_DB_VERSION, true );
+		$healthy = self::is_healthy();
+		if ( $healthy ) {
+			self::upgrade_data( $from );
+			update_option( self::OPTION_DB_VERSION, AICXA_DB_VERSION, true );
+			delete_option( self::OPTION_LAST_ERROR );
+			delete_transient( self::RETRY_TRANSIENT );
+		} else {
+			// Keep the old version so the upgrade is retried; wait an hour between automatic attempts.
+			update_option(
+				self::OPTION_LAST_ERROR,
+				array(
+					'from'   => $from,
+					'to'     => AICXA_DB_VERSION,
+					'time'   => time(),
+					'errors' => array_map( 'sanitize_text_field', $errors ),
+				),
+				false
+			);
+			set_transient( self::RETRY_TRANSIENT, 1, HOUR_IN_SECONDS );
+		}
+
+		delete_option( self::OPTION_LOCK );
+
+		return $healthy;
+	}
+
+	/**
+	 * Data changes that accompany a schema upgrade. Each step is idempotent.
+	 *
+	 * @param string $from Previous schema version ('' for a new install).
+	 * @return void
+	 */
+	private static function upgrade_data( $from ) {
+		global $wpdb;
+		if ( '' === (string) $from ) {
+			return;
+		}
+		if ( version_compare( $from, '1.3.0', '<' ) ) {
+			$v = self::table( 'visitors' );
+			$c = self::table( 'conversations' );
+			$m = self::table( 'messages' );
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			// Visitors that already had a lead status keep it; record when they became a lead.
+			$wpdb->query( "UPDATE {$v} SET lead_at = created_at, lead_source = 'manual' WHERE lead_status <> '' AND lead_at IS NULL" );
+			$wpdb->query( "UPDATE {$v} vv SET message_count = (SELECT COUNT(*) FROM {$m} mm INNER JOIN {$c} cc ON cc.id = mm.conversation_id WHERE cc.visitor_id = vv.id AND mm.sender_type = 'visitor')" );
+			// phpcs:enable
+			AICXA_Settings::upgrade_defaults( $from );
+		}
 	}
 
 	/**
 	 * Runs install() when the stored schema version differs from the code.
 	 *
 	 * Activation hooks do not run on plugin updates, so this is checked on
-	 * every load (a single autoloaded option read).
+	 * every load (a single autoloaded option read). Schema changes are
+	 * additive (dbDelta adds columns and indexes, never drops them), so an
+	 * interrupted upgrade is completed by the next run.
 	 *
 	 * @return void
 	 */
 	public static function maybe_upgrade() {
-		if ( get_option( self::OPTION_DB_VERSION ) !== AICXA_DB_VERSION ) {
+		if ( get_option( self::OPTION_DB_VERSION ) !== AICXA_DB_VERSION && ! get_transient( self::RETRY_TRANSIENT ) ) {
 			self::install();
 		}
 	}
@@ -436,6 +511,8 @@ final class AICXA_Database {
 		}
 		delete_option( self::OPTION_DB_VERSION );
 		delete_option( self::OPTION_FULLTEXT );
+		delete_option( self::OPTION_LOCK );
+		delete_option( self::OPTION_LAST_ERROR );
 	}
 
 	/**

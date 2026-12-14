@@ -41,14 +41,6 @@ settings_errors();
 				<?php else : ?>
 					<label class="aicxa-field__title" for="<?php echo esc_attr( $aicxa_id ); ?>"><?php echo esc_html( $aicxa_field['label'] ); ?></label>
 				<?php endif; ?>
-				<?php if ( ! empty( $aicxa_field['milestone'] ) ) : ?>
-					<span class="aicxa-pill aicxa-pill--neutral" title="<?php esc_attr_e( 'This setting is saved now and takes effect when the related feature is delivered.', 'ai-customer-experience' ); ?>">
-						<?php
-						/* translators: %d: milestone number. */
-						echo esc_html( sprintf( __( 'Used from Milestone %d', 'ai-customer-experience' ), $aicxa_field['milestone'] ) );
-						?>
-					</span>
-				<?php endif; ?>
 			</div>
 			<div class="aicxa-field__control">
 				<?php
@@ -65,6 +57,18 @@ settings_errors();
 					case 'textarea':
 						?>
 						<textarea id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" rows="3" maxlength="1000" class="large-text"><?php echo esc_textarea( $aicxa_value ); ?></textarea>
+						<?php
+						break;
+
+					case 'rules':
+						?>
+						<textarea id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" rows="6" maxlength="10000" class="large-text code" placeholder="<?php esc_attr_e( 'opening hours, open today | We are open Monday to Friday, 9am to 5pm.', 'ai-customer-experience' ); ?>"><?php echo esc_textarea( $aicxa_value ); ?></textarea>
+						<?php
+						break;
+
+					case 'email':
+						?>
+						<input type="email" id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" value="<?php echo esc_attr( $aicxa_value ); ?>" class="regular-text" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>">
 						<?php
 						break;
 

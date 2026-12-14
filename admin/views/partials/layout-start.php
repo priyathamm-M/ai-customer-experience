@@ -38,15 +38,12 @@ $aicxa_sections = AICXA_Admin::sections();
 						<a class="aicxa-nav__link<?php echo $aicxa_active ? ' is-active' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . $aicxa_item['slug'] ) ); ?>"<?php echo $aicxa_active ? ' aria-current="page"' : ''; ?>>
 							<?php echo wp_kses( AICXA_Admin::icon( $aicxa_item['icon'] ), AICXA_Admin::svg_kses() ); ?>
 							<span><?php echo esc_html( $aicxa_item['title'] ); ?></span>
-							<?php if ( ! empty( $aicxa_item['milestone'] ) ) : ?>
-								<span class="aicxa-nav__soon"><?php esc_html_e( 'Soon', 'ai-customer-experience' ); ?></span>
-							<?php endif; ?>
 						</a>
 					</li>
 				<?php endforeach; ?>
 			</ul>
 			<div class="aicxa-sidebar__foot">
-				<span class="aicxa-pill aicxa-pill--neutral"><?php esc_html_e( 'Phase 1 · Local data only', 'ai-customer-experience' ); ?></span>
+				<span class="aicxa-pill aicxa-pill--neutral"><?php esc_html_e( 'Local data · No external AI', 'ai-customer-experience' ); ?></span>
 			</div>
 		</nav>
 		<main class="aicxa-main">
