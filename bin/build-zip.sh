@@ -76,11 +76,16 @@ fi
 # --- Package ------------------------------------------------------------------
 mkdir -p "$OUT_DIR"
 rm -f "$OUT_DIR/$SLUG.zip"
-# File times = the commit time of the packaged ref (UTC). The ZIP is still
-# reproducible for a given commit, and every version has newer file times than
-# the one before, so PHP OPcache (validate_timestamps) never keeps running old
+# File times = time of the last commit that changed packaged files (UTC; files
+# marked export-ignore do not count). The ZIP is reproducible: a merge commit or a
+# documentation-only commit gives the same ZIP. Every version has newer file times
+# than the one before, so PHP OPcache (validate_timestamps) never keeps running old
 # code after files are extracted with their stored times (FTP, cPanel, unzip).
-STAMP="$(TZ=UTC git log -1 --format=%cd --date=format-local:'%Y-%m-%d %H:%M:%S' "$REF")"
+EXCLUDES=()
+while read -r path attr; do
+	[ "$attr" = "export-ignore" ] && EXCLUDES+=( ":(exclude)${path#/}" )
+done < <(git show "$REF:.gitattributes" 2>/dev/null | grep -E '^[^#].*[[:space:]]export-ignore$' || true)
+STAMP="$(TZ=UTC git log -1 --format=%cd --date=format-local:'%Y-%m-%d %H:%M:%S' "$REF" -- . "${EXCLUDES[@]}")"
 ( cd "$STAGE" && export TZ=UTC && find "$SLUG" -exec touch -h -d "$STAMP" {} + && find "$SLUG" | LC_ALL=C sort | zip -q -X -9 "$OUT_DIR/$SLUG.zip" -@ )
 
 FILES="$(unzip -Z1 "$OUT_DIR/$SLUG.zip" | grep -vc '/$')"

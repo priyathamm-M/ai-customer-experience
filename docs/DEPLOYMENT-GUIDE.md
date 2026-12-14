@@ -1,6 +1,6 @@
 # AI Customer Experience Assistant — Deployment, Updates and Operations Guide
 
-Version 1.0.0 · Database schema 1.3.0 · Author: Omaha SEO Company
+Version 1.1.0 · Database schema 1.3.0 · Author: Omaha SEO Company
 
 This guide covers installation, upgrading, the GitHub repository and release process,
 automatic updates, database migrations, compatibility, known limitations, and
@@ -40,11 +40,24 @@ define( 'AICXA_UPDATE_REPOSITORY', 'https://github.com/OWNER/REPOSITORY/' );
    to "Administrators only (preview before going live)". Check the chat on the website while
    logged in, then switch it to "All visitors".
 4. Customer Experience → Chat Widget: colours, position, contact form, predefined replies,
-   lead notification email.
+   **Related words** (words specific to the business, see section 9), lead notification email.
 5. Optional: Plugins screen → **Enable auto-updates** for this plugin (section 5).
 
 On multisite, activate the plugin on each site that needs it. Network activation is
 refused, because every site keeps its own data.
+
+### Upgrade from 1.0.0 to 1.1.0
+
+1. **Back up** files and database.
+2. If 1.1.0 is published as a GitHub release: Plugins → "Update now" (or automatic, if
+   enabled). Otherwise: Upload Plugin → the 1.1.0 ZIP → **Replace current with uploaded**.
+3. Nothing else is needed. There is no database change (schema stays 1.3.0). Settings,
+   visitors, leads, conversations, notes and the Knowledge Base are kept. One new setting,
+   "Related words", starts empty.
+4. If you use a page cache or CDN, purge it once so visitors get the new widget script
+   (it renders the structured answers). Until then, pages cached with the old script still
+   work, but show the answers as plain text with the `##` and `-` markers visible.
+5. Check the chat with a few real questions (section 9 lists what to expect).
 
 ### Upgrade from 0.3.0 (for example the development site)
 
@@ -84,23 +97,14 @@ Branches:
 
 | Branch | Purpose |
 |---|---|
-| `develop` | Ongoing work. All 1.0.0 history (from the 0.3.0 baseline) is here. |
-| `main` | Approved, releasable code. Releases are tagged from `main`. |
+| `develop` | Ongoing work. The 1.0.0 and 1.1.0 history (from the 0.3.0 baseline) is here. |
+| `main` | Approved, releasable code. Releases are tagged from `main`. Currently the 0.3.0 baseline. |
 
-First push (from the delivered source folder, which already contains the git history):
-
-```bash
-cd ai-customer-experience-source
-git remote add origin https://github.com/priyathamm-M/ai-customer-experience.git
-git push -u origin main develop
-```
-
-If GitHub created the repository with a README or licence (so it is not empty), the push of
-`main` is rejected. Then run `git pull --rebase origin main` on `main` first, or recreate
-the repository empty.
-
-After the push, open a pull request **develop → main**. CI runs on it. Merge it when you
-approve 1.0.0, then create the release from `main` (section 4).
+Both branches are on GitHub. To approve a version, open a pull request **develop → main**.
+CI runs on it. Merge it when you approve, then create the release from `main` (section 4).
+The `v0.3.0` tag for the baseline commit (22727f6 on `main`) exists only in the local
+history; create it on GitHub when convenient (Releases → tags, or
+`git push origin v0.3.0` with an account allowed to create tags).
 
 Repository settings:
 
@@ -271,17 +275,39 @@ Caching and optimisation:
   provide it with the `aicxa_client_ip` filter (only from trusted headers).
 
 Developer hooks: `aicxa_show_widget` (hide on specific pages), `aicxa_widget_config`,
-`aicxa_chat_reply` (replace or extend automated replies, for a future AI integration),
+`aicxa_chat_reply` (replace or extend automated replies, for a future AI integration; the
+reply array also carries `context`: subject words and page/passage IDs used for follow-ups),
+`aicxa_synonyms` (groups of related words for the chat search),
 `aicxa_rate_limits`, `aicxa_client_ip`, `aicxa_chat_available`, `aicxa_update_repository`.
 
 ---
 
 ## 9. Known limitations
 
-* **Replies are automated, not AI.** Answers come from predefined replies, keyword search of
-  the Knowledge Base, and the default reply. Questions worded very differently from the page
-  text may get the default reply. Use predefined replies for common questions.
-  Analytics → "How visitor messages were answered" shows how often this happens.
+* **Replies are automated, not AI.** Answers come from predefined replies, a local search
+  of the Knowledge Base, and the default reply. The search (1.1.0):
+  * ignores conversational words ("can you explain … in detail instead of showing the pages")
+    and recognises what kind of answer is wanted: explanation/more detail, summary,
+    comparison, example, advantages, technical details, a link;
+  * matches page titles, headings and text, English word forms (server/servers,
+    protect/protection) and built-in groups of related English words (price/cost, security/
+    DDoS/firewall, backups/snapshots, shipping/delivery, hours/opening hours …);
+  * combines passages from one or more pages into an answer with headings and lists, and
+    lists the pages as sources;
+  * answers follow-up questions ("Explain that in more detail", "Can you compare them?",
+    "How much does it cost?") from the subject of the same conversation;
+  * says what is missing when only part of a question is covered, and uses the default
+    reply when nothing relevant is found.
+
+  Limits: it does not understand meaning the way AI does. Words that never appear on the
+  site and are not in a related-word group are not matched; add them under **Chat Widget →
+  Related words** (one group per line, for example `lawn, grass, turf`). The built-in
+  related words and word forms are English; other languages match exact words only.
+  Answers are copied from your pages, so pages written as clear paragraphs, headings and
+  lists give the best answers. "Advantages", "examples" or "technical details" are shown
+  only when a page has them; otherwise the reply says so. Predefined replies are still
+  checked first. Analytics → "How visitor messages were answered" shows how often the
+  default reply is used.
 * **No live agent replies.** Staff can read conversations and follow up by email or phone;
   they cannot reply inside the widget.
 * **Voice:** a notice only; no microphone access, recording or speech processing.
@@ -304,6 +330,12 @@ Developer hooks: `aicxa_show_widget` (hide on specific pages), `aicxa_widget_con
 
 **Back up first.** Before any upgrade, back up the database (all `*_aicxa_*` tables and
 `wp_options`) and the plugin folder.
+
+Roll back one site from 1.1.0 to 1.0.0: upload the 1.0.0 ZIP with **Replace current with
+uploaded**. No database change was made by 1.1.0, so 1.0.0 runs with all data; answers go
+back to the 1.0.0 single-passage search, and the "Related words" setting is ignored (kept).
+Automated replies stored by 1.1.0 contain heading and list markers (`## `, `- `), which
+1.0.0 shows as plain text.
 
 Roll back one site to 0.3.0 (tested):
 
