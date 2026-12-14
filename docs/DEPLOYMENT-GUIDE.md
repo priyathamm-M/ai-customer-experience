@@ -252,7 +252,7 @@ The `aca_` → `aicxa_` migration (from 0.1/0.2) is not repeated on sites alread
 | PHP | 7.4.33, 8.3.6, 8.4.28 | Minimum 7.4 (unchanged). Plugin Update Checker 6.0 also requires 7.4. PHP 8.0–8.2: static compatibility check only |
 | Database | MariaDB 10.11, MySQL 8.0 | Full-text search used when available, otherwise LIKE search |
 | Browsers (widget) | Chrome 158, Firefox 155, WebKit 26.6 (Safari's engine, on Linux) | Real Safari on macOS/iOS not tested |
-| Themes | Twenty Twenty-Five (block), Twenty Twenty-One (classic) | The widget uses a Shadow DOM, so theme CSS does not affect it |
+| Themes | Block: Ipsum (WordPress 7.2 default), Twenty Twenty-Five, Twenty Twenty-Four, Twenty Twenty-Three. Classic: Twenty Twenty-One, Twenty Twenty, Twenty Seventeen | Desktop and mobile. The widget uses a Shadow DOM, so theme CSS does not affect it |
 | Builders | Gutenberg, Classic Editor, Elementor 4.0.8 (free) | Elementor Pro widgets tested with fixture data only |
 | WooCommerce | 11.3.2 | Product pages, shop, product questions answered from indexed product data |
 | Multisite | Per-site activation | Each site has its own tables, settings, visitors and storage key |

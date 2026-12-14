@@ -9,6 +9,10 @@ global $wpdb; $f = 0; $p = 0;
 function check( $c, $l ) { global $f, $p; echo ( $c ? '  PASS ' : '  FAIL ' ) . $l . "\n"; $c ? $p++ : $f++; }
 $t = AICXA_Database::tables();
 $base = 'http://127.0.0.1:8082';
+// WooCommerce's one-time redirect to its setup wizard on the first admin page view.
+delete_transient( '_wc_activation_redirect' );
+delete_transient( 'elementor_activation_redirect' ); // Elementor's one-time onboarding redirect.
+update_option( 'woocommerce_onboarding_profile', array( 'skipped' => true ) );
 
 // ---- users -----------------------------------------------------------------
 add_role( 'aicxa_agent', 'Chat agent', array( 'read' => true, 'aicxa_view_conversations' => true ) );
