@@ -98,6 +98,22 @@ switch ( $argv[2] ) {
 		check( $edited && 'Edited title before upgrade' === $edited->manual_title && false !== strpos( $edited->manual_content, 'Manual text kept' ), 'override survives a full reindex after upgrading' );
 		break;
 
+	case 'rolledback':
+		// Runs on 0.3.0 code after "Replace current with uploaded" with the 0.3.0 ZIP.
+		$old = json_decode( file_get_contents( $state ), true );
+		check( '0.3.0' === AICXA_VERSION && is_plugin_active( 'ai-customer-experience/ai-customer-experience.php' ), 'rollback: 0.3.0 runs and is active' );
+		check( AICXA_Database::is_healthy(), 'rollback: 0.3.0 table verification passes (extra 1.3.0 columns are harmless)' );
+		$kb = $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aicxa_knowledge WHERE has_override = 1 AND manual_title = 'Edited title before upgrade'" );
+		check( 1 === (int) $kb && (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aicxa_knowledge" ) === $old['knowledge_rows'], 'rollback: Knowledge Base and manual edits intact' );
+		check( 1 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aicxa_visitors WHERE email = 'old@example.com'" ), 'rollback: visitor data intact' );
+		check( 'Bakery Helper' === get_option( 'aicxa_settings' )['assistant_name'], 'rollback: settings intact' );
+		break;
+
+	case 'reupgraded':
+		check( '1.0.0' === AICXA_VERSION && '1.3.0' === get_option( 'aicxa_db_version' ) && AICXA_Database::is_healthy(), 're-upgrade to 1.0.0: schema 1.3.0 again, tables healthy' );
+		check( 1 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aicxa_knowledge WHERE has_override = 1 AND manual_title = 'Edited title before upgrade'" ) && 'Bakery Helper' === AICXA_Settings::get( 'assistant_name' ), 're-upgrade: data and settings intact' );
+		break;
+
 	case 'interrupt':
 		// Simulate an interrupted / failing schema upgrade on a site at 1.2.0.
 		update_option( 'aicxa_db_version', '1.2.0' );
