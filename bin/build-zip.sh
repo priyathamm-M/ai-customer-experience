@@ -89,7 +89,8 @@ while read -r path attr; do
 	[ "$attr" = "export-ignore" ] && EXCLUDES+=( ":(exclude)${path#/}" )
 done < <(git show "$REF:.gitattributes" 2>/dev/null | grep -E '^[^#].*[[:space:]]export-ignore$' || true)
 STAMP="$(TZ=UTC git log -1 --format=%cd --date=format-local:'%Y-%m-%d %H:%M:%S' "$REF" -- . "${EXCLUDES[@]}")"
-( cd "$STAGE" && export TZ=UTC && find "$SLUG" -exec touch -h -d "$STAMP" {} + && find "$SLUG" | LC_ALL=C sort | zip -q -X -9 "$OUT_DIR/$SLUG.zip" -@ )
+# Fixed permissions (755 folders, 644 files), independent of the builder's umask.
+( cd "$STAGE" && export TZ=UTC && find "$SLUG" -type d -exec chmod 755 {} + && find "$SLUG" -type f -exec chmod 644 {} + && find "$SLUG" -exec touch -h -d "$STAMP" {} + && find "$SLUG" | LC_ALL=C sort | zip -q -X -9 "$OUT_DIR/$SLUG.zip" -@ )
 
 FILES="$(unzip -Z1 "$OUT_DIR/$SLUG.zip" | grep -vc '/$')"
 TOP="$(unzip -Z1 "$OUT_DIR/$SLUG.zip" | cut -d/ -f1 | sort -u)"
