@@ -118,7 +118,7 @@ Only from visitors who open the chat: a random identifier stored in their browse
 * New: voice button with an honest "not available yet" notice (no microphone access).
 * New: email notification for new leads; automatic closing of inactive conversations; retention clean-up.
 * New: WordPress privacy export and erasure; suggested privacy policy text.
-* New: updates from GitHub releases (Plugin Update Checker 6.0) and a release packaging workflow. "Update URI: false" prevents updates from an unrelated WordPress.org plugin with the same slug.
+* New: updates from GitHub releases of priyathamm-M/ai-customer-experience (Plugin Update Checker 6.0) and a release packaging workflow. Only published stable releases with the ai-customer-experience.zip asset are offered; tags, branches and GitHub source ZIPs are never installed. "Update URI: false" prevents updates from an unrelated WordPress.org plugin with the same slug.
 * Improved: schema upgrades are locked against concurrent runs, logged, and retried if they fail.
 * Changed: development labels ("Soon", "Used from Milestone…", build progress) removed; plugin author is Omaha SEO Company.
 * Database schema 1.3.0 (additive): visitors.lead_source, lead_at, lead_status_at, visitor_status, page_views, message_count.

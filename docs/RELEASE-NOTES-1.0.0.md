@@ -20,8 +20,11 @@ First production release. Upgrading from 0.3.0 keeps all data and settings.
   messages, Knowledge Base) with an option to leave out contact details.
 - **Voice button** that tells visitors voice is not available yet (no microphone access).
 - **WordPress privacy tools**: personal data export and erasure, suggested policy text.
-- **Updates from GitHub releases** (Plugin Update Checker 6.0), with an automatic release
-  packaging workflow.
+- **Updates from GitHub releases** of `priyathamm-M/ai-customer-experience` (Plugin Update
+  Checker 6.0), with an automatic release packaging workflow. Only published stable releases
+  that carry `ai-customer-experience.zip` are offered; tags, branches and GitHub's source ZIP
+  are never installed. Automatic installation happens only where a site administrator
+  enabled auto-updates for the plugin.
 
 ## Improved
 - Database upgrades are locked, logged on System Status and retried if they fail.
@@ -32,5 +35,5 @@ Schema 1.3.0 (adds columns to the visitors table only). No data is removed.
 
 ## Upgrade notes
 - Back up before upgrading. Upload with "Replace current with uploaded"; the plugin stays active.
-- This is the last manual upload: later versions arrive through WordPress updates once the
-  GitHub repository is configured (see docs/DEPLOYMENT-GUIDE.md).
+- This is the last manual upload: later versions arrive through WordPress updates
+  (the repository must be public; see docs/DEPLOYMENT-GUIDE.md).

@@ -31,5 +31,5 @@ version in the plugin header, `AICXA_VERSION` and `readme.txt` (Stable tag + cha
 push, then publish a GitHub release tagged `vX.Y.Z`. The workflow attaches the ZIP; sites see
 the update at their next check.
 
-**Before the first release:** replace `YOUR-GITHUB-USERNAME` in `AICXA_UPDATE_REPOSITORY`
-(main plugin file) with the real repository URL.
+Update source: `https://github.com/priyathamm-M/ai-customer-experience` (must be public).
+Only published stable releases with the `ai-customer-experience.zip` asset are offered to sites.

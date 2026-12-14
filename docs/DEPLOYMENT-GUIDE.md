@@ -8,39 +8,24 @@ recovery and rollback.
 
 ---
 
-## 1. Before anything else: set the GitHub repository
+## 1. Update source
 
-The plugin checks for updates in the GitHub repository named in
-`ai-customer-experience.php`:
+The plugin checks for updates in **https://github.com/priyathamm-M/ai-customer-experience**
+(`AICXA_UPDATE_REPOSITORY` in `ai-customer-experience.php`).
 
-```php
-if ( ! defined( 'AICXA_UPDATE_REPOSITORY' ) ) {
-	define( 'AICXA_UPDATE_REPOSITORY', 'https://github.com/YOUR-GITHUB-USERNAME/ai-customer-experience/' );
-}
-```
-
-While the placeholder `YOUR-GITHUB-USERNAME` is in place, **update checks are switched
-off** (System Status shows "Not configured"). This is deliberate: no site will query a
-repository that does not exist.
-
-**A site only receives updates if the ZIP installed on it contains the real repository
-URL.** So the order is:
-
-1. Create the repository (section 3).
-2. Replace the placeholder with the real URL, for example
-   `https://github.com/omahaseo/ai-customer-experience/`, and commit.
-3. Publish release `v1.0.0` (section 4). The workflow builds `ai-customer-experience.zip`.
-4. Install **that** ZIP on each client site once (section 2). From then on, updates arrive
-   through WordPress.
-
-The release-candidate ZIP delivered for review still contains the placeholder, so it works
-fully but does not check for updates.
-
-For one site only, the repository can also be set in `wp-config.php` (this overrides the
-value in the plugin):
+* Only **published, stable releases** that have the asset **`ai-customer-experience.zip`**
+  are offered to sites. Drafts, pre-releases, plain git tags and the `main`/`develop`
+  branches are never offered, and GitHub's automatically generated source ZIP is never
+  installed. Pushing code to GitHub therefore changes nothing on client sites until you
+  publish a release.
+* **The repository must be public** for client sites to see releases. Sites check
+  anonymously; a private repository returns "Not Found" to them, and no updates appear.
+  For a private setup, see section 6.
+* For one site, the repository can be overridden in `wp-config.php` (for example for a
+  staging copy of the repository):
 
 ```php
-define( 'AICXA_UPDATE_REPOSITORY', 'https://github.com/OWNER/ai-customer-experience/' );
+define( 'AICXA_UPDATE_REPOSITORY', 'https://github.com/OWNER/REPOSITORY/' );
 ```
 
 ---
@@ -63,7 +48,8 @@ refused, because every site keeps its own data.
 
 ### Upgrade from 0.3.0 (for example the development site)
 
-The installed 0.3.0 has no updater, so this upgrade is a one-time manual upload:
+The installed 0.3.0 has no updater, so this upgrade is a one-time manual upload. After it,
+the site updates from GitHub releases:
 
 1. **Back up** files and database (hosting backup or a backup plugin).
 2. Plugins → Add New Plugin → Upload Plugin → choose the new ZIP → **Replace current with uploaded**.
@@ -88,39 +74,49 @@ them on System Status.
 
 ## 3. GitHub repository setup
 
+Repository: `https://github.com/priyathamm-M/ai-customer-experience`
+
 The repository root is the plugin itself (`ai-customer-experience.php` at the top level).
 Development files (`.github/`, `bin/`, `tests/`, `docs/`) are excluded from the installable
 ZIP by `.gitattributes`.
 
+Branches:
+
+| Branch | Purpose |
+|---|---|
+| `develop` | Ongoing work. All 1.0.0 history (from the 0.3.0 baseline) is here. |
+| `main` | Approved, releasable code. Releases are tagged from `main`. |
+
+First push (from the delivered source folder, which already contains the git history):
+
 ```bash
-# from the delivered source folder
-git init -b main
-git add -A
-git commit -m "AI Customer Experience Assistant 1.0.0"
-git remote add origin https://github.com/OWNER/ai-customer-experience.git
-git push -u origin main
+cd ai-customer-experience-source
+git remote add origin https://github.com/priyathamm-M/ai-customer-experience.git
+git push -u origin main develop
 ```
 
-The delivered source also has a `develop` branch history. Push it with
-`git push origin develop` if you want to keep that branch.
+If GitHub created the repository with a README or licence (so it is not empty), the push of
+`main` is rejected. Then run `git pull --rebase origin main` on `main` first, or recreate
+the repository empty.
+
+After the push, open a pull request **develop → main**. CI runs on it. Merge it when you
+approve 1.0.0, then create the release from `main` (section 4).
 
 Repository settings:
 
-* **Visibility:** public is the simplest choice and needs no credentials on client sites.
-  The plugin contains no secrets. For a private repository, see section 6.
-* **Actions:** Settings → Actions → General → allow GitHub Actions. The release job asks
-  for `contents: write` permission for itself only. If your organisation limits workflow
-  permissions, set "Workflow permissions" to "Read and write permissions", or the upload
-  step fails with HTTP 403.
-* **Branch protection (recommended):** protect `main`; the `CI` workflow checks PHP syntax
-  on PHP 7.4, 8.3 and 8.4 and test-builds the ZIP on every push and pull request.
+* **Visibility: public** (required for updates without credentials; section 1).
+* **Actions:** Settings → Actions → General → "Allow all actions" (or allow `actions/checkout`).
+  "Workflow permissions" can stay "Read repository contents": the release job asks for
+  `contents: write` for itself. If your account or organisation forbids that, set
+  "Read and write permissions", or the upload step fails with HTTP 403.
+* **Branch protection (recommended):** protect `main` and require the CI checks.
 
 Workflows:
 
 | File | When | What |
 |---|---|---|
-| `.github/workflows/ci.yml` | push to main/develop, pull requests | PHP syntax on 7.4 / 8.3 / 8.4, test build of the ZIP |
-| `.github/workflows/build-release.yml` | a release is **published** (not pre-release/draft); or run manually for an existing tag | checks out the exact tag, verifies version consistency, builds `ai-customer-experience.zip`, attaches it to the release |
+| `.github/workflows/ci.yml` | push to main/develop, pull requests | PHP syntax on 7.4 / 8.3 / 8.4; builds the ZIP and keeps it as a downloadable workflow artifact for inspection |
+| `.github/workflows/build-release.yml` | a release is **published** (not pre-release or draft); or run manually for an existing tag | checks out the exact tag, verifies version consistency, builds `ai-customer-experience.zip`, attaches it to the release |
 
 No deployment credentials are used, and no website is changed by these workflows.
 
@@ -136,13 +132,16 @@ No deployment credentials are used, and no website is changed by these workflows
    features, major (2.0.0) for breaking changes. `AICXA_DB_VERSION` (schema) is separate:
    change it only when the database structure changes.
 2. Build locally to check: `bin/build-zip.sh x.y.z` creates `dist/ai-customer-experience.zip`.
-3. Commit and push to `main`.
-4. On GitHub: Releases → Draft a new release → tag `vx.y.z` on `main` → release notes →
-   **Publish release**. Do not tick "Set as a pre-release".
-5. The "Build release ZIP" workflow attaches `ai-customer-experience.zip` to the release,
+3. Commit and push to `develop`.
+4. Merge `develop` into `main` (pull request).
+5. On GitHub: Releases → Draft a new release → "Choose a tag" → type `vx.y.z` → "Create new
+   tag on publish", target `main` → release notes → **Publish release**. Do not tick
+   "Set as a pre-release".
+6. The "Build release ZIP" workflow attaches `ai-customer-experience.zip` to the release,
    usually within a minute. Check that the asset is there (Actions tab → run summary shows
    the SHA-256).
-6. Sites find the update at their next check (section 5).
+7. Sites find the update at their next check (section 5). To see it at once on a site:
+   Plugins → "Check for updates" in the plugin's row.
 
 Rules:
 

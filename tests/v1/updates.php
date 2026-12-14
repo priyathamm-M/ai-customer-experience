@@ -52,6 +52,8 @@ switch ( $argv[2] ) {
 		update_option( 'aicxa_test_gh_log', array() );
 		$u = scenario( array( 'tag' => 'v1.0.1', 'asset' => '' ) );
 		check( null === $u, 'release without the packaged asset is ignored (GitHub source ZIP never used)' );
+		$u = scenario( array( 'tag' => 'v1.0.1', 'asset' => '', 'prerelease' => true ) );
+		check( null === $u, 'no stable release: a higher git tag (v9.9.9) and a higher version on the main branch are NOT offered' );
 		$u = scenario( array( 'tag' => 'v1.0.1', 'asset' => 'ai-customer-experience-1.0.1.zip' ) );
 		check( null === $u, 'release whose asset has a different name is ignored' );
 		$u = scenario( array( 'tag' => 'v1.0.1', 'asset' => 'ai-customer-experience.zip', 'prerelease' => true ) );

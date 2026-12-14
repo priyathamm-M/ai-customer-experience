@@ -67,8 +67,9 @@ add_filter(
 			if ( ! file_exists( $file ) ) {
 				return $json( array( 'message' => 'Not Found' ), 404 );
 			}
-			// The files at a tag carry that tag's version.
-			$ver  = ltrim( $cfg['tag'], 'v' );
+			// The files at a tag carry that tag's version; the main branch carries unreleased 9.9.9.
+			parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $q );
+			$ver  = ( isset( $q['ref'] ) && in_array( $q['ref'], array( 'main', 'master', 'v9.9.9' ), true ) ) ? '9.9.9' : ltrim( $cfg['tag'], 'v' );
 			$text = preg_replace( array( '/(\* Version:\s+)[0-9.]+/', '/(Stable tag:\s+)[0-9.]+/' ), '${1}' . $ver, file_get_contents( $file ) );
 			return $json( array( 'encoding' => 'base64', 'content' => base64_encode( $text ) ) );
 		}
@@ -76,7 +77,11 @@ add_filter(
 			return $json( array( array( 'commit' => array( 'author' => array( 'date' => '2026-12-14T10:00:00Z' ) ) ) ) );
 		}
 		if ( '/tags' === $path ) {
-			return $json( array() );
+			// An unreleased higher tag, as exists before a release is published.
+			return $json( array( array( 'name' => 'v9.9.9', 'zipball_url' => $api . '/zipball/v9.9.9', 'commit' => array( 'sha' => 'abc' ) ) ) );
+		}
+		if ( 0 === strpos( $path, '/branches/' ) ) {
+			return $json( array( 'name' => substr( $path, 10 ), 'commit' => array( 'sha' => 'def', 'commit' => array( 'author' => array( 'date' => '2026-12-14T10:00:00Z' ) ) ) ) );
 		}
 		return $json( array( 'message' => 'Not Found' ), 404 );
 	},
