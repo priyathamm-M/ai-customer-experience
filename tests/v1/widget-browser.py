@@ -208,6 +208,7 @@ with sync_playwright() as p:
     page.screenshot(path=f"{OUT}/5-mobile-closed.png")
     page.locator(S + " .launcher").tap() if ENGINE != "firefox" else page.locator(S + " .launcher").click()
     page.wait_for_selector(S + " .message--bot")
+    page.wait_for_timeout(450)  # let the 0.2 s opening animation finish before measuring
     pb = page.locator(S + " .panel").bounding_box()
     check(pb and pb["width"] == 390 and pb["height"] >= 800 and pb["x"] == 0, f"mobile: chat opens full screen ({pb})")
     check(page.evaluate("document.documentElement.style.overflow") == "hidden", "mobile: page behind the chat does not scroll")

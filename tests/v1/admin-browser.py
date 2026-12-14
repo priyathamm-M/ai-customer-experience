@@ -98,12 +98,13 @@ with sync_playwright() as p:
 
     page.goto(f"{BASE}/wp-admin/admin.php?page=aicxa-settings&tab=status", wait_until="networkidle")
     upd = page.locator("#aicxa-updates").inner_text()
-    check("Not configured" in upd and "No GitHub repository is set" in upd and "1.0.0" in upd, "System Status: update card explains that no repository is configured yet")
+    check("Update checks active" in upd and "https://github.com/priyathamm-M/ai-customer-experience/" in upd and "1.0.0" in upd, "System Status: update checks active for priyathamm-M/ai-customer-experience, installed 1.0.0")
+    print("    (update card text: " + " | ".join(l for l in upd.splitlines() if l.strip())[:400] + ")")
     page.screenshot(path=f"{OUT}/system-status.png", full_page=True)
     page.goto(f"{BASE}/wp-admin/plugins.php", wait_until="networkidle")
     row = page.locator("tr[data-plugin='ai-customer-experience/ai-customer-experience.php']")
     check("Omaha SEO Company" in row.inner_text() and "1.0.0" in row.inner_text(), "Plugins screen: version 1.0.0 by Omaha SEO Company")
-    check(row.locator(".toggle-auto-update").count() == 0, "no repository configured: WordPress shows no update source and no auto-update toggle for the plugin")
+    check(row.locator(".toggle-auto-update").count() == 1 and "Enable auto-updates" in row.inner_text(), "Plugins screen: auto-updates off by default, 'Enable auto-updates' offered to the administrator")
     # Site with the updater configured (update-test site, simulated GitHub API).
     main_page = page
     ctx2 = b.new_context(viewport={"width": 1440, "height": 1000})
