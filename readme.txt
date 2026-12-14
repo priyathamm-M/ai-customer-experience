@@ -14,7 +14,7 @@ Website chat widget with local automated replies, visitor and lead management, c
 
 AI Customer Experience Assistant adds a chat widget to your website and gives you the tools to follow up with the people who use it. Everything runs on your own WordPress site: visitors, conversations, messages and the knowledge base are stored in your WordPress database, and **no chat data is sent to external services**.
 
-**Replies are automated, not AI.** The current version answers visitors with predefined replies you write, passages found by a keyword search of your own website content, and a default reply. Every reply is labelled "Automated reply" in the chat, and an optional banner explains this to visitors. Visitors can leave their contact details so your team can follow up.
+**Replies are automated, not AI.** The current version answers visitors with predefined replies you write, answers put together from passages of your own website content (a local search, with related words and follow-up questions), and a default reply. Every reply is labelled "Automated reply" in the chat, and an optional banner explains this to visitors. Visitors can leave their contact details so your team can follow up.
 
 = Chat widget =
 
@@ -28,7 +28,7 @@ AI Customer Experience Assistant adds a chat widget to your website and gives yo
 = Automated replies =
 
 * Predefined replies: "keywords | reply" rules for common questions.
-* Answers from website content: quotes the best matching passage from published, included Knowledge Base content with a link to the page.
+* Answers from website content: a local search of published, included Knowledge Base content finds the most relevant passages (matching titles, headings and text, word forms and related words) and combines them into a structured answer with headings and lists, with the pages as sources. Recognises requests for an explanation, more detail, a summary, a comparison, an example, advantages, technical details or a link, and follow-up questions such as "Explain that in more detail" or "Can you compare them?". When nothing relevant is found, the default reply is used; when only part of a question is covered, the answer says what is missing. Nothing is invented: answers contain only text from your pages.
 * Related pages ("Pages on this website") from the same search, if enabled.
 * Default reply that offers the contact form when nothing matches.
 
@@ -90,7 +90,7 @@ Upload as above. The first page load also copies data from the old "aca_" tables
 
 = Does this plugin use OpenAI, Claude, Gemini or another AI service? =
 
-No. Replies are generated on your site from predefined rules and a keyword search of your content. The only outgoing requests the plugin makes are update checks and downloads from its GitHub repository. They contain no visitor, chat or settings data, and the site address is left out of the request headers. (GitHub, like any web server, can see the server's IP address.)
+No. Replies are generated on your site from predefined rules and a local search of your content. The only outgoing requests the plugin makes are update checks and downloads from its GitHub repository. They contain no visitor, chat or settings data, and the site address is left out of the request headers. (GitHub, like any web server, can see the server's IP address.)
 
 = Why doesn't the chat icon appear? =
 

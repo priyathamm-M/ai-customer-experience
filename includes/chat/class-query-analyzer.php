@@ -120,17 +120,20 @@ final class AICXA_Query_Analyzer {
 	private static function extract( $text ) {
 		$terms = array();
 		$soft  = array();
-		$words = AICXA_Lexicon::words( $text );
-		$count = count( $words );
+		$words   = AICXA_Lexicon::words( $text );
+		$count   = count( $words );
+		$phrases = AICXA_Lexicon::phrases();
 		for ( $i = 0; $i < $count; $i++ ) {
 			$word = $words[ $i ];
-			// Two-word related phrases ("data center", "how much").
-			if ( $i + 1 < $count ) {
-				$pair = $word . ' ' . $words[ $i + 1 ];
-				if ( in_array( $pair, array( 'how much', 'data center', 'data centers', 'data centre', 'data centres', 'case study', 'case studies', 'credit card', 'money back', 'load time', 'opening hours', 'business hours', 'help desk', 'customer service' ), true ) ) {
-					$terms[] = $pair;
-					++$i;
-					continue;
+			// Phrases from the related-word groups ("data center", "how much", "virtual private server").
+			foreach ( array( 2, 1 ) as $extra ) {
+				if ( $i + $extra < $count ) {
+					$phrase = implode( ' ', array_slice( $words, $i, $extra + 1 ) );
+					if ( isset( $phrases[ $phrase ] ) ) {
+						$terms[] = $phrase;
+						$i      += $extra;
+						continue 2;
+					}
 				}
 			}
 			if ( in_array( $word, AICXA_Lexicon::STOP, true ) ) {

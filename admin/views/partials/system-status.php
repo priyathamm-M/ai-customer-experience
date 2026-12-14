@@ -24,7 +24,7 @@ $aicxa_env      = array(
 	__( 'PHP version', 'ai-customer-experience' )          => PHP_VERSION,
 	__( 'Database server', 'ai-customer-experience' )      => $wpdb->db_server_info(),
 	__( 'Table prefix', 'ai-customer-experience' )         => $wpdb->prefix,
-	__( 'Full-text search indexes', 'ai-customer-experience' ) => 'yes' === get_option( AICXA_Database::OPTION_FULLTEXT ) ? __( 'Available', 'ai-customer-experience' ) : __( 'Not available — keyword search will use slower LIKE queries', 'ai-customer-experience' ),
+	__( 'Full-text search indexes', 'ai-customer-experience' ) => 'yes' === get_option( AICXA_Database::OPTION_FULLTEXT ) ? __( 'Available', 'ai-customer-experience' ) : __( 'Not available — the chat search will use slower LIKE queries', 'ai-customer-experience' ),
 	__( 'Background processing', 'ai-customer-experience' ) => function_exists( 'as_enqueue_async_action' ) ? __( 'Action Scheduler (provided by another plugin)', 'ai-customer-experience' ) : __( 'WP-Cron with admin-page fallback', 'ai-customer-experience' ),
 	__( 'WP-Cron', 'ai-customer-experience' )              => ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) ? __( 'Disabled by DISABLE_WP_CRON (a server cron job must call wp-cron.php)', 'ai-customer-experience' ) : __( 'Enabled', 'ai-customer-experience' ),
 	__( 'Multisite', 'ai-customer-experience' )            => is_multisite() ? __( 'Yes — this site has its own tables', 'ai-customer-experience' ) : __( 'No', 'ai-customer-experience' ),

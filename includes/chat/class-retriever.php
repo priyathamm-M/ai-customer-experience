@@ -132,10 +132,18 @@ final class AICXA_Retriever {
 			}
 		}
 
-		$n = max( count( $rows ), 20 );
+		$n       = max( count( $rows ), 20 );
+		$subject = false;
+		foreach ( $concepts as $concept ) {
+			$subject = $subject || ! $concept['facet'];
+		}
 		foreach ( $concepts as $c => $concept ) {
 			$concepts[ $c ]['idf']     = log( 1 + $n / ( $concept['df'] + 0.5 ) );
 			$concepts[ $c ]['matched'] = $concept['df'] > 0;
+			// "Warranty on cakes": the subject (cakes) matters more than the attribute (warranty).
+			if ( $subject && $concept['facet'] ) {
+				$concepts[ $c ]['idf'] *= 0.5;
+			}
 		}
 		$idf_total = array_sum( wp_list_pluck( $concepts, 'idf' ) );
 
@@ -210,6 +218,32 @@ final class AICXA_Retriever {
 		$status = 'none';
 		if ( $best >= self::ANSWER_COVERAGE ) {
 			$status = 'answer';
+			// Attributes asked about that no passage on the subject mentions
+			// ("opening hours" of the data centers): reported as missing.
+			$subjects = array();
+			foreach ( $concepts as $c => $concept ) {
+				if ( ! $concept['facet'] ) {
+					$subjects[] = $c;
+				}
+			}
+			if ( $subjects ) {
+				foreach ( $concepts as $c => $concept ) {
+					if ( ! $concept['facet'] ) {
+						continue;
+					}
+					$together = false;
+					foreach ( $ranked as $item ) {
+						if ( in_array( $c, $item['hit'], true ) && ! array_diff( $subjects, $item['hit'] ) ) {
+							$together = true;
+							break;
+						}
+					}
+					if ( ! $together ) {
+						$concepts[ $c ]['matched'] = false;
+						$status                    = 'partial';
+					}
+				}
+			}
 		} else {
 			// A partial answer: exactly one subject is missing from the website, at
 			// least one other subject is found (not only an attribute such as price
@@ -231,6 +265,45 @@ final class AICXA_Retriever {
 					$ranked[ $i ]['coverage'] = round( $item['coverage'] * $idf_total / $idf, 4 ); // Coverage of the found subjects.
 				}
 				$best = max( wp_list_pluck( $ranked, 'coverage' ) );
+			} else {
+				// The website covers the subject but not the attribute asked about
+				// ("opening hours of the data centers"): answer about the subject and say
+				// which attribute is missing.
+				$top = $ranked[0];
+				foreach ( $ranked as $item ) {
+					if ( $item['coverage'] > $top['coverage'] ) {
+						$top = $item;
+					}
+				}
+				$subjects = array();
+				$facets   = array();
+				foreach ( $concepts as $c => $concept ) {
+					if ( $concept['facet'] ) {
+						if ( ! in_array( $c, $top['hit'], true ) ) {
+							$facets[] = $c;
+						}
+					} else {
+						$subjects[] = $c;
+					}
+				}
+				if ( $subjects && $facets && ! array_diff( $subjects, $top['hit'] ) ) {
+					$status = 'partial';
+					$keep   = 0.0;
+					foreach ( $subjects as $c ) {
+						$keep += $concepts[ $c ]['idf'];
+					}
+					foreach ( $ranked as $i => $item ) {
+						$covered = 0.0;
+						foreach ( $subjects as $c ) {
+							$covered += in_array( $c, $item['hit'], true ) ? $concepts[ $c ]['idf'] : 0.0;
+						}
+						$ranked[ $i ]['coverage'] = round( $covered / $keep, 4 );
+					}
+					foreach ( $facets as $c ) {
+						$concepts[ $c ]['matched'] = false; // Reported as missing.
+					}
+					$best = max( wp_list_pluck( $ranked, 'coverage' ) );
+				}
 			}
 		}
 

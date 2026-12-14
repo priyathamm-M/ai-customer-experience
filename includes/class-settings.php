@@ -164,7 +164,7 @@ final class AICXA_Settings {
 				'type'        => 'bool',
 				'default'     => true,
 				'label'       => __( 'Answer from website content', 'ai-customer-experience' ),
-				'description' => __( 'When a question matches indexed content, quote the matching passage with a link to its page. Uses a local keyword search of the Knowledge Base (published, included content only); no AI.', 'ai-customer-experience' ),
+				'description' => __( 'When a question matches indexed content, answer with the most relevant passages and link to their pages as sources. Uses a local search of the Knowledge Base (published, included content only); no AI.', 'ai-customer-experience' ),
 			),
 			'predefined_replies'          => array(
 				'section'     => 'chat',
@@ -186,7 +186,7 @@ final class AICXA_Settings {
 				'type'        => 'bool',
 				'default'     => false,
 				'label'       => __( 'Suggest related pages (website search)', 'ai-customer-experience' ),
-				'description' => __( 'Adds up to three links from a local keyword search of the indexed knowledge base. Shown as "Pages on this website" — it is ordinary search, not AI.', 'ai-customer-experience' ),
+				'description' => __( 'Adds more links from the same local search of the indexed knowledge base (up to three links in total). It is ordinary search, not AI.', 'ai-customer-experience' ),
 			),
 			'contact_form_enabled'        => array(
 				'section' => 'chat',

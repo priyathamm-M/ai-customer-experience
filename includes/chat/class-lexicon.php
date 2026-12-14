@@ -74,7 +74,6 @@ final class AICXA_Lexicon {
 		array( 'facet' => true, 'words' => array( 'contract', 'commitment', 'term', 'terms' ) ),
 		array( 'facet' => true, 'words' => array( 'discount', 'discounts', 'coupon', 'coupons', 'promo', 'promotion', 'sale' ) ),
 		array( 'facet' => false, 'words' => array( 'staff', 'team', 'employees', 'engineers', 'experts', 'specialists' ) ),
-		array( 'facet' => false, 'words' => array( 'example', 'examples', 'case study', 'case studies', 'for example', 'for instance' ) ),
 	);
 
 	/**
@@ -251,6 +250,25 @@ final class AICXA_Lexicon {
 		}
 		self::$index = null;
 		return self::$groups;
+	}
+
+	/**
+	 * Multi-word entries of all groups ("data center", "how much", the owner's
+	 * own phrases), so a question can use them as one term.
+	 *
+	 * @return array<string,bool> Normalised phrase => true.
+	 */
+	public static function phrases() {
+		$out = array();
+		foreach ( self::groups() as $group ) {
+			foreach ( $group['words'] as $word ) {
+				$count = substr_count( $word, ' ' );
+				if ( $count >= 1 && $count <= 2 ) {
+					$out[ $word ] = true;
+				}
+			}
+		}
+		return $out;
 	}
 
 	/**

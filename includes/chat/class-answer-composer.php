@@ -171,12 +171,31 @@ final class AICXA_Answer_Composer {
 					$missing[] = $concept['term'];
 				}
 			}
-			$lead = sprintf(
-				/* translators: 1: words that were not found, 2: words that were found. */
-				__( 'I could not find anything about %1$s on this website. Here is what it says about %2$s:', 'ai-customer-experience' ),
-				'"' . implode( ' ', $missing ) . '"',
-				self::topic( $result['concepts'], false )
-			);
+			$found_subject = false;
+			foreach ( $result['concepts'] as $concept ) {
+				$found_subject = $found_subject || ( $concept['matched'] && ! $concept['facet'] );
+			}
+			$all_facets = true;
+			foreach ( $result['concepts'] as $concept ) {
+				if ( ! $concept['matched'] && ! $concept['facet'] ) {
+					$all_facets = false;
+				}
+			}
+			if ( $found_subject && $all_facets ) {
+				$lead = sprintf(
+					/* translators: 1: attribute words that were not found (e.g. "opening hours"), 2: the subject (e.g. "data centers"). */
+					__( 'I could not find %1$s mentioned for %2$s on this website. Here is what it says about %2$s:', 'ai-customer-experience' ),
+					'"' . implode( ' ', $missing ) . '"',
+					self::topic( $result['concepts'], false )
+				);
+			} else {
+				$lead = sprintf(
+					/* translators: 1: words that were not found, 2: words that were found. */
+					__( 'I could not find anything about %1$s on this website. Here is what it says about %2$s:', 'ai-customer-experience' ),
+					'"' . implode( ' ', $missing ) . '"',
+					self::topic( $result['concepts'], false )
+				);
+			}
 		}
 
 		// For "tell me more" style follow-ups, skip what was already shown.
@@ -226,7 +245,8 @@ final class AICXA_Answer_Composer {
 			}
 		}
 
-		$text = $lead . "\n\n" . self::render( $selected, $budget, $bullets );
+		$focus = in_array( $intent, array( 'general', 'advantages', 'disadvantages', 'example' ), true ) ? self::forms( (array) $query['terms'] ) : array();
+		$text  = $lead . "\n\n" . self::render( $selected, $budget, $bullets, $focus );
 		if ( '' !== $closing ) {
 			$text .= "\n\n" . $closing;
 		}
@@ -404,9 +424,10 @@ final class AICXA_Answer_Composer {
 	 * @param array $items   Selected items (grouped by page).
 	 * @param int   $budget  Characters per passage.
 	 * @param bool  $bullets Summarise each passage as one bullet.
+	 * @param array $focus   Word forms: in long, mixed passages keep only the lines about them.
 	 * @return string
 	 */
-	private static function render( array $items, $budget, $bullets ) {
+	private static function render( array $items, $budget, $bullets, array $focus = array() ) {
 		$blocks = array();
 		$pages  = count( array_unique( wp_list_pluck( $items, 'kid' ) ) );
 		$last   = 0;
@@ -431,6 +452,9 @@ final class AICXA_Answer_Composer {
 				continue;
 			}
 			$heading = self::heading( $item['heading'] );
+			if ( $focus && ! self::matches( $heading . ' ' . $item['title'], $focus ) ) {
+				$lines = self::focus( $lines, $focus );
+			}
 
 			if ( $bullets ) {
 				$first = self::first_sentence( $lines );
@@ -453,6 +477,71 @@ final class AICXA_Answer_Composer {
 		}
 		$glue = $bullets ? "\n" : "\n\n";
 		return implode( $glue, $blocks );
+	}
+
+	/**
+	 * Word forms of the visitor's subject words (for keeping relevant lines).
+	 *
+	 * @param string[] $terms Words.
+	 * @return array Forms.
+	 */
+	private static function forms( array $terms ) {
+		$forms = array();
+		foreach ( $terms as $term ) {
+			$expanded = AICXA_Lexicon::expand( $term );
+			if ( ! $expanded['facet'] ) {
+				$forms = array_merge( $forms, $expanded['forms'] );
+			}
+		}
+		return $forms;
+	}
+
+	/**
+	 * Whether a text contains any of the forms.
+	 *
+	 * @param string $text  Text.
+	 * @param array  $forms Forms.
+	 * @return bool
+	 */
+	private static function matches( $text, array $forms ) {
+		$words  = array_map( array( 'AICXA_Lexicon', 'stem' ), AICXA_Lexicon::words( $text ) );
+		$stems  = array_fill_keys( $words, true );
+		$joined = implode( ' ', $words );
+		foreach ( $forms as $form ) {
+			if ( AICXA_Lexicon::has_form( $form, $stems, $joined ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * In a long passage that covers several topics (an "About us" section),
+	 * keeps the lines about the subject and the line after each (the answer
+	 * to an FAQ question, the next list item). Short or single-topic
+	 * passages are kept whole.
+	 *
+	 * @param string[] $lines Lines.
+	 * @param array    $forms Forms.
+	 * @return string[]
+	 */
+	private static function focus( array $lines, array $forms ) {
+		if ( count( $lines ) < 5 ) {
+			return $lines;
+		}
+		$keep = array();
+		foreach ( $lines as $i => $line ) {
+			if ( self::matches( $line, $forms ) ) {
+				$keep[ $i ] = true;
+				if ( isset( $lines[ $i + 1 ] ) && ( '?' === substr( $line, -1 ) || ':' === substr( $line, -1 ) ) ) {
+					$keep[ $i + 1 ] = true;
+				}
+			}
+		}
+		if ( ! $keep ) {
+			return $lines;
+		}
+		return array_values( array_intersect_key( $lines, $keep ) );
 	}
 
 	/**
