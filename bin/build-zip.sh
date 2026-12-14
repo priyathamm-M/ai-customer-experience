@@ -76,7 +76,12 @@ fi
 # --- Package ------------------------------------------------------------------
 mkdir -p "$OUT_DIR"
 rm -f "$OUT_DIR/$SLUG.zip"
-( cd "$STAGE" && find "$SLUG" -exec touch -h -d '2000-01-01 00:00:00' {} + && find "$SLUG" | LC_ALL=C sort | zip -q -X -9 "$OUT_DIR/$SLUG.zip" -@ )
+# File times = the commit time of the packaged ref (UTC). The ZIP is still
+# reproducible for a given commit, and every version has newer file times than
+# the one before, so PHP OPcache (validate_timestamps) never keeps running old
+# code after files are extracted with their stored times (FTP, cPanel, unzip).
+STAMP="$(TZ=UTC git log -1 --format=%cd --date=format-local:'%Y-%m-%d %H:%M:%S' "$REF")"
+( cd "$STAGE" && export TZ=UTC && find "$SLUG" -exec touch -h -d "$STAMP" {} + && find "$SLUG" | LC_ALL=C sort | zip -q -X -9 "$OUT_DIR/$SLUG.zip" -@ )
 
 FILES="$(unzip -Z1 "$OUT_DIR/$SLUG.zip" | grep -vc '/$')"
 TOP="$(unzip -Z1 "$OUT_DIR/$SLUG.zip" | cut -d/ -f1 | sort -u)"
