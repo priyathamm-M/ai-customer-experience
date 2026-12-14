@@ -21,6 +21,8 @@ final class AICXA_Settings {
 	const OPTION = 'aicxa_settings';
 	const GROUP  = 'aicxa_settings_group';
 
+	const PENDING_UPGRADE = 'aicxa_settings_upgrade_from';
+
 	/**
 	 * Request-level cache of the merged settings.
 	 *
@@ -413,6 +415,21 @@ final class AICXA_Settings {
 		if ( false === get_option( self::OPTION, false ) ) {
 			add_option( self::OPTION, self::defaults(), '', true );
 		}
+	}
+
+	/**
+	 * Runs a settings upgrade recorded by the schema upgrade (hooked on "init",
+	 * because default texts must be translated after translations are loaded).
+	 *
+	 * @return void
+	 */
+	public static function run_pending_upgrade() {
+		$from = get_option( self::PENDING_UPGRADE, false );
+		if ( false === $from ) {
+			return;
+		}
+		self::upgrade_defaults( (string) $from );
+		delete_option( self::PENDING_UPGRADE );
 	}
 
 	/**

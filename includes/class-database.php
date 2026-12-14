@@ -356,7 +356,8 @@ final class AICXA_Database {
 			$wpdb->query( "UPDATE {$v} SET lead_at = created_at, lead_source = 'manual' WHERE lead_status <> '' AND lead_at IS NULL" );
 			$wpdb->query( "UPDATE {$v} vv SET message_count = (SELECT COUNT(*) FROM {$m} mm INNER JOIN {$c} cc ON cc.id = mm.conversation_id WHERE cc.visitor_id = vv.id AND mm.sender_type = 'visitor')" );
 			// phpcs:enable
-			AICXA_Settings::upgrade_defaults( $from );
+			// Default texts are translated strings, so they are compared after "init" (see AICXA_Settings::run_pending_upgrade()).
+			update_option( AICXA_Settings::PENDING_UPGRADE, $from, false );
 		}
 	}
 

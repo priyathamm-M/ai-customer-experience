@@ -58,7 +58,7 @@ function aicxa_uninstall_current_site() {
 		}
 	}
 
-	foreach ( array( 'aicxa_settings', 'aicxa_version', 'aicxa_installed_at', 'aicxa_scan_state', 'aicxa_scanner_lock', 'aicxa_last_scan', 'aicxa_last_maintenance', 'aicxa_scanner_settings_changed', 'aicxa_legacy_migration', 'aicxa_migration_lock', 'aicxa_db_upgrade_lock', 'aicxa_db_last_error', 'aicxa_update_last_error', 'external_updates-ai-customer-experience' ) as $option ) {
+	foreach ( array( 'aicxa_settings', 'aicxa_version', 'aicxa_installed_at', 'aicxa_scan_state', 'aicxa_scanner_lock', 'aicxa_last_scan', 'aicxa_last_maintenance', 'aicxa_scanner_settings_changed', 'aicxa_legacy_migration', 'aicxa_migration_lock', 'aicxa_db_upgrade_lock', 'aicxa_db_last_error', 'aicxa_update_last_error', 'external_updates-ai-customer-experience', 'aicxa_settings_upgrade_from' ) as $option ) {
 		delete_option( $option );
 	}
 
