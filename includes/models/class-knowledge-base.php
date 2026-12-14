@@ -839,7 +839,10 @@ final class AICXA_Knowledge_Base {
 	 * @return string
 	 */
 	public static function retrievable_where() {
-		return "k.is_excluded = 0 AND k.source_status = 'publish' AND k.last_indexed IS NOT NULL AND k.indexing_status IN ('indexed','stale','processing')";
+		// 'pending' with last_indexed set: a published page was edited and waits to be
+		// re-indexed; its previous chunks stay searchable until then (as for 'stale').
+		// Pages that become private, draft or excluded lose their chunks at once.
+		return "k.is_excluded = 0 AND k.source_status = 'publish' AND k.last_indexed IS NOT NULL AND k.indexing_status IN ('indexed','stale','processing','pending')";
 	}
 
 	/**

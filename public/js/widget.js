@@ -73,6 +73,69 @@
 		}
 	}
 
+	// Text with line breaks, as text nodes.
+	function lines( parent, list ) {
+		list.forEach( function ( line, index ) {
+			if ( index ) {
+				parent.appendChild( document.createElement( 'br' ) );
+			}
+			parent.appendChild( document.createTextNode( line ) );
+		} );
+	}
+
+	// Automated replies use a small text format: "## " heading, "### " sub-heading,
+	// "- " list item, blank line between paragraphs. Rendered with textContent
+	// only, so no HTML from a reply (or the website) is ever interpreted.
+	function renderRich( parent, text ) {
+		var para = [];
+		var list = null;
+		var flush = function () {
+			if ( para.length ) {
+				var p = el( 'p', { className: 'rt-p' } );
+				lines( p, para );
+				parent.appendChild( p );
+				para = [];
+			}
+			list = null;
+		};
+		text.split( /\r\n|\r|\n/ ).forEach( function ( raw ) {
+			var line = raw.trim();
+			var match;
+			if ( ! line ) {
+				flush();
+				return;
+			}
+			match = /^(#{2,3})\s+(.+)$/.exec( line );
+			if ( match ) {
+				flush();
+				parent.appendChild( el( 'p', {
+					className: match[ 1 ].length === 2 ? 'rt-h2' : 'rt-h3',
+					role: 'heading',
+					'aria-level': match[ 1 ].length === 2 ? '3' : '4',
+					text: match[ 2 ]
+				} ) );
+				return;
+			}
+			match = /^[-\u2022]\s+(.+)$/.exec( line );
+			if ( match ) {
+				if ( para.length ) {
+					flush();
+				}
+				if ( ! list ) {
+					list = el( 'ul', { className: 'rt-ul' } );
+					parent.appendChild( list );
+				}
+				list.appendChild( el( 'li', { text: match[ 1 ] } ) );
+				return;
+			}
+			if ( list ) {
+				list = null;
+			}
+			para.push( line );
+		} );
+		flush();
+	}
+
 	function endpoint( url ) {
 		// Avoid mixed content if the site URL is configured as http but served over https.
 		if ( window.location.protocol === 'https:' && url.indexOf( 'http:' ) === 0 ) {
@@ -511,12 +574,11 @@
 		options = options || {};
 		var mine = message.sender === 'visitor';
 		var bubble = el( 'div', { className: 'bubble' } );
-		String( message.text || '' ).split( /\n/ ).forEach( function ( line, index ) {
-			if ( index ) {
-				bubble.appendChild( document.createElement( 'br' ) );
-			}
-			bubble.appendChild( document.createTextNode( line ) );
-		} );
+		if ( mine ) {
+			lines( bubble, String( message.text || '' ).split( /\n/ ) );
+		} else {
+			renderRich( bubble, String( message.text || '' ) );
+		}
 
 		var meta = el( 'div', { className: 'meta' } );
 		if ( ! mine && message.type !== 'welcome' ) {
@@ -539,7 +601,7 @@
 		} ).filter( Boolean );
 		if ( links.length ) {
 			children.push( el( 'div', { className: 'links' }, [
-				el( 'p', { className: 'links__title', text: this.t.related } ),
+				el( 'p', { className: 'links__title', text: message.sources ? ( this.t.sources || this.t.related ) : this.t.related } ),
 				el( 'ul', null, links )
 			] ) );
 		}
@@ -557,8 +619,23 @@
 
 		var row = el( 'div', { className: 'message message--' + ( mine ? 'visitor' : 'bot' ) + ( message.type === 'notice' ? ' message--notice' : '' ) }, children );
 		this.log.appendChild( row );
-		this.scroll();
+		if ( options.reveal ) {
+			this.reveal( row );
+		} else {
+			this.scroll();
+		}
 		return row;
+	};
+
+	// Shows the start of a new reply; long replies are read from the top.
+	Widget.prototype.reveal = function ( row ) {
+		var log = this.log;
+		var offset = row.getBoundingClientRect().top - log.getBoundingClientRect().top;
+		if ( row.offsetHeight > log.clientHeight - 24 ) {
+			log.scrollTop += offset - 12;
+		} else {
+			this.scroll();
+		}
 	};
 
 	Widget.prototype.scroll = function () {
@@ -653,7 +730,7 @@
 			self.store.set( self.state );
 			( data.messages || [] ).forEach( function ( message, index ) {
 				var last = index === data.messages.length - 1;
-				self.addMessage( message, { showContact: last && data.show_contact } );
+				self.addMessage( message, { showContact: last && data.show_contact, reveal: last && message.sender === 'bot' } );
 			} );
 			self.setBusy( false );
 			self.input.focus();

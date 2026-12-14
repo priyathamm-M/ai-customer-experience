@@ -323,6 +323,11 @@ body.aicxa-screen .wrap.aicxa-wrap > .error { margin: 12px 20px 0 20px; }
 .aicxa-msg--visitor { align-self: flex-end; background: var(--aicxa-primary-soft); border-color: transparent; }
 .aicxa-msg__head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
 .aicxa-msg__body { word-break: break-word; }
+.aicxa-msg__body p { margin: 0 0 .5em; }
+.aicxa-msg__body p:last-child, .aicxa-msg__body ul:last-child { margin-bottom: 0; }
+.aicxa-msg__body .aicxa-rt-h2 { margin-top: .75em; }
+.aicxa-msg__body .aicxa-rt-h3 { margin: .5em 0 .25em; }
+.aicxa-msg__body .aicxa-rt-ul { list-style: disc; margin: 0 0 .5em 1.4em; }
 .aicxa-msg__contact { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 13px; }
 .aicxa-msg__contact dt { color: var(--aicxa-muted); }
 .aicxa-msg__contact dd { margin: 0; }

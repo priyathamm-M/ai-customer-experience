@@ -173,6 +173,14 @@ final class AICXA_Settings {
 				'label'       => __( 'Predefined replies', 'ai-customer-experience' ),
 				'description' => __( 'One per line: keywords separated by commas, a vertical bar, then the reply. Example: opening hours, open today | We are open Monday to Friday, 9am to 5pm. Checked before website content.', 'ai-customer-experience' ),
 			),
+			'related_words'               => array(
+				'section'     => 'chat',
+				'type'        => 'rules',
+				'default'     => '',
+				'label'       => __( 'Related words', 'ai-customer-experience' ),
+				'placeholder' => __( 'lawn, grass, turf', 'ai-customer-experience' ),
+				'description' => __( 'Optional. One group per line, words separated by commas, for example: lawn, grass, turf. The chat treats words in a group as related when it searches your website content. Common English words (price, cost; security, protection; shipping, delivery…) are already included.', 'ai-customer-experience' ),
+			),
 			'related_pages_search'        => array(
 				'section'     => 'chat',
 				'type'        => 'bool',
@@ -404,6 +412,9 @@ final class AICXA_Settings {
 	 */
 	public static function flush_cache() {
 		self::$cache = null;
+		if ( class_exists( 'AICXA_Lexicon', false ) ) {
+			AICXA_Lexicon::reset(); // Related words come from the settings.
+		}
 	}
 
 	/**

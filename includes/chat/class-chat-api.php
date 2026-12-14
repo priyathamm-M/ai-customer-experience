@@ -45,7 +45,7 @@ final class AICXA_Chat_Api {
 	public static function routes() {
 		$credentials = array(
 			'visitor' => array(
-				'type'     => 'string',
+				'type'    => 'string',
 				'required' => false,
 				'default'  => '',
 			),
@@ -351,6 +351,8 @@ final class AICXA_Chat_Api {
 				'source'       => $reply['source'],
 				'links'        => $reply['links'],
 				'show_contact' => $reply['show_contact'],
+				'sources'      => $reply['sources'],
+				'context'      => $reply['context'],
 			)
 		);
 
@@ -610,12 +612,13 @@ final class AICXA_Chat_Api {
 		$meta = $message->metadata ? json_decode( $message->metadata, true ) : array();
 		$meta = is_array( $meta ) ? $meta : array();
 		return array(
-			'id'     => (int) $message->id,
-			'sender' => 'visitor' === $message->sender_type ? 'visitor' : 'bot',
-			'type'   => (string) $message->message_type,
-			'text'   => (string) $message->message_content,
-			'time'   => mysql_to_rfc3339( $message->created_at ), // phpcs:ignore PHPCompatibility.Extensions.RemovedExtensions -- mysql_to_rfc3339() is a WordPress function.
-			'links'  => isset( $meta['links'] ) && is_array( $meta['links'] ) ? array_values( $meta['links'] ) : array(),
+			'id'      => (int) $message->id,
+			'sender'  => 'visitor' === $message->sender_type ? 'visitor' : 'bot',
+			'type'    => (string) $message->message_type,
+			'text'    => (string) $message->message_content,
+			'time'    => mysql_to_rfc3339( $message->created_at ), // phpcs:ignore PHPCompatibility.Extensions.RemovedExtensions -- mysql_to_rfc3339() is a WordPress function.
+			'links'   => isset( $meta['links'] ) && is_array( $meta['links'] ) ? array_values( $meta['links'] ) : array(),
+			'sources' => ! empty( $meta['sources'] ), // Links are the sources of the answer.
 		);
 	}
 

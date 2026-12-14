@@ -27,12 +27,14 @@ if ( $aicxa_conv_id ) :
 	$aicxa_messages = AICXA_Conversations::messages( $aicxa_conv_id, 1000 );
 	$aicxa_here     = admin_url( 'admin.php?page=aicxa-conversations&conversation=' . $aicxa_conv_id );
 	$aicxa_sources  = array(
-		'predefined' => __( 'Predefined reply', 'ai-customer-experience' ),
-		'knowledge'  => __( 'Website content (keyword search)', 'ai-customer-experience' ),
-		'fallback'   => __( 'Default reply', 'ai-customer-experience' ),
-		'contact'    => __( 'Contact request', 'ai-customer-experience' ),
-		'greeting'   => __( 'Greeting', 'ai-customer-experience' ),
-		'thanks'     => __( 'Thanks', 'ai-customer-experience' ),
+		'predefined'        => __( 'Predefined reply', 'ai-customer-experience' ),
+		'knowledge'         => __( 'Website content (local search)', 'ai-customer-experience' ),
+		'knowledge_partial' => __( 'Website content, partial (local search)', 'ai-customer-experience' ),
+		'clarify'           => __( 'Asked to clarify', 'ai-customer-experience' ),
+		'fallback'          => __( 'Default reply', 'ai-customer-experience' ),
+		'contact'           => __( 'Contact request', 'ai-customer-experience' ),
+		'greeting'          => __( 'Greeting', 'ai-customer-experience' ),
+		'thanks'            => __( 'Thanks', 'ai-customer-experience' ),
 	);
 	$aicxa_actions  = array(
 		'close'   => __( 'Close', 'ai-customer-experience' ),
@@ -118,7 +120,7 @@ if ( $aicxa_conv_id ) :
 						<?php endif; ?>
 						<?php /* phpcs:ignore PHPCompatibility.Extensions.RemovedExtensions -- mysql_to_rfc3339() is a WordPress function. */ ?><time class="aicxa-muted aicxa-small" datetime="<?php echo esc_attr( mysql_to_rfc3339( $aicxa_m->created_at ) ); ?>"><?php echo esc_html( AICXA_Admin::format_datetime( $aicxa_m->created_at ) ); ?></time>
 					</header>
-					<div class="aicxa-msg__body"><?php echo nl2br( esc_html( $aicxa_m->message_content ) ); ?></div>
+					<div class="aicxa-msg__body"><?php echo AICXA_Rich_Text::to_html( $aicxa_m->message_content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every piece of text is escaped in to_html(). ?></div>
 					<?php if ( ! empty( $aicxa_meta['contact'] ) && is_array( $aicxa_meta['contact'] ) ) : ?>
 						<dl class="aicxa-msg__contact">
 							<?php foreach ( $aicxa_meta['contact'] as $aicxa_key => $aicxa_value ) : ?>

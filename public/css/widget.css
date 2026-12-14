@@ -346,6 +346,43 @@ button {
 	white-space: normal;
 }
 
+/* Structured automated replies (headings, paragraphs, lists). */
+.bubble .rt-p,
+.bubble .rt-ul {
+	margin: 0 0 8px;
+}
+
+.bubble .rt-ul {
+	padding-left: 20px;
+	list-style: disc;
+}
+
+.bubble .rt-ul li + li {
+	margin-top: 3px;
+}
+
+.bubble .rt-h2 {
+	margin: 14px 0 4px;
+	font-weight: 700;
+	font-size: 1.02em;
+	line-height: 1.35;
+}
+
+.bubble .rt-h3 {
+	margin: 10px 0 3px;
+	font-weight: 600;
+	font-size: 0.95em;
+	line-height: 1.35;
+}
+
+.bubble > :first-child {
+	margin-top: 0;
+}
+
+.bubble > :last-child {
+	margin-bottom: 0;
+}
+
 .message--visitor .bubble {
 	background: var(--aicxa-primary);
 	color: var(--aicxa-on-primary);

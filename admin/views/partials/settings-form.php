@@ -62,7 +62,7 @@ settings_errors();
 
 					case 'rules':
 						?>
-						<textarea id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" rows="6" maxlength="10000" class="large-text code" placeholder="<?php esc_attr_e( 'opening hours, open today | We are open Monday to Friday, 9am to 5pm.', 'ai-customer-experience' ); ?>"><?php echo esc_textarea( $aicxa_value ); ?></textarea>
+						<textarea id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" rows="6" maxlength="10000" class="large-text code" placeholder="<?php echo esc_attr( isset( $aicxa_field['placeholder'] ) ? $aicxa_field['placeholder'] : __( 'opening hours, open today | We are open Monday to Friday, 9am to 5pm.', 'ai-customer-experience' ) ); ?>"><?php echo esc_textarea( $aicxa_value ); ?></textarea>
 						<?php
 						break;
 

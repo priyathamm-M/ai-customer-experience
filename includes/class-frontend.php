@@ -237,6 +237,7 @@ final class AICXA_Frontend {
 			'retry'         => __( 'Try again', 'ai-customer-experience' ),
 			'notSent'       => __( 'Not sent', 'ai-customer-experience' ),
 			'related'       => __( 'Pages on this website', 'ai-customer-experience' ),
+			'sources'       => __( 'Sources on this website', 'ai-customer-experience' ),
 			'newChat'       => __( 'Start a new conversation', 'ai-customer-experience' ),
 			'newChatDone'   => __( 'New conversation started.', 'ai-customer-experience' ),
 			'leaveDetails'  => __( 'Leave your contact details', 'ai-customer-experience' ),
