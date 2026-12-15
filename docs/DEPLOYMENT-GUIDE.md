@@ -1,6 +1,6 @@
 # AI Customer Experience Assistant — Deployment, Updates and Operations Guide
 
-Version 1.1.0 · Database schema 1.3.0 · Author: Omaha SEO Company
+Version 1.2.0 · Database schema 1.3.0 · Author: Omaha SEO Company
 
 This guide covers installation, upgrading, the GitHub repository and release process,
 automatic updates, database migrations, compatibility, known limitations, and
@@ -45,6 +45,17 @@ define( 'AICXA_UPDATE_REPOSITORY', 'https://github.com/OWNER/REPOSITORY/' );
 
 On multisite, activate the plugin on each site that needs it. Network activation is
 refused, because every site keeps its own data.
+
+### Upgrade from 1.1.0 to 1.2.0
+
+1. Sites on 1.1.0 receive 1.2.0 through WordPress (Plugins → Update now, or automatically
+   where auto-updates are on) once the v1.2.0 release is published.
+2. No database change. All data and settings are kept.
+3. **Behaviour change:** "Ask for visitor details before chatting" is **on** after the
+   update. Visitors must enter their full name and an email address or phone number before
+   chatting, and they become leads. To keep the 1.1 behaviour, switch it off under Chat
+   Widget. Visitors who already left a name and an email or phone are not asked again.
+4. Purge the page and CDN cache once, so visitors get the new widget script.
 
 ### Upgrade from 1.0.0 to 1.1.0
 

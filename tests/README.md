@@ -31,3 +31,9 @@ environment.
 | `v11/upgrade-10.sh` | Upgrade 1.0.0 → 1.1.0 with chat data, rollback to 1.0.0, upgrade again |
 | `v11/updates.sh`, `v11/real-config.php` | Update lifecycle 1.1.0 → simulated 1.1.1 release; built-in repository configuration |
 | `v11/final-php.sh`, `v11/final-mysql8.sh`, `v11/final-browser.sh`, `v11/final-rest.sh` | Full regression runners for the 1.1.0 ZIP |
+| `v12/details.php` | 1.2 visitor details before chatting through the REST API: server-side validation (18 invalid inputs), storage, lead, conversation link, no overwriting, ownership, rate limit, setting on/off, 1.1 visitors, privacy export/erasure, CSV, analytics |
+| `v12/details-browser.py` | The visitor journey in the widget (Chrome, Firefox, WebKit; desktop and mobile): form first, blocking, inline errors, network failure and retry, loading state, double submission, unlocking, Knowledge Base answers, reload and reopen, keyboard |
+| `v12/details-admin-browser.py` | Collected details in Visitors & Leads, transcript, settings and analytics; escaping |
+| `v12/upgrade-11.sh` | Upgrade 1.1.0 (published asset) → 1.2.0 with chat data, rollback, upgrade again |
+| `v12/require-details.sh` | Switches "Ask for visitor details before chatting" on or off on a test site |
+| `v12/final-php.sh`, `v12/final-mysql8.sh`, `v12/final-browser.sh`, `v12/final-rest.sh` | Full regression runners for the 1.2.0 ZIP (older suites with the details setting off) |
