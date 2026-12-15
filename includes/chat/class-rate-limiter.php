@@ -34,6 +34,8 @@ final class AICXA_Rate_Limiter {
 			'message_ip'      => array( 120, 10 * MINUTE_IN_SECONDS ),
 			'contact_visitor' => array( 5, HOUR_IN_SECONDS ),
 			'contact_ip'      => array( 15, HOUR_IN_SECONDS ),
+			'details_visitor' => array( 10, HOUR_IN_SECONDS ),
+			'details_ip'      => array( 30, HOUR_IN_SECONDS ),
 			'ping_visitor'    => array( 240, HOUR_IN_SECONDS ),
 		);
 

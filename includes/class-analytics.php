@@ -189,6 +189,7 @@ final class AICXA_Analytics {
 			'visitor_messages' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['messages']} WHERE sender_type = 'visitor' AND created_at >= %s AND created_at < %s", $start, $end ) ),
 			'bot_messages'     => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['messages']} WHERE sender_type <> 'visitor' AND created_at >= %s AND created_at < %s", $start, $end ) ),
 			'leads'            => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['visitors']} WHERE lead_at >= %s AND lead_at < %s", $start, $end ) ),
+			'details_forms'    => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['activity']} WHERE activity_type = 'details_submitted' AND created_at >= %s AND created_at < %s", $start, $end ) ),
 			'contact_forms'    => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['activity']} WHERE activity_type = 'contact_submitted' AND created_at >= %s AND created_at < %s", $start, $end ) ),
 			'page_views'       => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$t['activity']} WHERE activity_type = 'page_view' AND created_at >= %s AND created_at < %s", $start, $end ) ),
 		);

@@ -66,6 +66,7 @@ final class AICXA_Visitors {
 	public static function lead_source_labels() {
 		return array(
 			'contact_form' => __( 'Chat contact form', 'ai-customer-experience' ),
+			'pre_chat'     => __( 'Details form before chatting', 'ai-customer-experience' ),
 			'manual'       => __( 'Assigned by an administrator', 'ai-customer-experience' ),
 		);
 	}
@@ -236,6 +237,67 @@ final class AICXA_Visitors {
 			default:
 				return mb_substr( sanitize_text_field( $value ), 0, 191 );
 		}
+	}
+
+	/**
+	 * Validates the details a visitor enters before chatting: a full name, and
+	 * an email address or a phone number (or both). Values are checked as typed;
+	 * nothing is silently changed into a different address or number.
+	 *
+	 * @param mixed $name  Name.
+	 * @param mixed $email Email address.
+	 * @param mixed $phone Phone number.
+	 * @return array{0:array{name:string,email:string,phone:string},1:array<string,string>} Clean values and errors by field.
+	 */
+	public static function validate_details( $name, $email, $phone ) {
+		$errors = array();
+		$name   = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $name ) ) );
+		$email  = trim( (string) $email );
+		$phone  = trim( preg_replace( '/\s+/u', ' ', (string) $phone ) );
+
+		$length = mb_strlen( $name );
+		if ( '' === $name ) {
+			$errors['name'] = __( 'Please enter your full name.', 'ai-customer-experience' );
+		} elseif ( $length < 2 || $length > 100 || ! preg_match( '/^[\p{L}\p{M}][\p{L}\p{M} .\'’,-]*$/u', $name ) ) {
+			$errors['name'] = __( 'Please enter your name using letters only (2 to 100 characters).', 'ai-customer-experience' );
+		}
+
+		if ( '' !== $email && ( mb_strlen( $email ) > 100 || ! is_email( $email ) || sanitize_email( $email ) !== $email ) ) {
+			$errors['email'] = __( 'Please enter a valid email address, for example name@example.com.', 'ai-customer-experience' );
+		}
+
+		if ( '' !== $phone ) {
+			$digits = strlen( preg_replace( '/\D/', '', $phone ) );
+			if ( mb_strlen( $phone ) > 30 || ! preg_match( '/^\+?[0-9][0-9 ().-]*$/', $phone ) || $digits < 7 || $digits > 15 ) {
+				$errors['phone'] = __( 'Please enter a valid phone number (7 to 15 digits; spaces, dashes, brackets and a leading + are allowed).', 'ai-customer-experience' );
+			}
+		}
+
+		if ( '' === $email && '' === $phone ) {
+			$message         = __( 'Please enter an email address or a phone number.', 'ai-customer-experience' );
+			$errors['email'] = $message;
+			$errors['phone'] = $message;
+		}
+
+		return array(
+			array(
+				'name'  => isset( $errors['name'] ) ? '' : $name,
+				'email' => isset( $errors['email'] ) ? '' : $email,
+				'phone' => isset( $errors['phone'] ) ? '' : $phone,
+			),
+			$errors,
+		);
+	}
+
+	/**
+	 * Whether a visitor has given the details asked for before chatting:
+	 * a name, and an email address or a phone number.
+	 *
+	 * @param object|null $visitor Visitor row.
+	 * @return bool
+	 */
+	public static function has_details( $visitor ) {
+		return $visitor && '' !== trim( (string) $visitor->name ) && ( '' !== trim( (string) $visitor->email ) || '' !== trim( (string) $visitor->phone ) );
 	}
 
 	/**

@@ -69,6 +69,7 @@ $aicxa_cards = array(
 	array( __( 'Visitor messages', 'ai-customer-experience' ), $aicxa_r['visitor_messages'], 'chat', '' ),
 	array( __( 'Automated replies', 'ai-customer-experience' ), $aicxa_r['bot_messages'], 'chat', '' ),
 	array( __( 'New leads', 'ai-customer-experience' ), $aicxa_r['leads'], 'users', '' ),
+	array( __( 'Details entered before chatting', 'ai-customer-experience' ), isset( $aicxa_r['details_forms'] ) ? $aicxa_r['details_forms'] : 0, 'check', '' ),
 	array( __( 'Contact forms submitted', 'ai-customer-experience' ), $aicxa_r['contact_forms'], 'check', '' ),
 );
 ?>

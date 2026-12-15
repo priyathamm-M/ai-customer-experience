@@ -154,6 +154,45 @@ final class AICXA_Chat_Api {
 		);
 		register_rest_route(
 			self::NS,
+			'/chat/details',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'details' ),
+				'permission_callback' => '__return_true',
+				'args'                => array_merge(
+					$credentials,
+					$page,
+					array(
+						'conversation' => array(
+							'type'    => 'string',
+							'default' => '',
+						),
+						'name'         => array(
+							'type'    => 'string',
+							'default' => '',
+						),
+						'email'        => array(
+							'type'    => 'string',
+							'default' => '',
+						),
+						'phone'        => array(
+							'type'    => 'string',
+							'default' => '',
+						),
+						'consent'      => array(
+							'type'    => 'boolean',
+							'default' => false,
+						),
+						'website'      => array( // Honeypot.
+							'type'    => 'string',
+							'default' => '',
+						),
+					)
+				),
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/chat/close',
 			array(
 				'methods'             => 'POST',
@@ -283,11 +322,13 @@ final class AICXA_Chat_Api {
 		}
 
 		$out = array(
-			'visitor'      => $visitor->visitor_uuid,
-			'conversation' => $conversation ? $conversation->conversation_uuid : '',
-			'messages'     => $conversation ? array_map( array( __CLASS__, 'public_message' ), AICXA_Conversations::messages( (int) $conversation->id, 100 ) ) : array(),
-			'is_lead'      => '' !== (string) $visitor->lead_status,
-			'contact'      => array(
+			'visitor'          => $visitor->visitor_uuid,
+			'conversation'     => $conversation ? $conversation->conversation_uuid : '',
+			'messages'         => $conversation ? array_map( array( __CLASS__, 'public_message' ), AICXA_Conversations::messages( (int) $conversation->id, 100 ) ) : array(),
+			'is_lead'          => '' !== (string) $visitor->lead_status,
+			// True while this visitor still has to enter their details before chatting.
+			'details_required' => self::details_required( $visitor ),
+			'contact'          => array(
 				'name'  => (string) $visitor->name,
 				'email' => (string) $visitor->email,
 			),
@@ -312,6 +353,11 @@ final class AICXA_Chat_Api {
 		$visitor = self::visitor( $request );
 		if ( is_wp_error( $visitor ) ) {
 			return $visitor;
+		}
+
+		// Enforced here, not only in the widget: no message without the visitor's details.
+		if ( self::details_required( $visitor ) ) {
+			return self::error( 'aicxa_details_required', __( 'Please enter your details before chatting.', 'ai-customer-experience' ), 403 );
 		}
 
 		$text = self::clean_message( (string) $request['message'] );
@@ -503,6 +549,139 @@ final class AICXA_Chat_Api {
 	}
 
 	/**
+	 * Whether the visitor must enter their details before chatting.
+	 *
+	 * @param object $visitor Visitor row.
+	 * @return bool
+	 */
+	public static function details_required( $visitor ) {
+		return (bool) AICXA_Settings::get( 'require_details' ) && ! AICXA_Visitors::has_details( $visitor );
+	}
+
+	/**
+	 * POST /chat/details — the details a visitor enters before chatting.
+	 *
+	 * Identity comes only from the visitor ID and its secret token (never from the
+	 * email address or phone number entered). Details already on the visitor
+	 * record are not replaced; empty fields are filled in. The visitor becomes a
+	 * lead and the details are linked to the open conversation.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function details( WP_REST_Request $request ) {
+		$gate = self::gate();
+		if ( is_wp_error( $gate ) ) {
+			return $gate;
+		}
+		$visitor = self::visitor( $request );
+		if ( is_wp_error( $visitor ) ) {
+			return $visitor;
+		}
+		if ( ! AICXA_Rate_Limiter::hit( 'details_visitor', 'v' . $visitor->id ) || ! AICXA_Rate_Limiter::hit( 'details_ip', AICXA_Rate_Limiter::client_ip() ) ) {
+			return self::too_many();
+		}
+
+		// Already given (for example in another tab): nothing to change.
+		if ( AICXA_Visitors::has_details( $visitor ) ) {
+			return self::no_cache(
+				rest_ensure_response(
+					array(
+						'ok'               => true,
+						'details_required' => false,
+						'conversation'     => '',
+					)
+				)
+			);
+		}
+
+		// Honeypot filled in: refuse quietly, store nothing.
+		if ( '' !== trim( (string) $request['website'] ) ) {
+			return self::error( 'aicxa_invalid_details', __( 'Please check the highlighted fields.', 'ai-customer-experience' ), 400 );
+		}
+
+		$settings               = AICXA_Settings::all();
+		list( $clean, $errors ) = AICXA_Visitors::validate_details( $request['name'], $request['email'], $request['phone'] );
+		$consent                = rest_sanitize_boolean( $request['consent'] );
+		if ( ! empty( $settings['contact_require_consent'] ) && ! $consent ) {
+			$errors['consent'] = __( 'Please confirm the consent statement.', 'ai-customer-experience' );
+		}
+		if ( $errors ) {
+			return new WP_Error(
+				'aicxa_invalid_details',
+				__( 'Please check the highlighted fields.', 'ai-customer-experience' ),
+				array(
+					'status' => 400,
+					'fields' => $errors,
+				)
+			);
+		}
+
+		$conversation = self::conversation_for( $request, $visitor );
+		if ( is_wp_error( $conversation ) ) {
+			return $conversation;
+		}
+
+		// Fill in only what the record does not have yet.
+		$fields = array();
+		foreach ( array( 'name', 'email', 'phone' ) as $key ) {
+			if ( '' !== $clean[ $key ] && '' === trim( (string) $visitor->{$key} ) ) {
+				$fields[ $key ] = $clean[ $key ];
+			}
+		}
+		if ( $fields && ! AICXA_Visitors::update_contact( (int) $visitor->id, $fields ) ) {
+			return self::error( 'aicxa_unavailable', __( 'Your details could not be saved. Please try again.', 'ai-customer-experience' ), 503 );
+		}
+		if ( $consent ) {
+			AICXA_Visitors::record_consent( (int) $visitor->id );
+		}
+		$was_lead = '' !== (string) $visitor->lead_status;
+		if ( ! $was_lead ) {
+			AICXA_Visitors::set_lead_status( (int) $visitor->id, 'new', 'pre_chat' );
+		}
+		$consent_text = ! empty( $settings['contact_require_consent'] ) ? (string) $settings['consent_text'] : '';
+		AICXA_Conversations::add_message(
+			$conversation,
+			'visitor',
+			__( 'Details entered before chatting.', 'ai-customer-experience' ),
+			'contact',
+			array(
+				'contact' => array_filter( $clean ),
+				'consent' => $consent ? $consent_text : '',
+				'source'  => 'pre_chat',
+			)
+		);
+		AICXA_Activity::log(
+			'details_submitted',
+			(int) $visitor->id,
+			(int) $conversation->id,
+			AICXA_Visitors::clean_url( (string) $request['page_url'] ),
+			array(
+				'fields'       => array_keys( array_filter( $clean ) ),
+				'consent'      => (bool) $consent,
+				'consent_text' => $consent_text,
+			)
+		);
+		if ( ! $was_lead ) {
+			self::notify_new_lead( (int) $visitor->id, '' );
+		}
+
+		$visitor = AICXA_Visitors::find( (int) $visitor->id );
+		if ( ! AICXA_Visitors::has_details( $visitor ) ) {
+			return self::error( 'aicxa_unavailable', __( 'Your details could not be saved. Please try again.', 'ai-customer-experience' ), 503 );
+		}
+		return self::no_cache(
+			rest_ensure_response(
+				array(
+					'ok'               => true,
+					'details_required' => false,
+					'conversation'     => $conversation->conversation_uuid,
+				)
+			)
+		);
+	}
+
+	/**
 	 * POST /chat/close — the visitor ends the conversation ("Start a new conversation").
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -661,9 +840,11 @@ final class AICXA_Chat_Api {
 			'',
 			/* translators: %s: name. */
 			sprintf( __( 'Name: %s', 'ai-customer-experience' ), $visitor->name ),
-			/* translators: %s: email. */
-			sprintf( __( 'Email: %s', 'ai-customer-experience' ), $visitor->email ),
 		);
+		if ( ! empty( $visitor->email ) ) {
+			/* translators: %s: email. */
+			$lines[] = sprintf( __( 'Email: %s', 'ai-customer-experience' ), $visitor->email );
+		}
 		if ( ! empty( $visitor->phone ) ) {
 			/* translators: %s: phone. */
 			$lines[] = sprintf( __( 'Phone: %s', 'ai-customer-experience' ), $visitor->phone );

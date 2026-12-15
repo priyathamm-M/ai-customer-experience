@@ -29,6 +29,7 @@ final class AICXA_Activity {
 			'page_view'            => __( 'Viewed a page', 'ai-customer-experience' ),
 			'conversation_started' => __( 'Started a conversation', 'ai-customer-experience' ),
 			'contact_submitted'    => __( 'Submitted contact details', 'ai-customer-experience' ),
+			'details_submitted'    => __( 'Entered details before chatting', 'ai-customer-experience' ),
 			'lead_status'          => __( 'Lead status changed', 'ai-customer-experience' ),
 			'voice_opened'         => __( 'Opened the voice interface notice', 'ai-customer-experience' ),
 		);

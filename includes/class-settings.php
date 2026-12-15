@@ -188,6 +188,19 @@ final class AICXA_Settings {
 				'label'       => __( 'Suggest related pages (website search)', 'ai-customer-experience' ),
 				'description' => __( 'Adds more links from the same local search of the indexed knowledge base (up to three links in total). It is ordinary search, not AI.', 'ai-customer-experience' ),
 			),
+			'require_details'             => array(
+				'section'     => 'chat',
+				'type'        => 'bool',
+				'default'     => true,
+				'label'       => __( 'Ask for visitor details before chatting', 'ai-customer-experience' ),
+				'description' => __( 'Visitors enter their name and an email address or phone number before they can send a message. They are then listed under Visitors & Leads. Asked once per visitor (browser), not on every visit.', 'ai-customer-experience' ),
+			),
+			'details_intro'               => array(
+				'section' => 'chat',
+				'type'    => 'textarea',
+				'default' => __( 'Hi! Welcome. Before we get started, please share a few details so we can assist you better.', 'ai-customer-experience' ),
+				'label'   => __( 'Message above the details form', 'ai-customer-experience' ),
+			),
 			'contact_form_enabled'        => array(
 				'section' => 'chat',
 				'type'    => 'bool',

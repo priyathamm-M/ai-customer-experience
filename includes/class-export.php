@@ -190,6 +190,7 @@ final class AICXA_Export {
 					$contact ? array(
 						'name'  => __( 'Visitor name', 'ai-customer-experience' ),
 						'email' => __( 'Visitor email', 'ai-customer-experience' ),
+						'phone' => __( 'Visitor phone', 'ai-customer-experience' ),
 					) : array(),
 					array(
 						'lead_status'     => __( 'Lead status', 'ai-customer-experience' ),
@@ -274,7 +275,7 @@ final class AICXA_Export {
 				break;
 			case 'conversations':
 				$date = 'c.started_at';
-				$sql  = "SELECT c.id AS _id, c.*, v.name, v.email, v.lead_status FROM {$t['conversations']} c LEFT JOIN {$t['visitors']} v ON v.id = c.visitor_id WHERE c.id > %d";
+				$sql  = "SELECT c.id AS _id, c.*, v.name, v.email, v.phone, v.lead_status FROM {$t['conversations']} c LEFT JOIN {$t['visitors']} v ON v.id = c.visitor_id WHERE c.id > %d";
 				break;
 			case 'messages':
 				$date = 'm.created_at';

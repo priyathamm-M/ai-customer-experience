@@ -4,7 +4,7 @@ Tags: chat, live chat widget, leads, knowledge base, customer experience
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,16 @@ Only from visitors who open the chat: a random identifier stored in their browse
 
 == Changelog ==
 
+= 1.2.0 =
+* New: visitors enter their details before chatting. When the chat opens, a welcome text and a short form appear: Full name (required), and an email address or a phone number (at least one; both are saved if given). The message box, suggestions and links stay hidden until the form is completed. The server enforces the same rule, so messages cannot be sent around the form.
+* The visitor is recorded as a lead in Visitors & Leads (source "Details form before chatting"), the details are linked to the conversation and shown at the start of its transcript, and the lead notification email is sent if enabled. Details are asked once per visitor (browser): reopening the chat or reloading the page does not ask again.
+* Validation on the server: letters-only names (2–100 characters, accents, apostrophes and hyphens allowed), real email address format, phone numbers with 7–15 digits. Existing details are never overwritten; a visitor is never identified by the email address or phone number they type.
+* Inline error messages, loading state, protection against double submission, retry after network errors, keyboard and screen-reader support, desktop and mobile layouts.
+* New settings (Chat Widget): "Ask for visitor details before chatting" (on by default) and the text above the form. Turn the setting off to keep the 1.1 behaviour.
+* Analytics shows "Details entered before chatting"; the conversations CSV export includes the visitor phone number.
+* Lead notification emails for phone-only leads no longer contain an empty "Email:" line.
+* No database changes (schema stays 1.3.0). Settings, visitors, leads, conversations and the Knowledge Base are kept.
+
 = 1.1.0 =
 * Improved: answers from website content. A new local search (no AI, no external service) understands longer, conversational questions: words such as "explain", "in detail", "instead of showing the pages" no longer stop a question from being answered. It matches page titles, headings and text, word forms (server/servers, protect/protection) and related words (price/cost, security/DDoS/firewall, backups/snapshots), and ranks passages from several pages.
 * Improved: replies are structured (headings, paragraphs, lists) and combine the relevant passages of one or more pages without repeating text. The pages are listed as "Sources on this website". Every sentence comes from your indexed content or is a fixed connecting sentence; nothing is invented.
@@ -147,6 +157,9 @@ Only from visitors who open the chat: a random identifier stored in their browse
 * Foundation: database, admin interface, settings.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Visitors now enter their name and an email address or phone number before chatting (on by default; can be switched off under Chat Widget). No database changes; all data and settings are kept.
 
 = 1.1.0 =
 Better answers from your website content, follow-up questions and structured replies. No database changes; all data and settings are kept.

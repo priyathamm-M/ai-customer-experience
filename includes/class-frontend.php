@@ -162,6 +162,7 @@ final class AICXA_Frontend {
 				'session' => rest_url( AICXA_Chat_Api::NS . '/chat/session' ),
 				'message' => rest_url( AICXA_Chat_Api::NS . '/chat/message' ),
 				'contact' => rest_url( AICXA_Chat_Api::NS . '/chat/contact' ),
+				'details' => rest_url( AICXA_Chat_Api::NS . '/chat/details' ),
 				'close'   => rest_url( AICXA_Chat_Api::NS . '/chat/close' ),
 				'ping'    => rest_url( AICXA_Chat_Api::NS . '/chat/ping' ),
 			),
@@ -186,6 +187,13 @@ final class AICXA_Frontend {
 			'contact'    => empty( $s['contact_form_enabled'] ) ? false : array(
 				'prompt'  => (string) $s['contact_form_prompt'],
 				'phone'   => (string) $s['contact_phone'],
+				'consent' => empty( $s['contact_require_consent'] ) ? '' : (string) $s['consent_text'],
+				'privacy' => (string) get_privacy_policy_url(),
+			),
+			// Details asked before chatting. Whether this visitor still has to give
+			// them comes from the session request, never from this cached page data.
+			'details'    => empty( $s['require_details'] ) ? false : array(
+				'intro'   => (string) $s['details_intro'],
 				'consent' => empty( $s['contact_require_consent'] ) ? '' : (string) $s['consent_text'],
 				'privacy' => (string) get_privacy_policy_url(),
 			),
@@ -258,6 +266,21 @@ final class AICXA_Frontend {
 			'voiceTitle'    => __( 'Voice is not available yet', 'ai-customer-experience' ),
 			'voiceBack'     => __( 'Type a message instead', 'ai-customer-experience' ),
 			'empty'         => __( 'Ask a question to get started.', 'ai-customer-experience' ),
+			'detailsTitle'  => __( 'Your details', 'ai-customer-experience' ),
+			'fullName'      => __( 'Full name', 'ai-customer-experience' ),
+			'emailAddress'  => __( 'Email address', 'ai-customer-experience' ),
+			'phoneNumber'   => __( 'Phone number', 'ai-customer-experience' ),
+			'contactHint'   => __( 'Enter an email address, a phone number, or both.', 'ai-customer-experience' ),
+			'requiredMark'  => __( '(required)', 'ai-customer-experience' ),
+			'continueChat'  => __( 'Continue to Chat', 'ai-customer-experience' ),
+			'continuing'    => __( 'Please wait…', 'ai-customer-experience' ),
+			'needName'      => __( 'Please enter your full name.', 'ai-customer-experience' ),
+			'badName'       => __( 'Please enter your name using letters only (2 to 100 characters).', 'ai-customer-experience' ),
+			'needContact'   => __( 'Please enter an email address or a phone number.', 'ai-customer-experience' ),
+			'badEmail'      => __( 'Please enter a valid email address, for example name@example.com.', 'ai-customer-experience' ),
+			'badPhone'      => __( 'Please enter a valid phone number (7 to 15 digits; spaces, dashes, brackets and a leading + are allowed).', 'ai-customer-experience' ),
+			'fixFields'     => __( 'Please check the highlighted fields.', 'ai-customer-experience' ),
+			'detailsLocked' => __( 'Please enter your details above to start chatting.', 'ai-customer-experience' ),
 		);
 	}
 

@@ -752,6 +752,44 @@ button {
 	cursor: default;
 }
 
+/* Details asked before chatting: the form takes the space of the message box. */
+.is-gated .messages {
+	flex: 0 1 auto;
+	min-height: 64px;
+}
+
+.details {
+	flex: 1 1 auto;
+	max-height: none;
+}
+
+.field-group {
+	margin: 0 0 4px;
+}
+
+.field__hint {
+	margin: 0 0 8px;
+	font-size: 13px;
+	color: #374151;
+}
+
+/* Keep "Continue to Chat" in view while the form scrolls. */
+.details .contact__actions {
+	position: sticky;
+	bottom: -14px;
+	margin: 8px -16px -14px;
+	padding: 10px 16px 14px;
+	background: #fafafa;
+	border-top: 1px solid var(--aicxa-border);
+}
+
+.button--block {
+	width: 100%;
+	padding: 11px 14px;
+	font-size: 15px;
+	font-weight: 600;
+}
+
 .voice {
 	text-align: center;
 }
