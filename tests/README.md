@@ -37,3 +37,11 @@ environment.
 | `v12/upgrade-11.sh` | Upgrade 1.1.0 (published asset) → 1.2.0 with chat data, rollback, upgrade again |
 | `v12/require-details.sh` | Switches "Ask for visitor details before chatting" on or off on a test site |
 | `v12/final-php.sh`, `v12/final-mysql8.sh`, `v12/final-browser.sh`, `v12/final-rest.sh` | Full regression runners for the 1.2.0 ZIP (older suites with the details setting off) |
+| `v13/feedback.php` | 1.3 client feedback through the REST API and the reply engine: the 22 acceptance prompts (expected source and text, contact options, no private data, own conversation only, no false claims), 27 ordinary questions that must not be refused, approved-reply priority and matching, placeholders, contact options and settings validation, guest chat, follow-up form validation and lead creation, lead emails (recipient, once only, failure), two guest sessions, WordPress roles, CSV export authorization, privacy export and erasure, content types used in answers, default texts of earlier versions |
+| `v13/feedback-browser.py` | The 1.3 widget in Chrome, Firefox and WebKit: guest chat, clickable links and contact options, follow-up form (messages, loading state, double click), keyboard (focus trap, Escape, focus return, visible focus), layouts at 1440/1024/768/390 px, launcher keeping clear of footer links (with a control run), two browsers |
+| `v13/upgrade-11.sh`, `v13/upgrade-12.sh` | Upgrade 1.1.0 (published asset) and 1.2.0 (develop build) → 1.3.0 with chat data, rollback, upgrade again |
+| `v13/chat.php`, `v13/retrieval.php`, `v13/conversation.php`, `v13/details.php` | 1.3 copies of earlier suites; each file says which expectation changed and why |
+| `v13/dev-config.txt`, `v13/prompts.txt`, `v13/benign.txt` | Approved replies drafted for the dev site, the 22 client prompts, and 27 ordinary questions |
+| `v13/footer-mu-plugin.php` | Test-only footer like the dev site's (social links bottom right) |
+| `v13/final-*.sh` | Full regression runners for the 1.3.0 ZIP |
+

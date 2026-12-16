@@ -865,6 +865,17 @@ final class AICXA_Knowledge_Base {
 	 * @return array{0:bool,1:string} Used, explanation.
 	 */
 	public static function answer_status( $row ) {
+		$row         = (object) array_merge(
+			array(
+				'is_excluded'     => 0,
+				'source_status'   => '',
+				'last_indexed'    => null,
+				'indexing_status' => '',
+				'source_type'     => 'post',
+				'post_type'       => '',
+			),
+			(array) $row
+		);
 		$retrievable = ! (int) $row->is_excluded && 'publish' === $row->source_status && ! empty( $row->last_indexed ) && in_array( $row->indexing_status, array( 'indexed', 'stale', 'processing', 'pending' ), true );
 		if ( (int) $row->is_excluded ) {
 			return array( false, __( 'Not used in chat answers: excluded by an administrator.', 'ai-customer-experience' ) );
@@ -1162,7 +1173,7 @@ final class AICXA_Knowledge_Base {
 
 		$list_sql = "SELECT k.id, k.post_id, k.post_type, k.content_role, k.title, k.manual_title, k.source_url, k.indexing_status, k.queue_source,
 			k.is_excluded, k.has_override, (k.has_override = 1 AND k.manual_base_hash <> '' AND k.manual_base_hash <> k.content_hash) AS needs_review,
-			k.extractor, k.source_status, k.sku, k.error_message, k.word_count, k.attempts, k.last_indexed, k.source_modified,
+			k.extractor, k.source_status, k.source_type, k.sku, k.error_message, k.word_count, k.attempts, k.last_indexed, k.source_modified,
 			(SELECT COUNT(*) FROM {$ct} c WHERE c.knowledge_id = k.id) AS chunk_count
 			FROM {$t} k WHERE {$sql_w} ORDER BY {$order_sql} LIMIT %d OFFSET %d";
 		$items    = $wpdb->get_results( $wpdb->prepare( $list_sql, array_merge( $params, array( $per_page, $offset ) ) ) );
