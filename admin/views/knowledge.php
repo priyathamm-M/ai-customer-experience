@@ -302,6 +302,25 @@ $aicxa_sort_link = function ( $key, $label, $f, $base ) use ( $aicxa_per_page ) 
 				<button type="submit" class="button" data-aicxa-kb-apply><?php esc_html_e( 'Apply', 'ai-customer-experience' ); ?></button>
 			</div>
 
+			<?php
+			$aicxa_answer_types = array();
+			foreach ( (array) AICXA_Settings::get( 'answer_post_types', array() ) as $aicxa_type ) {
+				$aicxa_answer_types[] = isset( $aicxa_types[ $aicxa_type ] ) ? $aicxa_types[ $aicxa_type ] : $aicxa_type;
+			}
+			?>
+			<p class="aicxa-kb-answers" data-aicxa-answer-count="<?php echo esc_attr( AICXA_Knowledge_Base::answer_count() ); ?>">
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: number of records, 2: content type names. */
+						__( '%1$s records are used in chat answers (published, included, indexed). Content types used in answers: %2$s.', 'ai-customer-experience' ),
+						number_format_i18n( AICXA_Knowledge_Base::answer_count() ),
+						$aicxa_answer_types ? implode( ', ', $aicxa_answer_types ) : __( 'none', 'ai-customer-experience' )
+					)
+				);
+				?>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=aicxa-settings&tab=scanner' ) ); ?>"><?php esc_html_e( 'Change', 'ai-customer-experience' ); ?></a>
+			</p>
 			<div class="aicxa-table-wrap">
 				<table class="aicxa-table aicxa-table--items aicxa-table--kb">
 					<thead>
@@ -362,6 +381,8 @@ $aicxa_sort_link = function ( $key, $label, $f, $base ) use ( $aicxa_per_page ) 
 									<?php else : ?>
 										<span class="aicxa-included"><?php esc_html_e( 'Included', 'ai-customer-experience' ); ?></span>
 									<?php endif; ?>
+									<?php list( $aicxa_used, $aicxa_used_why ) = AICXA_Knowledge_Base::answer_status( $aicxa_item ); ?>
+									<br><span class="aicxa-small <?php echo $aicxa_used ? 'aicxa-answers-yes' : 'aicxa-muted'; ?>" data-aicxa-answers="<?php echo $aicxa_used ? '1' : '0'; ?>" title="<?php echo esc_attr( $aicxa_used_why ); ?>"><?php echo $aicxa_used ? esc_html__( 'Used in chat answers', 'ai-customer-experience' ) : esc_html__( 'Not used in answers', 'ai-customer-experience' ); ?></span>
 								</td>
 								<td><?php echo esc_html( $aicxa_item->source_modified ? AICXA_Admin::format_datetime( $aicxa_item->source_modified ) : '—' ); ?></td>
 								<td><?php echo esc_html( $aicxa_item->last_indexed ? AICXA_Admin::format_datetime( $aicxa_item->last_indexed ) : '—' ); ?></td>

@@ -184,6 +184,9 @@ if ( $aicxa_visitor_id ) :
 							$aicxa_to    = isset( $aicxa_meta['to'] ) && '' !== $aicxa_meta['to'] ? ( $aicxa_lead_labels[ $aicxa_meta['to'] ] ?? $aicxa_meta['to'] ) : __( 'Not a lead', 'ai-customer-experience' );
 							$aicxa_label = sprintf( /* translators: %s: new status. */ __( 'Lead status changed to %s', 'ai-customer-experience' ), $aicxa_to );
 						}
+						if ( 'lead_email' === $aicxa_a->activity_type && is_array( $aicxa_meta ) && isset( $aicxa_meta['status'] ) ) {
+							$aicxa_label = AICXA_Activity::lead_email_labels()[ $aicxa_meta['status'] ] ?? $aicxa_label;
+						}
 						?>
 						<li>
 							<span class="aicxa-timeline__what"><?php echo esc_html( $aicxa_label ); ?></span>

@@ -846,6 +846,53 @@ final class AICXA_Knowledge_Base {
 	}
 
 	/**
+	 * SQL condition (alias k) for records that may be quoted in chat answers:
+	 * retrievable, and of a content type selected under "Content types used in
+	 * chat answers". Other sources (not posts) are not affected.
+	 *
+	 * @return string
+	 */
+	public static function answer_where() {
+		$types = array_filter( array_map( 'sanitize_key', (array) AICXA_Settings::get( 'answer_post_types', array() ) ) );
+		$in    = $types ? "'" . implode( "','", array_map( 'esc_sql', $types ) ) . "'" : "''";
+		return self::retrievable_where() . " AND ( k.source_type <> 'post' OR k.post_type IN ({$in}) )";
+	}
+
+	/**
+	 * Whether a record is used in chat answers, and why not.
+	 *
+	 * @param object $row Knowledge record.
+	 * @return array{0:bool,1:string} Used, explanation.
+	 */
+	public static function answer_status( $row ) {
+		$retrievable = ! (int) $row->is_excluded && 'publish' === $row->source_status && ! empty( $row->last_indexed ) && in_array( $row->indexing_status, array( 'indexed', 'stale', 'processing', 'pending' ), true );
+		if ( (int) $row->is_excluded ) {
+			return array( false, __( 'Not used in chat answers: excluded by an administrator.', 'ai-customer-experience' ) );
+		}
+		if ( 'publish' !== $row->source_status ) {
+			return array( false, __( 'Not used in chat answers: the source content is not public.', 'ai-customer-experience' ) );
+		}
+		if ( ! $retrievable ) {
+			return array( false, __( 'Not used in chat answers: not indexed yet.', 'ai-customer-experience' ) );
+		}
+		if ( 'post' === $row->source_type && ! in_array( $row->post_type, (array) AICXA_Settings::get( 'answer_post_types', array() ), true ) ) {
+			return array( false, __( 'Not used in chat answers: this content type is turned off under Settings → Content Scanner → Content types used in chat answers.', 'ai-customer-experience' ) );
+		}
+		return array( true, __( 'Used in chat answers.', 'ai-customer-experience' ) );
+	}
+
+	/**
+	 * Number of records used in chat answers.
+	 *
+	 * @return int
+	 */
+	public static function answer_count() {
+		global $wpdb;
+		$t = self::t();
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t} k WHERE " . self::answer_where() ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- constant conditions; type names are sanitized keys.
+	}
+
+	/**
 	 * Retrievable chunks, paged. Phase 2 can build embeddings from these.
 	 *
 	 * @param int $limit  Page size.

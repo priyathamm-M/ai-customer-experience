@@ -14,8 +14,12 @@
 	--aicxa-border: #e5e7eb;
 	--aicxa-surface: #ffffff;
 	--aicxa-offset: 20px;
+	--aicxa-offset-x: var(--aicxa-offset);
+	--aicxa-offset-y: var(--aicxa-offset);
 	position: fixed;
-	bottom: var(--aicxa-offset);
+	/* --aicxa-lift: set by the widget to keep website controls under the launcher uncovered. */
+	bottom: calc(var(--aicxa-offset-y) + var(--aicxa-lift, 0px));
+	transition: bottom 0.15s ease-out;
 	z-index: 2147483000;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 	font-size: 15px;
@@ -33,11 +37,11 @@
 }
 
 .app[data-position="right"] {
-	right: var(--aicxa-offset);
+	right: var(--aicxa-offset-x);
 }
 
 .app[data-position="left"] {
-	left: var(--aicxa-offset);
+	left: var(--aicxa-offset-x);
 	align-items: flex-start;
 }
 
@@ -186,7 +190,7 @@ button {
 .panel {
 	order: 1;
 	width: 380px;
-	max-width: calc(100vw - 2 * var(--aicxa-offset));
+	max-width: calc(100vw - 2 * var(--aicxa-offset-x));
 	height: 600px;
 	max-height: calc(100vh - 120px);
 	max-height: calc(100dvh - 120px);
@@ -844,4 +848,74 @@ button {
 	.app {
 		display: none;
 	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.app {
+		transition: none;
+	}
+}
+
+/* Contact options: Contact Us, Call, Email, audit pages. */
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.action {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	padding: 5px 12px;
+	border: 1px solid var(--aicxa-primary);
+	border-radius: 999px;
+	background: var(--aicxa-surface);
+	color: var(--aicxa-primary);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+.action:hover {
+	background: var(--aicxa-primary);
+	color: var(--aicxa-on-primary);
+}
+
+.action:focus-visible {
+	outline: 3px solid var(--aicxa-primary);
+	outline-offset: 2px;
+}
+
+.action--contact {
+	background: var(--aicxa-primary);
+	color: var(--aicxa-on-primary);
+}
+
+.action--contact:hover {
+	filter: brightness(0.92);
+}
+
+/* Links inside automated replies. */
+.rt-link {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	overflow-wrap: anywhere;
+}
+
+.rt-link:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+	border-radius: 2px;
+}
+
+.field .required {
+	color: var(--aicxa-muted);
+	font-weight: 400;
 }

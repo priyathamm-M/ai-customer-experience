@@ -23,6 +23,9 @@ final class AICXA_Settings {
 
 	const PENDING_UPGRADE = 'aicxa_settings_upgrade_from';
 
+	/** Plugin version whose default-text updates have been applied. */
+	const TEXTS_VERSION = 'aicxa_settings_texts';
+
 	/**
 	 * Request-level cache of the merged settings.
 	 *
@@ -39,6 +42,7 @@ final class AICXA_Settings {
 		return array(
 			'general' => __( 'General', 'ai-customer-experience' ),
 			'chat'    => __( 'Chat', 'ai-customer-experience' ),
+			'contact' => __( 'Contact options', 'ai-customer-experience' ),
 			'voice'   => __( 'Voice', 'ai-customer-experience' ),
 			'scanner' => __( 'Content Scanner', 'ai-customer-experience' ),
 			'data'    => __( 'Data & Privacy', 'ai-customer-experience' ),
@@ -70,6 +74,13 @@ final class AICXA_Settings {
 				'label'       => __( 'Assistant display name', 'ai-customer-experience' ),
 				'description' => __( 'Shown to visitors in the chat header.', 'ai-customer-experience' ),
 			),
+			'assistant_intro'             => array(
+				'section'     => 'general',
+				'type'        => 'textarea',
+				'default'     => __( "I'm the {name}. I provide automated answers about our services, hours and how to reach the team.", 'ai-customer-experience' ),
+				'label'       => __( 'Assistant introduction', 'ai-customer-experience' ),
+				'description' => __( 'Reply to "Who are you?", "Are you a person?", "Are you Google support?" and similar questions. {name} is replaced by the assistant display name. Do not describe the assistant as AI: replies are local and automated.', 'ai-customer-experience' ),
+			),
 			'welcome_message'             => array(
 				'section' => 'general',
 				'type'    => 'textarea',
@@ -99,6 +110,29 @@ final class AICXA_Settings {
 					'bottom-left'  => __( 'Bottom left', 'ai-customer-experience' ),
 				),
 				'label'   => __( 'Widget position', 'ai-customer-experience' ),
+			),
+			'launcher_offset_x'           => array(
+				'section' => 'chat',
+				'type'    => 'int',
+				'default' => 20,
+				'min'     => 0,
+				'max'     => 200,
+				'label'   => __( 'Launcher distance from the side (px)', 'ai-customer-experience' ),
+			),
+			'launcher_offset_y'           => array(
+				'section' => 'chat',
+				'type'    => 'int',
+				'default' => 20,
+				'min'     => 0,
+				'max'     => 300,
+				'label'   => __( 'Launcher distance from the bottom (px)', 'ai-customer-experience' ),
+			),
+			'launcher_keep_clear'         => array(
+				'section'     => 'chat',
+				'type'        => 'selector',
+				'default'     => 'footer a, footer button, [role="contentinfo"] a, .back-to-top, #back-to-top, .scroll-to-top, #scroll-top',
+				'label'       => __( 'Keep the launcher clear of', 'ai-customer-experience' ),
+				'description' => __( 'CSS selectors of website controls the launcher must not cover, such as footer social links or a back-to-top button. When one of them is under the launcher, the launcher moves up just far enough to uncover it. Leave empty to turn this off.', 'ai-customer-experience' ),
 			),
 			'primary_color'               => array(
 				'section'     => 'chat',
@@ -155,9 +189,16 @@ final class AICXA_Settings {
 			'fallback_reply'              => array(
 				'section'     => 'chat',
 				'type'        => 'textarea',
-				'default'     => __( 'Thanks for your message. I could not find an answer to that on this website. Leave your contact details and the team will get back to you.', 'ai-customer-experience' ),
-				'label'       => __( 'Default demo reply', 'ai-customer-experience' ),
-				'description' => __( 'Sent when no predefined reply or website content matches. Shown to visitors with an "Automated reply" label.', 'ai-customer-experience' ),
+				'default'     => __( "I couldn't find an approved answer to that. I can help with questions about our services, opening hours and how to reach the team. For anything else, please contact our team.", 'ai-customer-experience' ),
+				'label'       => __( 'Default reply (no answer found)', 'ai-customer-experience' ),
+				'description' => __( 'Sent when no predefined reply or website content matches, and for questions unrelated to the business. The contact options (Contact Options tab) are added below it. Do not promise that someone will reply, call back or has been notified.', 'ai-customer-experience' ),
+			),
+			'boundary_reply'              => array(
+				'section'     => 'chat',
+				'type'        => 'textarea',
+				'default'     => __( 'I can only share approved public company information. For business inquiries, please contact our team.', 'ai-customer-experience' ),
+				'label'       => __( 'Reply to requests for private information', 'ai-customer-experience' ),
+				'description' => __( 'Sent instead of searching when a visitor asks for private information: company finances, personal contact details of owners or staff, client records, contracts, invoices, passwords, API keys, internal settings, or other visitors\' conversations and leads. When the same message also asks something public, the public part is answered first.', 'ai-customer-experience' ),
 			),
 			'kb_answers'                  => array(
 				'section'     => 'chat',
@@ -191,9 +232,9 @@ final class AICXA_Settings {
 			'require_details'             => array(
 				'section'     => 'chat',
 				'type'        => 'bool',
-				'default'     => true,
+				'default'     => false,
 				'label'       => __( 'Ask for visitor details before chatting', 'ai-customer-experience' ),
-				'description' => __( 'Visitors enter their name and an email address or phone number before they can send a message. They are then listed under Visitors & Leads. Asked once per visitor (browser), not on every visit.', 'ai-customer-experience' ),
+				'description' => __( 'Off by default: visitors can ask questions as guests and are asked for details only when they request a follow-up. When on, visitors must enter their name and an email address or phone number before they can send a message (asked once per visitor).', 'ai-customer-experience' ),
 			),
 			'details_intro'               => array(
 				'section' => 'chat',
@@ -210,7 +251,7 @@ final class AICXA_Settings {
 			'contact_form_prompt'         => array(
 				'section' => 'chat',
 				'type'    => 'textarea',
-				'default' => __( 'Want us to follow up? Leave your details (optional).', 'ai-customer-experience' ),
+				'default' => __( 'Want the team to follow up with you? Leave your name and an email address or phone number.', 'ai-customer-experience' ),
 				'label'   => __( 'Contact form prompt', 'ai-customer-experience' ),
 			),
 			'contact_phone'               => array(
@@ -250,6 +291,58 @@ final class AICXA_Settings {
 				'default'     => '',
 				'label'       => __( 'Notification email address', 'ai-customer-experience' ),
 				'description' => __( 'Leave empty to use the site administration email address.', 'ai-customer-experience' ),
+			),
+
+			// Contact options.
+			'contact_url'                 => array(
+				'section'     => 'contact',
+				'type'        => 'url',
+				'default'     => '',
+				'label'       => __( 'Contact Us page', 'ai-customer-experience' ),
+				'description' => __( 'Full address or a path such as /contact-us/. Leave empty to use the published page at /contact-us/ or /contact/, if there is one.', 'ai-customer-experience' ),
+			),
+			'business_phone'              => array(
+				'section'     => 'contact',
+				'type'        => 'phone',
+				'default'     => '',
+				'label'       => __( 'Public business phone number', 'ai-customer-experience' ),
+				'description' => __( 'Shown as a "Call" link. Only enter the public business number.', 'ai-customer-experience' ),
+			),
+			'business_email'              => array(
+				'section'     => 'contact',
+				'type'        => 'email',
+				'default'     => '',
+				'label'       => __( 'Public business email address', 'ai-customer-experience' ),
+				'description' => __( 'Optional. Shown as an "Email" link.', 'ai-customer-experience' ),
+			),
+			'seo_audit_url'               => array(
+				'section'     => 'contact',
+				'type'        => 'url',
+				'default'     => '',
+				'label'       => __( 'Free SEO audit page', 'ai-customer-experience' ),
+				'description' => __( 'Optional. Full address, a path, or a link to a section such as /#audit.', 'ai-customer-experience' ),
+			),
+			'ai_audit_url'                => array(
+				'section'     => 'contact',
+				'type'        => 'url',
+				'default'     => '',
+				'label'       => __( 'Free AI visibility audit page', 'ai-customer-experience' ),
+				'description' => __( 'Optional.', 'ai-customer-experience' ),
+			),
+			'extra_links'                 => array(
+				'section'     => 'contact',
+				'type'        => 'rules',
+				'default'     => '',
+				'label'       => __( 'Other approved links', 'ai-customer-experience' ),
+				'placeholder' => __( 'Our services | /services/', 'ai-customer-experience' ),
+				'description' => __( 'Optional, up to 5. One per line: label, a vertical bar, then the address. Shown with the other contact options.', 'ai-customer-experience' ),
+			),
+			'welcome_contact_links'       => array(
+				'section'     => 'contact',
+				'type'        => 'bool',
+				'default'     => true,
+				'label'       => __( 'Show contact options under the welcome message', 'ai-customer-experience' ),
+				'description' => __( 'Contact options are always added to the default reply, to replies about private information and to requests to speak to a person. In predefined replies, you can also write {contact_url}, {phone}, {email}, {seo_audit_url}, {ai_audit_url} and {site} (the address of this site, for example {site}/services/); web addresses, email addresses and phone numbers in replies become links.', 'ai-customer-experience' ),
 			),
 
 			// Voice.
@@ -302,6 +395,13 @@ final class AICXA_Settings {
 				'default'     => array( 'page', 'post', 'product' ),
 				'label'       => __( 'Content types to index', 'ai-customer-experience' ),
 				'description' => __( 'Only public content types are listed. Drafts, private, password-protected and trashed content is never indexed.', 'ai-customer-experience' ),
+			),
+			'answer_post_types'           => array(
+				'section'     => 'scanner',
+				'type'        => 'post_types',
+				'default'     => array( 'page', 'post', 'product' ),
+				'label'       => __( 'Content types used in chat answers', 'ai-customer-experience' ),
+				'description' => __( 'Indexed content of these types can be quoted in chat answers. Untick Posts to keep blog articles out of visitor answers while they stay indexed. Predefined replies are not affected.', 'ai-customer-experience' ),
 			),
 			'excluded_ids'                => array(
 				'section'     => 'scanner',
@@ -428,6 +528,9 @@ final class AICXA_Settings {
 		if ( class_exists( 'AICXA_Lexicon', false ) ) {
 			AICXA_Lexicon::reset(); // Related words come from the settings.
 		}
+		if ( class_exists( 'AICXA_Contact_Options', false ) ) {
+			AICXA_Contact_Options::reset();
+		}
 	}
 
 	/**
@@ -454,6 +557,45 @@ final class AICXA_Settings {
 		}
 		self::upgrade_defaults( (string) $from );
 		delete_option( self::PENDING_UPGRADE );
+	}
+
+	/**
+	 * Replaces default texts of earlier plugin versions that an administrator
+	 * never changed, once per plugin version (hooked on "init"). Texts that
+	 * were edited are kept. Runs without a database schema change.
+	 *
+	 * 1.3.0: the default reply and the contact form prompt no longer promise
+	 * that the team will get back to the visitor.
+	 *
+	 * @return void
+	 */
+	public static function upgrade_texts() {
+		$done = (string) get_option( self::TEXTS_VERSION, '' );
+		if ( '' !== $done && version_compare( $done, '1.3.0', '>=' ) ) {
+			return;
+		}
+		$saved = get_option( self::OPTION );
+		if ( is_array( $saved ) ) {
+			$old     = array(
+				'fallback_reply'      => array(
+					'Thanks for your message. I could not find an answer to that on this website. Leave your contact details and the team will get back to you.',
+					'Thanks for your message. This chat is in demo mode, so replies are predefined. Leave your contact details and our team will get back to you.',
+				),
+				'contact_form_prompt' => array( 'Want us to follow up? Leave your details (optional).' ),
+			);
+			$changed = false;
+			foreach ( $old as $key => $texts ) {
+				if ( isset( $saved[ $key ] ) && in_array( $saved[ $key ], $texts, true ) ) {
+					$saved[ $key ] = self::defaults()[ $key ];
+					$changed       = true;
+				}
+			}
+			if ( $changed ) {
+				update_option( self::OPTION, $saved );
+				self::flush_cache();
+			}
+		}
+		update_option( self::TEXTS_VERSION, '1.3.0', true );
 	}
 
 	/**
@@ -586,7 +728,40 @@ final class AICXA_Settings {
 
 			case 'email':
 				$email = sanitize_email( (string) $value );
+				if ( '' !== trim( (string) $value ) && ! is_email( $email ) ) {
+					self::field_error( $field, __( 'is not a valid email address and was not saved.', 'ai-customer-experience' ) );
+				}
 				return is_email( $email ) ? $email : '';
+
+			case 'url':
+				$url = trim( (string) $value );
+				if ( '' === $url ) {
+					return '';
+				}
+				if ( preg_match( '~^(/|#)~', $url ) && ! preg_match( '~^//~', $url ) ) {
+					// Path or anchor on this site, kept relative so it survives a domain change.
+					return mb_substr( preg_replace( '/[\s<>"\'`]/', '', $url ), 0, 500 );
+				}
+				$clean = esc_url_raw( $url, array( 'http', 'https' ) );
+				if ( '' === $clean ) {
+					self::field_error( $field, __( 'must be a web address starting with https://, http:// or /. It was not saved.', 'ai-customer-experience' ) );
+				}
+				return mb_substr( $clean, 0, 500 );
+
+			case 'phone':
+				$phone = trim( sanitize_text_field( (string) $value ) );
+				if ( '' === $phone ) {
+					return '';
+				}
+				$digits = strlen( preg_replace( '/\D/', '', $phone ) );
+				if ( ! preg_match( '/^\+?[0-9 ().-]+$/', $phone ) || $digits < 7 || $digits > 15 ) {
+					self::field_error( $field, __( 'is not a valid phone number and was not saved.', 'ai-customer-experience' ) );
+					return '';
+				}
+				return mb_substr( $phone, 0, 30 );
+
+			case 'selector':
+				return mb_substr( trim( sanitize_text_field( (string) $value ) ), 0, 300 );
 
 			case 'color':
 				$color = sanitize_hex_color( (string) $value );
@@ -624,6 +799,40 @@ final class AICXA_Settings {
 		}
 
 		return $field['default'];
+	}
+
+	/**
+	 * Reports an invalid value on the settings screen.
+	 *
+	 * @param array  $field   Field definition.
+	 * @param string $problem What is wrong, starting lowercase.
+	 * @return void
+	 */
+	private static function field_error( array $field, $problem ) {
+		if ( function_exists( 'add_settings_error' ) && did_action( 'admin_init' ) ) {
+			$label = isset( $field['label'] ) ? $field['label'] : '';
+			add_settings_error( self::OPTION, 'aicxa_invalid_' . sanitize_key( $label ), $label . ' ' . $problem, 'error' );
+		}
+	}
+
+	/**
+	 * Absolute address for a 'url' setting (paths and anchors are on this site).
+	 *
+	 * @param string $value Stored value.
+	 * @return string Empty when not set.
+	 */
+	public static function absolute_url( $value ) {
+		$value = (string) $value;
+		if ( '' === $value ) {
+			return '';
+		}
+		if ( '#' === $value[0] ) {
+			return home_url( '/' ) . $value;
+		}
+		if ( '/' === $value[0] ) {
+			return home_url( $value );
+		}
+		return $value;
 	}
 
 	/**

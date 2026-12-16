@@ -64,22 +64,59 @@
 		return node;
 	}
 
-	function safeUrl( url ) {
+	// Only web, phone and email links; never javascript: or data: addresses.
+	function safeUrl( url, allowContact ) {
 		try {
 			var parsed = new URL( url, window.location.href );
-			return ( parsed.protocol === 'http:' || parsed.protocol === 'https:' ) ? parsed.href : '';
+			if ( parsed.protocol === 'http:' || parsed.protocol === 'https:' ) {
+				return parsed.href;
+			}
+			return allowContact && ( parsed.protocol === 'tel:' || parsed.protocol === 'mailto:' ) ? parsed.href : '';
 		} catch ( e ) {
 			return '';
 		}
 	}
 
-	// Text with line breaks, as text nodes.
-	function lines( parent, list ) {
+	// Web addresses, email addresses and phone numbers in automated replies become links.
+	var LINK_PATTERN = /(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)\]])|([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})|((?:\+\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?!\d))/g;
+	function linkText( parent, text ) {
+		var last = 0;
+		var match;
+		LINK_PATTERN.lastIndex = 0;
+		while ( ( match = LINK_PATTERN.exec( text ) ) ) {
+			var href = '';
+			if ( match[ 1 ] ) {
+				href = safeUrl( match[ 1 ] );
+			} else if ( match[ 2 ] ) {
+				href = 'mailto:' + match[ 2 ];
+			} else if ( /\d/.test( text.charAt( match.index - 1 ) ) === false ) {
+				href = 'tel:' + match[ 3 ].replace( /[^\d+]/g, '' );
+			}
+			if ( ! href ) {
+				continue;
+			}
+			if ( match.index > last ) {
+				parent.appendChild( document.createTextNode( text.slice( last, match.index ) ) );
+			}
+			parent.appendChild( el( 'a', { className: 'rt-link', href: href, text: match[ 0 ] } ) );
+			last = match.index + match[ 0 ].length;
+		}
+		if ( last < text.length ) {
+			parent.appendChild( document.createTextNode( text.slice( last ) ) );
+		}
+	}
+
+	// Text with line breaks, as text nodes (with links in automated replies).
+	function lines( parent, list, links ) {
 		list.forEach( function ( line, index ) {
 			if ( index ) {
 				parent.appendChild( document.createElement( 'br' ) );
 			}
-			parent.appendChild( document.createTextNode( line ) );
+			if ( links ) {
+				linkText( parent, line );
+			} else {
+				parent.appendChild( document.createTextNode( line ) );
+			}
 		} );
 	}
 
@@ -92,7 +129,7 @@
 		var flush = function () {
 			if ( para.length ) {
 				var p = el( 'p', { className: 'rt-p' } );
-				lines( p, para );
+				lines( p, para, true );
 				parent.appendChild( p );
 				para = [];
 			}
@@ -125,7 +162,9 @@
 					list = el( 'ul', { className: 'rt-ul' } );
 					parent.appendChild( list );
 				}
-				list.appendChild( el( 'li', { text: match[ 1 ] } ) );
+				var item = el( 'li' );
+				linkText( item, match[ 1 ] );
+				list.appendChild( item );
 				return;
 			}
 			if ( list ) {
@@ -246,6 +285,14 @@
 			'--aicxa-on-voice:' + ( colors.onVoice || '#ffffff' )
 		].join( ';' );
 
+		var launch = c.launcher || {};
+		if ( typeof launch.x === 'number' && launch.x !== 20 ) {
+			style += ';--aicxa-offset-x:' + Math.max( 0, Math.min( 200, launch.x ) ) + 'px';
+		}
+		if ( typeof launch.y === 'number' && launch.y !== 20 ) {
+			style += ';--aicxa-offset-y:' + Math.max( 0, Math.min( 300, launch.y ) ) + 'px';
+		}
+
 		var link = el( 'link', { rel: 'stylesheet', href: c.css } );
 		this.app = el( 'div', {
 			className: 'app',
@@ -257,6 +304,9 @@
 		} );
 		link.addEventListener( 'load', function () {
 			self.app.hidden = false;
+			if ( self.updateClearance ) {
+				self.updateClearance();
+			}
 		} );
 		link.addEventListener( 'error', function () {
 			self.app.hidden = false;
@@ -292,8 +342,22 @@
 		this.buildPanel();
 		this.app.appendChild( this.panel );
 		this.app.appendChild( this.launcher );
+		this.keepClear();
 
 		this.panel.addEventListener( 'keydown', function ( event ) {
+			if ( event.key === 'Escape' ) {
+				event.preventDefault();
+				self.close();
+			} else if ( event.key === 'Tab' ) {
+				self.trapFocus( event );
+			}
+		} );
+		// The launcher (shown as a close button while the chat is open) also keeps
+		// Tab inside the chat and closes it with Escape.
+		this.launcher.addEventListener( 'keydown', function ( event ) {
+			if ( self.panel.hidden ) {
+				return;
+			}
 			if ( event.key === 'Escape' ) {
 				event.preventDefault();
 				self.close();
@@ -412,6 +476,7 @@
 			className: 'panel',
 			id: 'aicxa-panel',
 			role: 'dialog',
+			'aria-modal': 'true',
 			'aria-labelledby': 'aicxa-title',
 			hidden: true
 		}, [
@@ -433,10 +498,8 @@
 		return window.matchMedia && window.matchMedia( '(max-width: 480px)' ).matches;
 	};
 
+	// While the chat is open, Tab and Shift+Tab stay inside it (all screen sizes).
 	Widget.prototype.trapFocus = function ( event ) {
-		if ( ! this.isMobile() ) {
-			return; // On larger screens the chat is a non-modal window.
-		}
 		var focusable = Array.prototype.filter.call(
 			this.panel.querySelectorAll( 'button, a[href], input, textarea, select, [tabindex]:not([tabindex="-1"])' ),
 			function ( node ) {
@@ -449,7 +512,10 @@
 		var first = focusable[ 0 ];
 		var last = focusable[ focusable.length - 1 ];
 		var active = this.root.activeElement;
-		if ( event.shiftKey && active === first ) {
+		if ( ! active || ! this.panel.contains( active ) ) {
+			event.preventDefault();
+			( event.shiftKey ? last : first ).focus();
+		} else if ( event.shiftKey && active === first ) {
 			event.preventDefault();
 			last.focus();
 		} else if ( ! event.shiftKey && active === last ) {
@@ -459,6 +525,69 @@
 	};
 
 	/* ------------------------------------------------------------------ */
+
+	// Moves the closed launcher up just far enough not to cover website controls
+	// (footer social links, back-to-top buttons…) listed in the settings.
+	Widget.prototype.keepClear = function () {
+		var self = this;
+		var selector = ( this.config.launcher || {} ).keepClear;
+		if ( ! selector || ! window.requestAnimationFrame || ! this.launcher.getBoundingClientRect ) {
+			return;
+		}
+		try {
+			document.querySelectorAll( selector );
+		} catch ( e ) {
+			return; // Invalid selector in the settings: keep the configured position.
+		}
+		var queued = false;
+		var lift = 0;
+		var update = function () {
+			queued = false;
+			var next = 0;
+			if ( self.panel.hidden && ! self.app.hidden ) {
+				var box = self.launcher.getBoundingClientRect();
+				if ( box.width ) {
+					var base = { left: box.left - 8, right: box.right + 8, top: box.top + lift - 8, bottom: box.bottom + lift + 8 };
+					var nodes = document.querySelectorAll( selector );
+					// Re-check after each move, so the launcher does not land on another control.
+					for ( var pass = 0; pass < 4; pass++ ) {
+						var more = 0;
+						for ( var i = 0; i < nodes.length; i++ ) {
+							if ( self.host.contains( nodes[ i ] ) ) {
+								continue;
+							}
+							var r = nodes[ i ].getBoundingClientRect();
+							if ( ! r.width || ! r.height || r.bottom <= 0 || r.top >= window.innerHeight ) {
+								continue;
+							}
+							if ( r.right > base.left && r.left < base.right && r.bottom > base.top - next && r.top < base.bottom - next ) {
+								more = Math.max( more, base.bottom - next - r.top );
+							}
+						}
+						if ( ! more ) {
+							break;
+						}
+						next = Math.min( 240, next + more );
+					}
+				}
+			}
+			if ( next !== lift ) {
+				lift = next;
+				self.app.style.setProperty( '--aicxa-lift', lift + 'px' );
+			}
+		};
+		this.updateClearance = function () {
+			if ( ! queued ) {
+				queued = true;
+				window.requestAnimationFrame( update );
+			}
+		};
+		window.addEventListener( 'scroll', this.updateClearance, { passive: true } );
+		window.addEventListener( 'resize', this.updateClearance );
+		window.addEventListener( 'load', this.updateClearance );
+		this.updateClearance();
+		window.setTimeout( this.updateClearance, 1500 ); // Late layout (fonts, images, page builders).
+	};
 
 	Widget.prototype.toggle = function () {
 		if ( this.panel.hidden ) {
@@ -477,6 +606,9 @@
 		this.launcher.setAttribute( 'aria-label', this.t.close );
 		this.store.flag( 'open', true );
 		this.lockScroll( this.isMobile() );
+		if ( this.updateClearance ) {
+			this.updateClearance();
+		}
 		var focusInput = function () {
 			if ( self.detailsRequired ) {
 				self.focusDetails();
@@ -500,6 +632,9 @@
 		this.launcher.setAttribute( 'aria-label', this.t.open );
 		this.store.flag( 'open', false );
 		this.lockScroll( false );
+		if ( this.updateClearance ) {
+			this.updateClearance();
+		}
 		this.launcher.focus();
 	};
 
@@ -572,7 +707,7 @@
 
 	Widget.prototype.addWelcome = function () {
 		if ( this.config.welcome ) {
-			this.addMessage( { sender: 'bot', type: 'welcome', text: this.config.welcome, links: [] } );
+			this.addMessage( { sender: 'bot', type: 'welcome', text: this.config.welcome, links: [], actions: this.config.welcomeActions || [] } );
 		} else {
 			this.log.appendChild( el( 'p', { className: 'status-line', text: this.t.empty } ) );
 		}
@@ -614,6 +749,10 @@
 				el( 'ul', null, links )
 			] ) );
 		}
+		var actions = this.actionList( message.actions );
+		if ( actions ) {
+			children.push( actions );
+		}
 		if ( options.showContact && this.config.contact && ! this.isLead ) {
 			children.push( el( 'button', {
 				type: 'button',
@@ -634,6 +773,15 @@
 			this.scroll();
 		}
 		return row;
+	};
+
+	// Contact options (Contact Us, Call, Email, audit pages) as a row of links.
+	Widget.prototype.actionList = function ( list ) {
+		var items = ( list || [] ).map( function ( action ) {
+			var url = safeUrl( action.url, true );
+			return url ? el( 'li', null, [ el( 'a', { className: 'action action--' + String( action.kind || 'link' ).replace( /[^a-z]/g, '' ), href: url, text: action.title || url } ) ] ) : null;
+		} ).filter( Boolean );
+		return items.length ? el( 'ul', { className: 'actions', 'aria-label': this.t.contactOptions }, items ) : null;
 	};
 
 	// Shows the start of a new reply; long replies are read from the top.
@@ -742,7 +890,11 @@
 				self.addMessage( message, { showContact: last && data.show_contact, reveal: last && message.sender === 'bot' } );
 			} );
 			self.setBusy( false );
-			self.input.focus();
+			if ( data.open_contact && self.config.contact && ! self.isLead ) {
+				self.showContact(); // The visitor asked for a follow-up.
+			} else {
+				self.input.focus();
+			}
 		}, function ( error ) {
 			typing.remove();
 			if ( error && error.code === 'aicxa_details_required' ) {
@@ -1050,6 +1202,8 @@
 		}
 	};
 
+	// Follow-up request: name, email or phone (at least one), consent. Shown only
+	// when the visitor asks for a follow-up; ordinary questions never need it.
 	Widget.prototype.showContact = function () {
 		var self = this;
 		var c = this.config.contact;
@@ -1060,31 +1214,44 @@
 		this.hidePanels();
 		var fields = {};
 		var errors = {};
+		var phoneMode = c.phone || 'optional';
+		var submitting = false;
+		var namePattern;
+		try {
+			namePattern = new RegExp( '^[\\p{L}\\p{M}][\\p{L}\\p{M} .\'’,-]*$', 'u' );
+		} catch ( e ) {
+			namePattern = /^[^0-9<>@{}[\]\\/|=_*#$%^&~`!?;:"]+$/; // Older browsers; the server checks precisely.
+		}
 
-		function field( name, label, type, required, attrs ) {
+		function field( name, label, type, required, attrs, hintId ) {
 			var id = 'aicxa-f-' + name;
 			var errorId = id + '-error';
 			var input = type === 'textarea'
 				? el( 'textarea', Object.assign( { id: id, name: name, rows: '3', maxlength: '1000' }, attrs || {} ) )
-				: el( 'input', Object.assign( { id: id, name: name, type: type, required: required ? true : null, 'aria-required': required ? 'true' : null }, attrs || {} ) );
+				: el( 'input', Object.assign( { id: id, name: name, type: type, required: required ? true : null, 'aria-required': required ? 'true' : null, 'aria-describedby': hintId || null }, attrs || {} ) );
 			var error = el( 'p', { className: 'field__error', id: errorId, hidden: true } );
+			input.setAttribute( 'data-hint', hintId || '' );
 			fields[ name ] = input;
 			errors[ name ] = error;
 			return el( 'div', { className: 'field' }, [
-				el( 'label', { for: id }, [ label, required ? null : el( 'span', { className: 'optional', text: ' ' + t.optional } ) ] ),
+				el( 'label', { for: id }, [ label, el( 'span', { className: required ? 'required' : 'optional', text: ' ' + ( required ? t.requiredMark : t.optional ) } ) ] ),
 				input,
 				error
 			] );
 		}
 
+		var either = phoneMode === 'optional';
 		var children = [
 			el( 'h3', { className: 'contact__title', id: 'aicxa-contact-title', text: t.contactTitle } ),
 			c.prompt ? el( 'p', { className: 'contact__prompt', text: c.prompt } ) : null,
-			field( 'name', t.name, 'text', true, { autocomplete: 'name', maxlength: '100' } ),
-			field( 'email', t.email, 'email', true, { autocomplete: 'email', maxlength: '191' } )
+			field( 'name', t.fullName, 'text', true, { autocomplete: 'name', maxlength: '100' } )
 		];
-		if ( c.phone !== 'hidden' ) {
-			children.push( field( 'phone', t.phone, 'tel', c.phone === 'required', { autocomplete: 'tel', maxlength: '50' } ) );
+		if ( either ) {
+			children.push( el( 'p', { className: 'field__hint', id: 'aicxa-f-contact-hint', text: t.contactHint } ) );
+		}
+		children.push( field( 'email', t.emailAddress, 'email', phoneMode === 'hidden', { autocomplete: 'email', maxlength: '100', inputmode: 'email' }, either ? 'aicxa-f-contact-hint' : '' ) );
+		if ( phoneMode !== 'hidden' ) {
+			children.push( field( 'phone', t.phoneNumber, 'tel', phoneMode === 'required', { autocomplete: 'tel', maxlength: '30', inputmode: 'tel' }, either ? 'aicxa-f-contact-hint' : '' ) );
 		}
 		children.push( field( 'message', t.message, 'textarea', false ) );
 
@@ -1128,14 +1295,19 @@
 			if ( ! errors[ name ] ) {
 				return;
 			}
+			var hint = fields[ name ].getAttribute( 'data-hint' );
 			errors[ name ].textContent = message || '';
 			errors[ name ].hidden = ! message;
 			if ( message ) {
 				fields[ name ].setAttribute( 'aria-invalid', 'true' );
-				fields[ name ].setAttribute( 'aria-describedby', errors[ name ].id );
+				fields[ name ].setAttribute( 'aria-describedby', ( hint ? hint + ' ' : '' ) + errors[ name ].id );
 			} else {
 				fields[ name ].removeAttribute( 'aria-invalid' );
-				fields[ name ].removeAttribute( 'aria-describedby' );
+				if ( hint ) {
+					fields[ name ].setAttribute( 'aria-describedby', hint );
+				} else {
+					fields[ name ].removeAttribute( 'aria-describedby' );
+				}
 			}
 		}
 
@@ -1145,41 +1317,75 @@
 			novalidate: true,
 			onsubmit: function ( event ) {
 				event.preventDefault();
+				if ( submitting ) {
+					return; // No duplicate submissions.
+				}
 				var first = null;
-				var valid = true;
-				Object.keys( errors ).forEach( function ( name ) {
-					setError( name, '' );
-				} );
-				var check = function ( name, ok, message ) {
-					if ( ! ok ) {
-						setError( name, message );
-						valid = false;
-						first = first || fields[ name ];
+				var check = function ( name, message ) {
+					setError( name, message );
+					if ( message && ! first ) {
+						first = fields[ name ];
 					}
 				};
-				check( 'name', fields.name.value.trim() !== '', t.required );
-				check( 'email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( fields.email.value.trim() ), t.invalidEmail );
-				if ( fields.phone && c.phone === 'required' ) {
-					check( 'phone', fields.phone.value.trim() !== '', t.required );
+				var name = fields.name.value.replace( /\s+/g, ' ' ).trim();
+				var email = fields.email.value.trim();
+				var phone = fields.phone ? fields.phone.value.replace( /\s+/g, ' ' ).trim() : '';
+				var digits = phone.replace( /\D/g, '' ).length;
+				var badEmail = email !== '' && ( email.length > 100 || ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( email ) );
+				var badPhone = phone !== '' && ( phone.length > 30 || ! /^\+?[0-9][0-9 ().-]*$/.test( phone ) || digits < 7 || digits > 15 );
+				check( 'name', name === '' ? t.needName : ( name.length < 2 || name.length > 100 || ! namePattern.test( name ) ? t.badName : '' ) );
+				if ( phoneMode === 'hidden' ) {
+					check( 'email', email === '' ? t.needEmail : ( badEmail ? t.badEmail : '' ) );
+				} else if ( phoneMode === 'required' ) {
+					check( 'email', badEmail ? t.badEmail : '' );
+					check( 'phone', phone === '' ? t.needPhone : ( badPhone ? t.badPhone : '' ) );
+				} else if ( email === '' && phone === '' ) {
+					check( 'email', t.needContact );
+					check( 'phone', t.needContact );
+				} else {
+					check( 'email', badEmail ? t.badEmail : '' );
+					check( 'phone', badPhone ? t.badPhone : '' );
 				}
 				if ( consent ) {
-					check( 'consent', consent.checked, t.consentNeeded );
+					check( 'consent', consent.checked ? '' : t.consentNeeded );
 				}
-				if ( ! valid ) {
+				if ( first ) {
+					formError.textContent = t.fixFields;
+					formError.hidden = false;
 					first.focus();
 					return;
 				}
-				submit.disabled = true;
 				formError.hidden = true;
+				submitting = true;
+				submit.disabled = true;
+				submit.textContent = t.continuing;
+				form.setAttribute( 'aria-busy', 'true' );
 				var body = self.page();
 				body.conversation = self.state.conversation || '';
-				body.name = fields.name.value.trim();
-				body.email = fields.email.value.trim();
-				body.phone = fields.phone ? fields.phone.value.trim() : '';
+				body.name = name;
+				body.email = email;
+				body.phone = phone;
 				body.message = fields.message.value.trim();
 				body.consent = consent ? consent.checked : false;
 				body.website = honeypot.value;
-				self.request( 'contact', body ).then( function ( data ) {
+				var done = function () {
+					submitting = false;
+					submit.disabled = false;
+					submit.textContent = t.submit;
+					form.removeAttribute( 'aria-busy' );
+				};
+				var attempt = function ( retried ) {
+					return self.request( 'contact', body ).catch( function ( error ) {
+						if ( ! retried && error.status === 404 && body.conversation ) {
+							body.conversation = ''; // The conversation was closed or removed.
+							self.state.conversation = '';
+							return attempt( true );
+						}
+						throw error;
+					} );
+				};
+				attempt( false ).then( function ( data ) {
+					done();
 					if ( data.conversation ) {
 						self.state.conversation = data.conversation;
 						self.store.set( self.state );
@@ -1195,14 +1401,17 @@
 					} );
 					self.input.focus();
 				}, function ( error ) {
-					submit.disabled = false;
+					done();
+					var invalid = null;
 					if ( error.fields ) {
-						Object.keys( error.fields ).forEach( function ( name ) {
-							setError( name, error.fields[ name ] );
+						Object.keys( error.fields ).forEach( function ( key ) {
+							setError( key, error.fields[ key ] );
+							invalid = invalid || fields[ key ] || null;
 						} );
 					}
-					formError.textContent = error.message || t.error;
+					formError.textContent = error.status ? ( error.message || t.error ) : ( window.navigator && window.navigator.onLine === false ? t.offline : t.error );
 					formError.hidden = false;
+					( invalid || submit ).focus();
 				} );
 			}
 		}, children );

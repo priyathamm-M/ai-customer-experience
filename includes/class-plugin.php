@@ -33,6 +33,7 @@ final class AICXA_Plugin {
 
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'init', array( 'AICXA_Settings', 'run_pending_upgrade' ), 20 );
+		add_action( 'init', array( 'AICXA_Settings', 'upgrade_texts' ), 21 );
 		add_filter( 'user_has_cap', array( 'AICXA_Capabilities', 'grant_to_option_managers' ) );
 		add_filter( 'wpmu_drop_tables', array( 'AICXA_Database', 'filter_drop_tables' ) );
 		add_action( 'admin_init', array( 'AICXA_Settings', 'register' ) );

@@ -36,6 +36,7 @@ final class AICXA_Admin {
 		add_action( 'admin_post_aicxa_cleanup_legacy', array( $this, 'handle_cleanup_legacy' ) );
 		add_action( 'admin_post_aicxa_sync_legacy', array( $this, 'handle_sync_legacy' ) );
 		add_action( 'admin_notices', array( $this, 'migration_notice' ) );
+		add_action( 'admin_notices', array( $this, 'lead_email_notice' ) );
 		add_action( 'admin_post_aicxa_check_updates', array( $this, 'handle_check_updates' ) );
 		AICXA_Admin_Knowledge::register();
 		AICXA_Admin_Crm::register();
@@ -443,6 +444,47 @@ final class AICXA_Admin {
 				esc_html__( 'Data from the previous plugin version could not be fully migrated. Your previous data is untouched.', 'ai-customer-experience' ),
 				esc_url( admin_url( 'admin.php?page=aicxa-settings&tab=status' ) ),
 				esc_html__( 'View details', 'ai-customer-experience' )
+			);
+		}
+	}
+
+	/**
+	 * Warns on the plugin dashboard and Chat settings when new-lead emails are on
+	 * but cannot be delivered: no valid recipient, or the last email failed.
+	 *
+	 * @return void
+	 */
+	public function lead_email_notice() {
+		$section = self::current_section();
+		if ( ! $section || ! in_array( $section['key'], array( 'dashboard', 'settings', 'visitors' ), true ) || ! current_user_can( AICXA_Capabilities::MANAGE ) ) {
+			return;
+		}
+		if ( empty( AICXA_Settings::get( 'lead_notification' ) ) ) {
+			return;
+		}
+		$settings_url = admin_url( 'admin.php?page=aicxa-settings&tab=chat' );
+		if ( '' === AICXA_Chat_Api::lead_recipient() ) {
+			printf(
+				'<div class="notice notice-warning"><p>%s <a href="%s">%s</a></p></div>',
+				esc_html__( 'New-lead emails are on, but there is no valid address to send them to (the notification address and the site administration email are both empty or invalid). Leads are still saved under Visitors & Leads.', 'ai-customer-experience' ),
+				esc_url( $settings_url ),
+				esc_html__( 'Set the notification address', 'ai-customer-experience' )
+			);
+			return;
+		}
+		$last = get_option( AICXA_Chat_Api::LAST_LEAD_EMAIL );
+		if ( is_array( $last ) && isset( $last['status'] ) && 'failed' === $last['status'] ) {
+			printf(
+				'<div class="notice notice-error"><p>%s <a href="%s">%s</a></p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %s: date and time. */
+						__( 'The last new-lead email (%s) could not be sent: WordPress reported an email error. Check the site\'s email setup, for example with an SMTP plugin. The lead itself was saved under Visitors & Leads.', 'ai-customer-experience' ),
+						wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] )
+					)
+				),
+				esc_url( admin_url( 'admin.php?page=aicxa-visitors' ) ),
+				esc_html__( 'View leads', 'ai-customer-experience' )
 			);
 		}
 	}

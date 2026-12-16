@@ -26,6 +26,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class AICXA_Chat_Api {
 
+	/** Option with the result of the last new-lead email (status, time). */
+	const LAST_LEAD_EMAIL = 'aicxa_last_lead_email';
+
 	const NS = 'aicxa/v1';
 
 	/**
@@ -396,9 +399,11 @@ final class AICXA_Chat_Api {
 			array(
 				'source'       => $reply['source'],
 				'links'        => $reply['links'],
+				'actions'      => $reply['actions'],
 				'show_contact' => $reply['show_contact'],
 				'sources'      => $reply['sources'],
 				'context'      => $reply['context'],
+				'private'      => isset( $reply['private'] ) ? array_map( 'sanitize_key', (array) $reply['private'] ) : array(),
 			)
 		);
 
@@ -408,6 +413,7 @@ final class AICXA_Chat_Api {
 					'conversation' => $conversation->conversation_uuid,
 					'messages'     => array_values( array_filter( array( self::public_message( $stored ), $bot ? self::public_message( $bot ) : null ) ) ),
 					'show_contact' => $reply['show_contact'] && '' === (string) $visitor->lead_status,
+					'open_contact' => $reply['open_contact'] && '' === (string) $visitor->lead_status,
 				)
 			)
 		);
@@ -441,26 +447,26 @@ final class AICXA_Chat_Api {
 			return self::no_cache( rest_ensure_response( array( 'ok' => true ) ) );
 		}
 
-		$name    = AICXA_Visitors::clean_contact( 'name', $request['name'] );
-		$email   = AICXA_Visitors::clean_contact( 'email', $request['email'] );
-		$phone   = AICXA_Visitors::clean_contact( 'phone', $request['phone'] );
-		$message = self::clean_message( (string) $request['message'] );
-		$errors  = array();
-
-		if ( '' === $name ) {
-			$errors['name'] = __( 'Please enter your name.', 'ai-customer-experience' );
+		// Same rules as the details form: a full name, and an email address or a
+		// phone number (or both), checked here whatever the browser sent.
+		$phone_mode             = (string) $settings['contact_phone'];
+		$raw_email              = trim( (string) $request['email'] );
+		$raw_phone              = 'hidden' === $phone_mode ? '' : trim( (string) $request['phone'] );
+		list( $clean, $errors ) = AICXA_Visitors::validate_details( $request['name'], $raw_email, $raw_phone );
+		if ( 'hidden' === $phone_mode && '' === $raw_email ) {
+			$errors['email'] = __( 'Please enter your email address.', 'ai-customer-experience' );
+			unset( $errors['phone'] );
 		}
-		if ( '' === $email ) {
-			$errors['email'] = __( 'Please enter a valid email address.', 'ai-customer-experience' );
-		}
-		$phone_mode = (string) $settings['contact_phone'];
-		if ( 'hidden' === $phone_mode ) {
-			$phone = '';
-		} elseif ( 'required' === $phone_mode && strlen( preg_replace( '/\D/', '', $phone ) ) < 6 ) {
+		if ( 'required' === $phone_mode && '' === $raw_phone ) {
 			$errors['phone'] = __( 'Please enter your phone number.', 'ai-customer-experience' );
-		} elseif ( '' !== $phone && strlen( preg_replace( '/\D/', '', $phone ) ) < 6 ) {
-			$errors['phone'] = __( 'Please enter a valid phone number.', 'ai-customer-experience' );
+			if ( '' === $raw_email ) {
+				unset( $errors['email'] );
+			}
 		}
+		$name    = $clean['name'];
+		$email   = $clean['email'];
+		$phone   = $clean['phone'];
+		$message = self::clean_message( (string) $request['message'] );
 		$consent = rest_sanitize_boolean( $request['consent'] );
 		if ( ! empty( $settings['contact_require_consent'] ) && ! $consent ) {
 			$errors['consent'] = __( 'Please confirm the consent statement.', 'ai-customer-experience' );
@@ -481,22 +487,23 @@ final class AICXA_Chat_Api {
 			return $conversation;
 		}
 
-		$was_lead = '' !== (string) $visitor->lead_status;
+		// The visitor's own record is updated (never another visitor's): only the
+		// fields entered now; a field left empty keeps its stored value.
 		AICXA_Visitors::update_contact(
 			(int) $visitor->id,
-			array(
-				'name'  => $name,
-				'email' => $email,
-				'phone' => $phone,
+			array_filter(
+				array(
+					'name'  => $name,
+					'email' => $email,
+					'phone' => $phone,
+				)
 			)
 		);
 		$consent_text = ! empty( $settings['contact_require_consent'] ) ? (string) $settings['consent_text'] : '';
 		if ( $consent ) {
 			AICXA_Visitors::record_consent( (int) $visitor->id );
 		}
-		if ( ! $was_lead ) {
-			AICXA_Visitors::set_lead_status( (int) $visitor->id, 'new', 'contact_form' );
-		}
+		$new_lead = AICXA_Visitors::claim_lead( (int) $visitor->id, 'contact_form' );
 
 		$fields = array_filter(
 			array(
@@ -525,16 +532,21 @@ final class AICXA_Chat_Api {
 				'consent_text' => $consent_text,
 			)
 		);
+		// Honest confirmation: the details are saved. It does not claim that
+		// anyone was notified or that a call or booking was arranged.
 		$confirmation = AICXA_Conversations::add_message(
 			$conversation,
 			'bot',
-			__( 'Thank you! Your details were sent to the team, who will get back to you.', 'ai-customer-experience' ),
+			__( 'Thank you. Your follow-up request and contact details have been saved for the team. For anything urgent, please use the contact options below.', 'ai-customer-experience' ),
 			'notice',
-			array( 'source' => 'contact' )
+			array(
+				'source'  => 'contact',
+				'actions' => AICXA_Contact_Options::actions( 'basic' ),
+			)
 		);
 
-		if ( ! $was_lead ) {
-			self::notify_new_lead( (int) $visitor->id, $message );
+		if ( $new_lead ) {
+			self::notify_new_lead( (int) $visitor->id, $message, (int) $conversation->id );
 		}
 
 		return self::no_cache(
@@ -635,10 +647,7 @@ final class AICXA_Chat_Api {
 		if ( $consent ) {
 			AICXA_Visitors::record_consent( (int) $visitor->id );
 		}
-		$was_lead = '' !== (string) $visitor->lead_status;
-		if ( ! $was_lead ) {
-			AICXA_Visitors::set_lead_status( (int) $visitor->id, 'new', 'pre_chat' );
-		}
+		$new_lead     = AICXA_Visitors::claim_lead( (int) $visitor->id, 'pre_chat' );
 		$consent_text = ! empty( $settings['contact_require_consent'] ) ? (string) $settings['consent_text'] : '';
 		AICXA_Conversations::add_message(
 			$conversation,
@@ -662,8 +671,8 @@ final class AICXA_Chat_Api {
 				'consent_text' => $consent_text,
 			)
 		);
-		if ( ! $was_lead ) {
-			self::notify_new_lead( (int) $visitor->id, '' );
+		if ( $new_lead ) {
+			self::notify_new_lead( (int) $visitor->id, '', (int) $conversation->id );
 		}
 
 		$visitor = AICXA_Visitors::find( (int) $visitor->id );
@@ -798,6 +807,7 @@ final class AICXA_Chat_Api {
 			'time'    => mysql_to_rfc3339( $message->created_at ), // phpcs:ignore PHPCompatibility.Extensions.RemovedExtensions -- mysql_to_rfc3339() is a WordPress function.
 			'links'   => isset( $meta['links'] ) && is_array( $meta['links'] ) ? array_values( $meta['links'] ) : array(),
 			'sources' => ! empty( $meta['sources'] ), // Links are the sources of the answer.
+			'actions' => isset( $meta['actions'] ) && is_array( $meta['actions'] ) ? AICXA_Contact_Options::clean( $meta['actions'] ) : array(),
 		);
 	}
 
@@ -815,28 +825,31 @@ final class AICXA_Chat_Api {
 	/**
 	 * Emails the site owner about a new lead, if enabled in the settings.
 	 *
-	 * @param int    $visitor_id Visitor ID.
-	 * @param string $message    Message from the form.
-	 * @return void
+	 * Sent once per lead (callers use AICXA_Visitors::claim_lead()). The result
+	 * of wp_mail() is recorded in the activity log and shown to administrators
+	 * when sending failed; visitors are never told that the team was notified.
+	 *
+	 * @param int    $visitor_id      Visitor ID.
+	 * @param string $message         Message from the form.
+	 * @param int    $conversation_id Conversation ID.
+	 * @return string sent, failed, disabled or no_recipient.
 	 */
-	private static function notify_new_lead( $visitor_id, $message ) {
+	private static function notify_new_lead( $visitor_id, $message, $conversation_id = 0 ) {
 		$settings = AICXA_Settings::all();
 		if ( empty( $settings['lead_notification'] ) ) {
-			return;
+			return 'disabled';
 		}
-		$to = is_email( $settings['lead_notification_email'] ) ? $settings['lead_notification_email'] : get_option( 'admin_email' );
-		if ( ! is_email( $to ) ) {
-			return;
-		}
+		$to      = self::lead_recipient();
 		$visitor = AICXA_Visitors::find( $visitor_id );
-		if ( ! $visitor ) {
-			return;
+		if ( '' === $to || ! $visitor ) {
+			self::record_lead_email( 'no_recipient', $visitor_id, $conversation_id );
+			return 'no_recipient';
 		}
 		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 		/* translators: %s: site name. */
 		$subject = sprintf( __( '[%s] New lead from the website chat', 'ai-customer-experience' ), $site );
 		$lines   = array(
-			__( 'A visitor left their contact details in the website chat.', 'ai-customer-experience' ),
+			__( 'A visitor asked for a follow-up in the website chat.', 'ai-customer-experience' ),
 			'',
 			/* translators: %s: name. */
 			sprintf( __( 'Name: %s', 'ai-customer-experience' ), $visitor->name ),
@@ -857,6 +870,45 @@ final class AICXA_Chat_Api {
 		$lines[] = '';
 		$lines[] = admin_url( 'admin.php?page=aicxa-visitors&visitor=' . (int) $visitor->id );
 
-		wp_mail( $to, $subject, implode( "\n", $lines ), array(), array() );
+		$sent   = wp_mail( $to, $subject, implode( "\n", $lines ), array(), array() );
+		$status = $sent ? 'sent' : 'failed';
+		self::record_lead_email( $status, $visitor_id, $conversation_id );
+		return $status;
+	}
+
+	/**
+	 * Address that receives new-lead emails: the setting, otherwise the site
+	 * administration email address.
+	 *
+	 * @return string Empty when neither is a valid address.
+	 */
+	public static function lead_recipient() {
+		$setting = (string) AICXA_Settings::get( 'lead_notification_email', '' );
+		if ( is_email( $setting ) ) {
+			return $setting;
+		}
+		$admin = (string) get_option( 'admin_email' );
+		return is_email( $admin ) ? $admin : '';
+	}
+
+	/**
+	 * Records the result of a new-lead email (activity log and the last result
+	 * shown to administrators). No email address or content is stored.
+	 *
+	 * @param string $status          sent, failed or no_recipient.
+	 * @param int    $visitor_id      Visitor ID.
+	 * @param int    $conversation_id Conversation ID.
+	 * @return void
+	 */
+	private static function record_lead_email( $status, $visitor_id, $conversation_id ) {
+		AICXA_Activity::log( 'lead_email', (int) $visitor_id, (int) $conversation_id, '', array( 'status' => $status ) );
+		update_option(
+			self::LAST_LEAD_EMAIL,
+			array(
+				'status' => $status,
+				'time'   => time(),
+			),
+			false
+		);
 	}
 }

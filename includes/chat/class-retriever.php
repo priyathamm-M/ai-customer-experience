@@ -12,7 +12,8 @@
  * and, for follow-up questions, to the pages of the previous answer.
  *
  * Only published, included and indexed content is searched
- * (AICXA_Knowledge_Base::retrievable_where()). Runs locally: no AI, no
+ * (AICXA_Knowledge_Base::answer_where(): also only the content types chosen
+ * for chat answers). Runs locally: no AI, no
  * external requests, no embeddings.
  *
  * @package AI_Customer_Experience
@@ -367,7 +368,7 @@ final class AICXA_Retriever {
 		}
 		$k     = AICXA_Database::table( 'knowledge' );
 		$c     = AICXA_Database::table( 'knowledge_chunks' );
-		$where = AICXA_Knowledge_Base::retrievable_where();
+		$where = AICXA_Knowledge_Base::answer_where();
 		$in    = implode( ',', $ids );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- integer list and table names only.
 		$rows = (array) $wpdb->get_results( "SELECT c.id, c.knowledge_id, c.chunk_index, c.heading_path, c.content, COALESCE(NULLIF(k.manual_title,''), k.title) AS title, k.source_url FROM {$c} c INNER JOIN {$k} k ON k.id = c.knowledge_id WHERE {$where} AND c.knowledge_id IN ({$in}) ORDER BY c.knowledge_id, c.chunk_index LIMIT 200" );
@@ -402,7 +403,7 @@ final class AICXA_Retriever {
 		global $wpdb;
 		$k     = AICXA_Database::table( 'knowledge' );
 		$c     = AICXA_Database::table( 'knowledge_chunks' );
-		$where = AICXA_Knowledge_Base::retrievable_where();
+		$where = AICXA_Knowledge_Base::answer_where();
 		$cols  = "c.id, c.knowledge_id, c.chunk_index, c.heading_path, c.content, COALESCE(NULLIF(k.manual_title,''), k.title) AS title, k.source_url";
 
 		$words = array();

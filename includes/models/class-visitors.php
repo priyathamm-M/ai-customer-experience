@@ -312,6 +312,47 @@ final class AICXA_Visitors {
 	}
 
 	/**
+	 * Makes a visitor a new lead, once. Atomic: of two simultaneous requests
+	 * for the same visitor, only one succeeds, so a lead is created (and the
+	 * notification email sent) only once.
+	 *
+	 * @param int    $id     Visitor ID.
+	 * @param string $source Lead source key.
+	 * @return bool True when this call made the visitor a lead.
+	 */
+	public static function claim_lead( $id, $source ) {
+		global $wpdb;
+		$now    = self::now();
+		$source = array_key_exists( $source, self::lead_source_labels() ) ? $source : 'manual';
+		$t      = self::t();
+		$done   = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"UPDATE {$t} SET lead_status = 'new', lead_status_at = %s, lead_at = COALESCE(lead_at, %s), lead_source = IF(lead_source = '', %s, lead_source), updated_at = %s WHERE id = %d AND lead_status = ''", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$now,
+				$now,
+				$source,
+				$now,
+				(int) $id
+			)
+		);
+		if ( 1 !== (int) $done ) {
+			return false;
+		}
+		AICXA_Activity::log(
+			'lead_status',
+			(int) $id,
+			0,
+			'',
+			array(
+				'from' => '',
+				'to'   => 'new',
+				'user' => 0,
+			)
+		);
+		return true;
+	}
+
+	/**
 	 * Sets the lead status.
 	 *
 	 * '' removes lead status (the visitor is no longer a lead). The first time a

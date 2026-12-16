@@ -68,7 +68,25 @@ settings_errors();
 
 					case 'email':
 						?>
-						<input type="email" id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" value="<?php echo esc_attr( $aicxa_value ); ?>" class="regular-text" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>">
+						<input type="email" id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" value="<?php echo esc_attr( $aicxa_value ); ?>" class="regular-text" placeholder="<?php echo esc_attr( 'lead_notification_email' === $aicxa_key ? get_option( 'admin_email' ) : '' ); ?>">
+						<?php
+						break;
+
+					case 'url':
+						?>
+						<input type="text" id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" value="<?php echo esc_attr( $aicxa_value ); ?>" maxlength="500" class="regular-text code" inputmode="url" spellcheck="false" placeholder="/contact-us/">
+						<?php
+						break;
+
+					case 'phone':
+						?>
+						<input type="tel" id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" value="<?php echo esc_attr( $aicxa_value ); ?>" maxlength="30" class="regular-text" autocomplete="off">
+						<?php
+						break;
+
+					case 'selector':
+						?>
+						<input type="text" id="<?php echo esc_attr( $aicxa_id ); ?>" name="<?php echo esc_attr( $aicxa_name ); ?>" value="<?php echo esc_attr( $aicxa_value ); ?>" maxlength="300" class="large-text code" spellcheck="false">
 						<?php
 						break;
 

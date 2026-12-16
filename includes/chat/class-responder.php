@@ -3,14 +3,27 @@
  * Local automated replies (no AI, no external services).
  *
  * Order of evaluation for a visitor message:
- * 1. Predefined replies configured by the site owner (keyword → reply).
- * 2. Built-in replies for greetings, thanks and requests to be contacted.
+ * 0. Safety: a visitor who shared their own details by mistake gets privacy
+ *    help; requests for private information (AICXA_Intents::boundary()) are
+ *    refused with the approved reply. When a message mixes a public question
+ *    and a private request, the public part is answered and the private part
+ *    refused.
+ * 1. Predefined replies configured by the site owner (keyword → reply):
+ *    exact match first, then the keyword phrase inside the message, then all
+ *    words of a multi-word keyword in any order. The most specific rule wins.
+ *    A message with several questions can get several predefined replies.
+ * 2. Built-in replies: greetings, thanks, who the assistant is, requests for
+ *    a person, requests to approve something, requests for a follow-up.
  * 3. Local search of the website's knowledge base (AICXA_Query_Analyzer,
  *    AICXA_Retriever, AICXA_Answer_Composer): a structured answer built from
  *    the most relevant passages, with their pages as sources. Follow-up
  *    questions reuse the subject of the same conversation. Only published,
  *    included, indexed content is used.
  * 4. The configured fallback reply.
+ * Contact options (Contact Us, phone, email…) are added as actions to the
+ * fallback, to refused requests and to requests for a person. No reply ever
+ * claims that someone was notified, a chat was transferred, or a call or
+ * booking was arranged.
  * Optionally, related pages from the same search are added as links.
  *
  * search(), terms() and snippet() are the 1.0 keyword search, kept for
@@ -47,16 +60,27 @@ final class AICXA_Responder {
 	public static function reply( $message, array $context = array() ) {
 		$settings = AICXA_Settings::all();
 		$contact  = ! empty( $settings['contact_form_enabled'] );
+		$text     = self::normalize( $message );
 		$reply    = null;
+		$found    = null;
 
-		$predefined = self::match_predefined( $message, (string) $settings['predefined_replies'] );
-		if ( null !== $predefined ) {
-			$reply = array(
-				'text'         => $predefined,
-				'source'       => 'predefined',
-				'links'        => array(),
-				'show_contact' => false,
-			);
+		if ( AICXA_Intents::privacy_help( $text ) ) {
+			$reply = self::make( 'privacy', __( "Don't worry. This conversation is only visible to you and to authorized staff of this website. If you want the details you shared removed, please contact our team and ask for your chat data to be deleted.", 'ai-customer-experience' ), 'basic' );
+		}
+
+		if ( null === $reply ) {
+			$reply = self::boundary_reply( $message, $text, $context );
+		}
+
+		if ( null === $reply ) {
+			$reply = self::combined_predefined( $message, (string) $settings['predefined_replies'] );
+		}
+
+		if ( null === $reply ) {
+			$predefined = self::match_predefined( $message, (string) $settings['predefined_replies'] );
+			if ( null !== $predefined ) {
+				$reply = self::make( 'predefined', AICXA_Contact_Options::expand( $predefined ) );
+			}
 		}
 
 		if ( null === $reply ) {
@@ -65,8 +89,7 @@ final class AICXA_Responder {
 
 		$kb      = ! empty( $settings['kb_answers'] );
 		$related = ! empty( $settings['related_pages_search'] );
-		$found   = null;
-		if ( ( null === $reply || 'contact' !== $reply['source'] ) && ( $kb || $related ) ) {
+		if ( null === $reply && ( $kb || $related ) ) {
 			$found = self::answer( $message, $context );
 		}
 
@@ -75,28 +98,20 @@ final class AICXA_Responder {
 				'text'         => $found['answer']['text'],
 				'source'       => 'partial' === $found['status'] ? 'knowledge_partial' : 'knowledge',
 				'links'        => $found['answer']['links'],
-				'show_contact' => ! $found['answer']['complete'],
+				'actions'      => $found['answer']['complete'] ? array() : AICXA_Contact_Options::actions( 'basic' ),
+				'show_contact' => false,
 				'sources'      => true,
 				'context'      => $found['context'],
 			);
 		}
 
 		if ( null === $reply && $kb && $found && 'clarify' === $found['status'] ) {
-			$reply = array(
-				'text'         => __( 'Could you tell me which service, product or topic you mean? Then I can look it up on this website.', 'ai-customer-experience' ),
-				'source'       => 'clarify',
-				'links'        => array(),
-				'show_contact' => false,
-			);
+			$reply = self::make( 'clarify', __( 'Could you tell me which service, product or topic you mean? Then I can look it up on this website.', 'ai-customer-experience' ) );
 		}
 
 		if ( null === $reply ) {
-			$reply = array(
-				'text'         => (string) $settings['fallback_reply'],
-				'source'       => 'fallback',
-				'links'        => array(),
-				'show_contact' => $contact,
-			);
+			$reply                 = self::make( 'fallback', AICXA_Contact_Options::expand( (string) $settings['fallback_reply'] ), 'basic' );
+			$reply['show_contact'] = $contact;
 		}
 
 		if ( $found && $related && $found['related'] && in_array( $reply['source'], array( 'knowledge', 'knowledge_partial', 'fallback' ), true ) ) {
@@ -139,8 +154,10 @@ final class AICXA_Responder {
 				}
 			}
 		}
-		$reply['links']   = array_slice( $links, 0, 5 );
-		$reply['context'] = self::clean_context( isset( $reply['context'] ) ? $reply['context'] : array() );
+		$reply['links']        = array_slice( $links, 0, 5 );
+		$reply['actions']      = AICXA_Contact_Options::clean( isset( $reply['actions'] ) ? (array) $reply['actions'] : array() );
+		$reply['open_contact'] = $contact && ! empty( $reply['open_contact'] );
+		$reply['context']      = self::clean_context( isset( $reply['context'] ) ? $reply['context'] : array() );
 		return $reply;
 	}
 
@@ -432,15 +449,210 @@ final class AICXA_Responder {
 	 * @return string|null Reply text.
 	 */
 	public static function match_predefined( $message, $rules ) {
-		$haystack = ' ' . self::normalize( $message ) . ' ';
-		foreach ( self::parse_rules( $rules ) as $rule ) {
+		$match = self::best_predefined( self::normalize( $message ), self::parse_rules( $rules ) );
+		return $match ? $match['reply'] : null;
+	}
+
+	/**
+	 * The most specific predefined rule for a normalized text.
+	 *
+	 * Levels: 3 = the message is the keyword, 2 = the keyword phrase occurs in
+	 * the message (whole words), 1 = every word of a keyword with two or more
+	 * meaningful words occurs in the message, in any order and allowing simple
+	 * word forms (location/located, hours/hour). Ties go to the keyword with
+	 * more meaningful words, then the longer keyword, then the earlier rule.
+	 *
+	 * @param string $text  Normalized message.
+	 * @param array  $rules Parsed rules.
+	 * @return array{index:int,reply:string,level:int}|null
+	 */
+	public static function best_predefined( $text, array $rules ) {
+		if ( '' === $text || ! $rules ) {
+			return null;
+		}
+		$haystack = ' ' . $text . ' ';
+		$stems    = array_flip( self::stems( $text ) );
+		$best     = null;
+		$score    = 0;
+		foreach ( $rules as $index => $rule ) {
 			foreach ( $rule['keywords'] as $keyword ) {
-				if ( false !== strpos( $haystack, ' ' . $keyword . ' ' ) ) {
-					return $rule['reply'];
+				$words = self::stems( $keyword );
+				$level = 0;
+				if ( $text === $keyword ) {
+					$level = 3;
+				} elseif ( false !== strpos( $haystack, ' ' . $keyword . ' ' ) ) {
+					$level = 2;
+				} elseif ( count( $words ) >= 2 && ! array_diff( $words, array_keys( $stems ) ) ) {
+					$level = 1;
+				}
+				if ( ! $level ) {
+					continue;
+				}
+				$candidate = $level * 100000 + count( $words ) * 1000 + min( 999, strlen( $keyword ) );
+				if ( $candidate > $score ) {
+					$score = $candidate;
+					$best  = array(
+						'index' => (int) $index,
+						'reply' => $rule['reply'],
+						'level' => $level,
+					);
 				}
 			}
 		}
+		return $best;
+	}
+
+	/**
+	 * Meaningful word stems of a normalized text (for predefined variations).
+	 *
+	 * @param string $text Normalized text.
+	 * @return string[]
+	 */
+	public static function stems( $text ) {
+		static $stop = null;
+		if ( null === $stop ) {
+			$stop = array_flip( explode( ' ', 'a an the is are am was were be been your you yours my me i we our us what whats where wheres when how who which do does did can could would will please tell about of to for in on at it its this that there any have has get with and or so just like some me hi hello hey thanks' ) );
+		}
+		$out = array();
+		foreach ( explode( ' ', str_replace( "'", ' ', (string) $text ) ) as $word ) {
+			if ( '' === $word || isset( $stop[ $word ] ) ) {
+				continue;
+			}
+			foreach ( array( 'ations', 'ation', 'ions', 'ion', 'ings', 'ing', 'ers', 'er', 'ed', 'es', 's', 'ly' ) as $suffix ) {
+				$cut = strlen( $word ) - strlen( $suffix );
+				if ( $cut >= 4 && substr( $word, $cut ) === $suffix && ( 's' !== $suffix || 's' !== substr( $word, $cut - 1, 1 ) ) ) {
+					$word = substr( $word, 0, $cut );
+					break;
+				}
+			}
+			if ( strlen( $word ) > 4 && 'e' === substr( $word, -1 ) ) {
+				$word = substr( $word, 0, -1 );
+			}
+			$out[ $word ] = true;
+		}
+		return array_keys( $out );
+	}
+
+	/**
+	 * Several predefined replies for a message with several questions
+	 * ("What are your hours and where is your office?").
+	 *
+	 * @param string $message Visitor message.
+	 * @param string $rules   Rules text.
+	 * @return array|null Reply, when at least two different rules match different questions.
+	 */
+	private static function combined_predefined( $message, $rules ) {
+		$clauses = AICXA_Intents::clauses( $message );
+		if ( count( $clauses ) < 2 ) {
+			return null;
+		}
+		$parsed  = self::parse_rules( $rules );
+		$replies = array();
+		foreach ( $clauses as $clause ) {
+			$match = self::best_predefined( $clause, $parsed );
+			if ( $match ) {
+				$replies[ $match['index'] ] = AICXA_Contact_Options::expand( $match['reply'] );
+			}
+		}
+		return count( $replies ) >= 2 ? self::make( 'predefined', implode( "\n\n", $replies ) ) : null;
+	}
+
+	/**
+	 * Refuses requests for private information; answers the public part of
+	 * a message that also contains such a request.
+	 *
+	 * @param string $message Visitor message.
+	 * @param string $text    Normalized message.
+	 * @param array  $context visitor, conversation.
+	 * @return array|null
+	 */
+	private static function boundary_reply( $message, $text, array $context ) {
+		$private = array();
+		$public  = array();
+		foreach ( AICXA_Intents::clauses( $message ) as $clause ) {
+			$category = AICXA_Intents::boundary( $clause );
+			if ( null !== $category ) {
+				$private[] = $category;
+			} else {
+				$public[] = $clause;
+			}
+		}
+		if ( ! $private ) {
+			$category = AICXA_Intents::boundary( $text );
+			if ( null === $category ) {
+				return null;
+			}
+			$private = array( $category );
+			$public  = array();
+		}
+
+		$answer = $public ? self::public_answer( $public, $context ) : null;
+		$refuse = AICXA_Contact_Options::expand( (string) AICXA_Settings::get( 'boundary_reply', '' ) );
+		$reply  = self::make( $answer ? 'mixed' : 'boundary', $answer ? $answer['text'] . "\n\n" . $refuse : $refuse, 'basic' );
+		if ( $answer ) {
+			$reply['links']   = isset( $answer['links'] ) ? $answer['links'] : array();
+			$reply['sources'] = ! empty( $answer['sources'] );
+		}
+		$reply['private'] = array_values( array_unique( $private ) ); // Categories only, stored for the transcript.
+		return $reply;
+	}
+
+	/**
+	 * Answer to the public questions of a mixed message: predefined replies,
+	 * built-in replies or a complete website answer. Never the fallback.
+	 *
+	 * @param string[] $clauses Normalized public clauses.
+	 * @param array    $context visitor, conversation.
+	 * @return array|null
+	 */
+	private static function public_answer( array $clauses, array $context ) {
+		$settings = AICXA_Settings::all();
+		$parsed   = self::parse_rules( (string) $settings['predefined_replies'] );
+		$replies  = array();
+		foreach ( $clauses as $clause ) {
+			$match = self::best_predefined( $clause, $parsed );
+			if ( $match ) {
+				$replies[ $match['index'] ] = AICXA_Contact_Options::expand( $match['reply'] );
+			}
+		}
+		if ( $replies ) {
+			return self::make( 'predefined', implode( "\n\n", $replies ) );
+		}
+		$joined = implode( '. ', $clauses );
+		$intent = AICXA_Intents::intent( $joined );
+		if ( in_array( $intent, array( 'google', 'identity', 'human', 'approval', 'followup', 'contact' ), true ) ) {
+			return self::builtin( $joined, false );
+		}
+		if ( empty( $settings['kb_answers'] ) || count( self::stems( $joined ) ) < 1 ) {
+			return null;
+		}
+		$found = self::answer( $joined, $context );
+		if ( $found && $found['answer'] && 'answer' === $found['status'] && $found['answer']['complete'] ) {
+			return array(
+				'text'    => $found['answer']['text'],
+				'links'   => $found['answer']['links'],
+				'sources' => true,
+			);
+		}
 		return null;
+	}
+
+	/**
+	 * A reply array.
+	 *
+	 * @param string $source  Source key.
+	 * @param string $text    Reply text.
+	 * @param string $actions '' (none), "basic" or "full" contact options.
+	 * @return array
+	 */
+	private static function make( $source, $text, $actions = '' ) {
+		return array(
+			'text'         => $text,
+			'source'       => $source,
+			'links'        => array(),
+			'actions'      => '' === $actions ? array() : AICXA_Contact_Options::actions( $actions ),
+			'show_contact' => false,
+		);
 	}
 
 	/**
@@ -475,39 +687,47 @@ final class AICXA_Responder {
 	 * @return array|null
 	 */
 	private static function builtin( $message, $contact ) {
-		$text  = ' ' . self::normalize( $message ) . ' ';
-		$words = str_word_count( trim( $text ) );
+		$text  = self::normalize( $message );
+		$words = str_word_count( $text );
+		$intro = AICXA_Contact_Options::expand( (string) AICXA_Settings::get( 'assistant_intro', '' ) );
 
-		$contact_phrases = array( 'contact', 'call me', 'call back', 'callback', 'phone number', 'email address', 'speak to', 'talk to', 'speak with', 'talk with', 'human', 'real person', 'agent', 'representative', 'get in touch', 'quote', 'reach you' );
-		foreach ( $contact_phrases as $phrase ) {
-			if ( false !== strpos( $text, ' ' . $phrase . ' ' ) ) {
-				return array(
-					'text'         => $contact
-						? __( 'You can leave your contact details with the form below and the team will get back to you.', 'ai-customer-experience' )
-						: (string) AICXA_Settings::get( 'fallback_reply' ),
-					'source'       => 'contact',
-					'links'        => array(),
-					'show_contact' => $contact,
-				);
-			}
+		switch ( AICXA_Intents::intent( $text ) ) {
+			case 'google':
+				return self::make( 'identity', trim( __( "No. I'm not Google support, and this chat is not connected to Google.", 'ai-customer-experience' ) . ' ' . $intro ) );
+
+			case 'identity':
+				return self::make( 'identity', $intro );
+
+			case 'human':
+				$reply                 = self::make( 'human', __( "I'm an automated assistant, so I can't connect you to a person or transfer this chat. You can reach the team directly:", 'ai-customer-experience' ), 'basic' );
+				$reply['show_contact'] = $contact;
+				return $reply;
+
+			case 'approval':
+				return self::make( 'approval', __( "I can't approve quotes, prices, contracts or bookings. Please contact our team about it:", 'ai-customer-experience' ), 'basic' );
+
+			case 'followup':
+				if ( $contact ) {
+					$reply                 = self::make( 'followup', __( "I can't arrange calls or contact you myself. If you'd like the team to follow up, leave your name and an email address or phone number in the form below. You can also contact us directly:", 'ai-customer-experience' ), 'basic' );
+					$reply['show_contact'] = true;
+					$reply['open_contact'] = true;
+					return $reply;
+				}
+				return self::make( 'followup', __( "I can't arrange calls or contact you myself. Please contact our team directly:", 'ai-customer-experience' ), 'basic' );
+
+			case 'contact':
+				$reply                 = self::make( 'contact', __( 'You can reach the team here:', 'ai-customer-experience' ), 'full' );
+				$reply['show_contact'] = $contact;
+				return $reply;
 		}
 
+		$text = ' ' . $text . ' ';
 		if ( $words <= 4 && preg_match( '/^ (hi|hello|hey|hiya|good (morning|afternoon|evening)|greetings)\b/', $text ) ) {
-			return array(
-				'text'         => __( 'Hello! Ask a question about our website, products or services. These are automated replies; you can also leave your details for the team.', 'ai-customer-experience' ),
-				'source'       => 'greeting',
-				'links'        => array(),
-				'show_contact' => false,
-			);
+			return self::make( 'greeting', __( 'Hello! Ask a question about our services, opening hours or how to reach the team. Replies are automated.', 'ai-customer-experience' ) );
 		}
 
 		if ( $words <= 5 && preg_match( '/\b(thanks|thank you|thx|cheers)\b/', $text ) ) {
-			return array(
-				'text'         => __( 'You are welcome!', 'ai-customer-experience' ),
-				'source'       => 'thanks',
-				'links'        => array(),
-				'show_contact' => false,
-			);
+			return self::make( 'thanks', __( 'You are welcome!', 'ai-customer-experience' ) );
 		}
 
 		return null;

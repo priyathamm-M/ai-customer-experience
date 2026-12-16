@@ -4,7 +4,7 @@ Tags: chat, live chat widget, leads, knowledge base, customer experience
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,23 +14,25 @@ Website chat widget with local automated replies, visitor and lead management, c
 
 AI Customer Experience Assistant adds a chat widget to your website and gives you the tools to follow up with the people who use it. Everything runs on your own WordPress site: visitors, conversations, messages and the knowledge base are stored in your WordPress database, and **no chat data is sent to external services**.
 
-**Replies are automated, not AI.** The current version answers visitors with predefined replies you write, answers put together from passages of your own website content (a local search, with related words and follow-up questions), and a default reply. Every reply is labelled "Automated reply" in the chat, and an optional banner explains this to visitors. Visitors can leave their contact details so your team can follow up.
+**Replies are automated, not AI.** The current version answers visitors with predefined replies you write, answers put together from passages of your own website content (a local search, with related words and follow-up questions), and a default reply. Every reply is labelled "Automated reply" in the chat, and an optional banner explains this to visitors. Visitors can ask questions as guests, without giving personal details; when they ask for a follow-up, they can leave their name and an email address or phone number.
 
 = Chat widget =
 
 * Floating launcher (bottom right or bottom left), your colours, avatar and launcher icon.
 * Chat window with welcome message, message history that continues across pages and visits, loading and error states, mobile full-screen layout.
 * Keyboard accessible: Enter to send, Escape to close, focus handling and screen-reader labels.
-* Optional contact form (name, email, optional or required phone, message) with a consent checkbox, validation, spam protection (honeypot and rate limiting) and an email notification for new leads.
+* Follow-up form, shown when a visitor asks for a follow-up: full name, an email address or a phone number (at least one), optional message, consent checkbox, server-side validation, spam protection (honeypot and rate limiting) and an email notification for new leads (the result is recorded).
+* Contact options: Contact Us page, public phone and email, free audit pages and other approved links, shown as buttons under the welcome message, the default reply and refused requests.
+* Information boundary: requests for private information (company finances, personal contact details, client records, contracts, invoices, passwords, API keys, internal settings, other visitors' conversations and leads) are refused with an approved reply; public parts of the same question are still answered.
 * Visibility: all visitors, logged-out visitors, logged-in users or administrators only (to preview before going live); desktop and mobile switches.
 * Works with page caching and JavaScript minification: no visitor data is printed in the page, and the widget is isolated from theme styles (Shadow DOM).
 
 = Automated replies =
 
-* Predefined replies: "keywords | reply" rules for common questions.
+* Approved (predefined) replies: "keywords | reply" rules for common questions, checked before website content. Exact phrases first, then keyword phrases, then all words of a keyword in any order; the most specific rule wins.
 * Answers from website content: a local search of published, included Knowledge Base content finds the most relevant passages (matching titles, headings and text, word forms and related words) and combines them into a structured answer with headings and lists, with the pages as sources. Recognises requests for an explanation, more detail, a summary, a comparison, an example, advantages, technical details or a link, and follow-up questions such as "Explain that in more detail" or "Can you compare them?". When nothing relevant is found, the default reply is used; when only part of a question is covered, the answer says what is missing. Nothing is invented: answers contain only text from your pages.
 * Related pages ("Pages on this website") from the same search, if enabled.
-* Default reply that offers the contact form when nothing matches.
+* Default reply with the contact options when nothing matches or the question is unrelated to the business.
 
 = Visitors & Leads =
 
@@ -110,6 +112,26 @@ Only from visitors who open the chat: a random identifier stored in their browse
 
 == Changelog ==
 
+= 1.3.0 =
+* Guest-first chat: visitors can open the chat, read the welcome message, ask questions and get answers without giving any personal details. "Ask for visitor details before chatting" (new in 1.2.0) is now off by default. Contact details are asked for only when the visitor requests a follow-up.
+* Approved replies come first, in this order: the exact approved phrase, then the keyword phrase inside the question, then all words of a multi-word keyword in any order and in simple word forms ("Where is your office located?" matches "office location"). The most specific rule wins, whatever the rule order. A question with two parts can get two approved replies. Website content is searched only when no approved reply matches.
+* Information boundary: requests for private information are refused with the approved reply, and the website is not searched for them. This covers company finances, personal contact details of owners and staff, other clients' records, prices, contracts and invoices, passwords and API keys, internal settings, and other visitors' conversations and leads. When a question also asks something public ("What are your hours, and what did the company earn last year?"), the public part is answered and the private part refused. Ordinary service questions (prices, contracts in general, growing revenue, getting more leads) are not affected.
+* New built-in replies:
+  * "Who are you?" and "Are you Google support?" get the assistant introduction, which is a new setting.
+  * Requests for a person get the contact options and an honest reply: the chat cannot transfer the conversation.
+  * Requests to approve a quote or price are declined, with the contact options.
+  * Follow-up requests ("call me back", "I'd like a quote") open the follow-up form.
+  * "How do I contact you?" gets the contact options.
+  * Visitors who shared their own details by mistake are told who can see the conversation and how to have it deleted.
+* New Contact Options settings: Contact Us page (found automatically at /contact-us/ or /contact/ if not set), public business phone, public business email, free SEO audit page, free AI visibility audit page and up to 5 other approved links. They appear as clickable buttons under the welcome message, the default reply, refused requests and requests for a person. Approved replies can use {contact_url}, {phone}, {email}, {seo_audit_url}, {ai_audit_url} and {site}. Web addresses, email addresses and phone numbers in replies become links.
+* Follow-up form: full name, then an email address or a phone number (at least one; both are saved if given), a consent checkbox with its explanation, and an optional message. Validation is the same as the 1.2.0 details form and is enforced by the server. The form shows inline errors, a loading state and protection against double submission. The confirmation says the request was saved; it no longer says the details "were sent to the team".
+* No reply claims that a person was notified, a chat was transferred, or a call or booking was arranged. The default reply and contact form prompt of earlier versions, which promised a reply, are replaced if they were never edited.
+* New-lead emails are sent once per lead, even for simultaneous submissions. The result of wp_mail() is recorded in the visitor's timeline ("handed to WordPress for sending", "could not be sent", "no valid recipient"). Administrators see a notice when the last email failed or no valid recipient address is set. An invalid notification address is rejected on the settings screen. Without an address set, emails go to the site administration email.
+* Knowledge Base: the new "Content types used in chat answers" setting keeps blog posts out of visitor answers while they stay indexed. The Knowledge Base list shows how many records are used in chat answers, and each record says whether, and why not, it is used.
+* Accessibility: while the chat is open, Tab and Shift+Tab stay inside it at every screen size (previously only on mobile). Escape closes the chat and focus returns to the launcher. Contact options and links have visible focus indicators.
+* Launcher: new settings for its distance from the side and the bottom. It now moves up just far enough not to cover website controls such as footer social links and back-to-top buttons (configurable CSS selectors; the default covers footer links).
+* No database changes (schema stays 1.3.0). Settings, visitors, leads, conversations and the Knowledge Base are kept.
+
 = 1.2.0 =
 * New: visitors enter their details before chatting. When the chat opens, a welcome text and a short form appear: Full name (required), and an email address or a phone number (at least one; both are saved if given). The message box, suggestions and links stay hidden until the form is completed. The server enforces the same rule, so messages cannot be sent around the form.
 * The visitor is recorded as a lead in Visitors & Leads (source "Details form before chatting"), the details are linked to the conversation and shown at the start of its transcript, and the lead notification email is sent if enabled. Details are asked once per visitor (browser): reopening the chat or reloading the page does not ask again.
@@ -157,6 +179,9 @@ Only from visitors who open the chat: a random identifier stored in their browse
 * Foundation: database, admin interface, settings.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Guest-first chat with approved answers, an information boundary for private requests, contact options, a follow-up form (email or phone), honest confirmations and new-lead email results. No database changes. After updating, clear your page cache so pages load the new widget files.
 
 = 1.2.0 =
 Visitors now enter their name and an email address or phone number before chatting (on by default; can be switched off under Chat Widget). No database changes; all data and settings are kept.

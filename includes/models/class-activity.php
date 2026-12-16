@@ -32,6 +32,20 @@ final class AICXA_Activity {
 			'details_submitted'    => __( 'Entered details before chatting', 'ai-customer-experience' ),
 			'lead_status'          => __( 'Lead status changed', 'ai-customer-experience' ),
 			'voice_opened'         => __( 'Opened the voice interface notice', 'ai-customer-experience' ),
+			'lead_email'           => __( 'New-lead email', 'ai-customer-experience' ),
+		);
+	}
+
+	/**
+	 * Labels for the result of a new-lead email.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function lead_email_labels() {
+		return array(
+			'sent'         => __( 'New-lead email handed to WordPress for sending', 'ai-customer-experience' ),
+			'failed'       => __( 'New-lead email could not be sent (WordPress email failed)', 'ai-customer-experience' ),
+			'no_recipient' => __( 'New-lead email not sent: no valid recipient address', 'ai-customer-experience' ),
 		);
 	}
 

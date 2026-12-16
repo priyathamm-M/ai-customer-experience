@@ -37,6 +37,7 @@ $aicxa_kt = AICXA_Database::table( 'knowledge' );
 // retrievable_where() is a constant SQL condition; the record ID is prepared.
 $aicxa_retrievable = (bool) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$aicxa_kt} k WHERE k.id = %d AND " . AICXA_Knowledge_Base::retrievable_where(), $aicxa_row->id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery
 
+list( $aicxa_in_answers, $aicxa_answer_why ) = AICXA_Knowledge_Base::answer_status( $aicxa_row );
 if ( $aicxa_retrievable ) {
 	$aicxa_why = __( 'Yes — included, published and indexed.', 'ai-customer-experience' );
 } elseif ( (int) $aicxa_row->is_excluded ) {
@@ -169,6 +170,8 @@ else :
 			</dd>
 			<dt><?php esc_html_e( 'Eligible for visitor-facing use', 'ai-customer-experience' ); ?></dt>
 			<dd data-aicxa-retrievable="<?php echo $aicxa_retrievable ? '1' : '0'; ?>"><?php echo esc_html( $aicxa_why ); ?></dd>
+			<dt><?php esc_html_e( 'Chat answers', 'ai-customer-experience' ); ?></dt>
+			<dd data-aicxa-answers="<?php echo $aicxa_in_answers ? '1' : '0'; ?>"><?php echo esc_html( $aicxa_answer_why ); ?></dd>
 		</dl>
 	</section>
 
