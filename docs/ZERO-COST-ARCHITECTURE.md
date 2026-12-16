@@ -1,9 +1,7 @@
 # Zero-cost architecture: AI Customer Experience Assistant, Phase 2
 
-**Status:** revision 2, after the architecture review of 16 December 2026. The review provisionally approved the
-architecture; this revision adds the safeguards and features it asked for.
-
-**Implementation has not started.** Milestone 1 begins only after explicit approval of this revision.
+**Status:** revision 3, with the final decisions of 16 December 2026 (`PHASE-2-IMPLEMENTATION-PLAN.md` §8). Milestone 1
+(1.4.0) is approved and in progress on `develop`.
 
 **Base:** version 1.3.0 on `develop` (plugin code at 9bee384).
 
@@ -42,6 +40,7 @@ describes how replies are made, it uses the accurate wording:
 | 4 | Test data: **no real dev-site content in the public repository.** Synthetic or sanitised fixtures only. Real content may be used only with explicit authorisation, and only in a private test environment. | Approved |
 | 5 | The existing raw-text FULLTEXT index (`ft_chunk`) is **kept** for compatibility and rollback. Combined storage is benchmarked and monitored. Removal is evaluated only after the new engine passes acceptance testing and rollback is no longer required. | Approved |
 | 6 | New feature: **administrator conversation history and export** (CSV, PDF, JSON; individual and bulk). | Required, in Milestone 5 |
+| 7 | PDF exports use a properly licensed Unicode font with OpenType shaping, so Indian and other non-Western languages work. Exports are for administrators only by default. The audit log is kept 365 days (minimum 30) and follows the uninstall data setting. Large-export files are protected, preferably outside the web root, and deleted after 24 hours. Contradictions get a neutral contact message, with the details in admin diagnostics. Synthetic benchmark data on the dev site is allowed, isolated and removable. The CSV Export page is kept. | Final (plan §8) |
 
 ## 3. Constraints
 

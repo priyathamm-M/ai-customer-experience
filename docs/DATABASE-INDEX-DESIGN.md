@@ -1,7 +1,6 @@
 # Database and index design (Phase 2)
 
-**Status:** revision 2, after the architecture review of 16 December 2026. Not implemented: no schema has been
-changed yet.
+**Status:** revision 3, with the final decisions of 16 December 2026. Milestone 1 (schema 1.4.0) is in progress.
 
 **Principles:**
 1. **Additive only.** Phase 2 creates new tables and options. It never drops, renames, rewrites or truncates an
@@ -88,7 +87,8 @@ CREATE TABLE {prefix}aicxa_audit_log (
 
 - **What is never stored:** visitor contact details and message text. Filters are stored as entered by the
   administrator; a search for an email address is stored masked.
-- **Retention:** separate setting, default 365 days (see the open decision in the plan).
+- **Retention:** default 365 days, configurable, minimum 30 days.
+- **Uninstall:** follows the existing "Delete all plugin data when the plugin is uninstalled" setting.
 
 **Export jobs** need no table. Job state lives in a non-autoloaded option per job, `aicxa_export_job_{id}`, holding
 the status, progress, filters, format, file name, owner user ID and expiry. Files are covered in §8.
@@ -164,16 +164,43 @@ The future evaluation of removing the old FULLTEXT (decision 5) will use these f
 
 ## 8. Export files (M5)
 
-- **Small exports** (individual conversations, or up to 200 conversations or 5,000 messages) are **streamed directly**
-  to the browser in batches, as the 1.3.0 CSV export already does.
-- **Large exports** run as background jobs. Batches of 200 conversations are appended to a file:
-  - under `wp-content/uploads/aicxa-exports/`, with a random 32-character name
-  - the folder has an `index.php` and an `.htaccess` deny rule
-  - the file is never linked directly
-  - the download is served only through an admin endpoint that checks the capability, the nonce and the job owner
-- Files are deleted after download plus 24 hours, or on job cancel, by cron.
-- **If the uploads folder is not writable:** large exports are refused with a clear message to narrow the filters.
-  Nothing is held in memory.
+- **Small exports** (individual conversations, or up to 200 conversations or 5,000 messages) are streamed directly to
+  the browser in batches, as the 1.3.0 CSV export does.
+- **Large exports** run as background jobs that append batches of 200 conversations to a protected temporary file.
+- **Location, in order of preference:**
+  1. the folder set by the `AICXA_EXPORT_DIR` constant
+  2. a folder outside the public web root (the parent of the WordPress directory), when writable
+  3. `wp-content/uploads/aicxa-exports/`, with `index.php`, an `.htaccess` deny rule and random 32-character names
+- **Direct-access check.** For option 3, the plugin first verifies with an HTTP request that a test file there cannot
+  be downloaded directly. If it can, background exports are disabled and only streamed exports are offered.
+- **Downloads** go only through an admin endpoint that checks the capability, the nonce and the job owner.
+- **Deletion.** Files are deleted 24 hours after download (or after creation if never downloaded) and on cancel, by
+  cron. The content is overwritten before unlinking (best effort).
+
+## 8a. Synthetic benchmark data (M1)
+
+**Tables.** For performance tests on the dev site, the diagnostics tool can create a temporary synthetic Knowledge
+Base in its own tables:
+- `{prefix}aicxa_bench_knowledge`
+- `{prefix}aicxa_bench_chunks`
+- `{prefix}aicxa_bench_search_index`
+- `{prefix}aicxa_bench_search_terms`
+
+They have the same structure as the real ones.
+
+**Isolation.** Visitor search, the Knowledge Base screens, exports and analytics never read them; only the benchmark
+does.
+
+**Labelling.**
+- Every synthetic title starts with "[Synthetic benchmark]".
+- The diagnostics screen shows that the data exists and how large it is.
+
+**Backup.** Before creating the data, the administrator must confirm that a backup was made.
+
+**Removal.** "Remove synthetic data" drops only these four tables, then confirms that they no longer exist. Uninstall
+also removes them.
+
+**Content.** Generated text only; no real website content is used.
 
 ## 9. Rollback and uninstall
 
@@ -181,7 +208,7 @@ The future evaluation of removing the old FULLTEXT (decision 5) will use these f
 |---|---|
 | **Rollback** to 1.3.0 (upload the older ZIP) | 1.3.0 never reads the new tables. Its database check sees schema 1.4.0 or later, which is not lower than 1.3.0, and does nothing. Conversations, visitors, leads, the Knowledge Base and settings are untouched, and search works as in 1.3.0. |
 | **Re-upgrade** | The tables are kept. Rows with an older version or `chunk_hash` are re-synced. |
-| **Uninstall** (existing uninstaller lists) | The new tables, options, export jobs and export folder are removed together with all other plugin data, as today. Deactivation removes nothing. |
+| **Uninstall** (existing uninstaller, respecting the "Delete all plugin data when the plugin is uninstalled" setting) | When that setting is on: the new tables (including the audit log and any benchmark tables), options, export jobs and export folder are removed with all other plugin data. When it is off, the data is kept, as for all other plugin data. Deactivation removes nothing. |
 
 ## 10. Storage estimate
 

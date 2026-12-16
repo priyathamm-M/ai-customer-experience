@@ -1,6 +1,6 @@
 # Local search engine design (Phase 2)
 
-**Status:** revision 2, after the architecture review of 16 December 2026. Not implemented yet.
+**Status:** revision 3, with the final decisions of 16 December 2026. Milestone 1 is in progress.
 
 **Scope:** step 3 of the reply flow ("Local search") in `ZERO-COST-ARCHITECTURE.md` §4.
 
@@ -137,9 +137,13 @@ The outcome:
    - drop near-duplicates (word-shingle Jaccard ≥ 0.6)
    - group by source page
    - one section per subject for comparisons
-7. **Contradictions.** If two sources state different values for the same fact (different prices, hours or phone
-   numbers for the same named item), they are never merged or reconciled. The reply shows each statement with its
-   source and recommends contacting the team. See the decision in `PHASE-2-IMPLEMENTATION-PLAN.md` §8.
+7. **Contradictions.**
+   - Detected when two sources state different values for the same fact: different prices, hours, phone numbers or
+     quantities for the same named item.
+   - The visitor gets a neutral message, such as "Our website gives different information about this. Please contact
+     us to confirm.", with the contact options. No single answer is presented.
+   - Both source statements and their URLs are stored with the reply as admin-only metadata, and shown in the
+     transcript and in search diagnostics.
 8. **Cite:** a link per section and a "Sources on this website" list.
 9. **Check sufficiency again after trimming:** downgrade to partial or fallback if the subject was lost.
 10. **Traceability:** every visitor-facing line is either copied verbatim from an approved passage (whitespace and
