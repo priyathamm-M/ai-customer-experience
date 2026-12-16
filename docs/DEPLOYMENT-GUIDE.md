@@ -1,6 +1,6 @@
 # AI Customer Experience Assistant — Deployment, Updates and Operations Guide
 
-Version 1.2.0 · Database schema 1.3.0 · Author: Omaha SEO Company
+Version 1.3.0 · Database schema 1.3.0 · Author: Omaha SEO Company
 
 This guide covers installation, upgrading, the GitHub repository and release process,
 automatic updates, database migrations, compatibility, known limitations, and
@@ -45,6 +45,26 @@ define( 'AICXA_UPDATE_REPOSITORY', 'https://github.com/OWNER/REPOSITORY/' );
 
 On multisite, activate the plugin on each site that needs it. Network activation is
 refused, because every site keeps its own data.
+
+### Upgrade from 1.1.0 or 1.2.0 to 1.3.0
+
+1. **How the update arrives.** Once the v1.3.0 release is published, sites on 1.1.0 (or 1.2.0) receive it
+   through WordPress: Plugins → Update now, or automatically where auto-updates are on.
+2. **Data.** No database change; all data is kept.
+3. **Settings.**
+   - Saved settings are kept.
+   - The old default reply and contact form prompt are replaced only if they were never edited: both promised
+     that the team would get back to the visitor.
+   - New settings take their defaults: contact options empty, launcher at 20 px with keep-clear on, all content
+     types used in answers.
+4. **Behaviour change: guest-first chat.**
+   - Visitors can ask questions without giving details, and the follow-up form appears only when they ask for a
+     follow-up.
+   - Sites coming from 1.1.0 never had the details-before-chat setting, so they get the new default (off).
+   - A site that ran 1.2.0 keeps its saved value; switch it off under Chat for guest-first chat.
+5. **Configure the client content.** Enter the approved answers and the contact options. For the dev site, the
+   values are in `docs/DEV-SITE-CONFIGURATION-1.3.0.md`.
+6. **Purge the page and CDN cache once**, so visitors get `widget.js?ver=1.3.0`.
 
 ### Upgrade from 1.1.0 to 1.2.0
 
@@ -320,7 +340,18 @@ reply array also carries `context`: subject words and page/passage IDs used for 
   checked first. Analytics → "How visitor messages were answered" shows how often the
   default reply is used.
 * **No live agent replies.** Staff can read conversations and follow up by email or phone;
-  they cannot reply inside the widget.
+  they cannot reply inside the widget. The chat never claims that someone was notified, a
+  chat was transferred, or a call was arranged.
+* **Information boundary (1.3.0)** is rule-based (English patterns). It refuses requests for company finances,
+  personal contact details of owners and staff, other clients' records and prices, contracts and invoices,
+  passwords and keys, internal settings, and other visitors' conversations and leads.
+  * It is tested with the client's 22 prompts and 27 ordinary questions that must not be refused.
+  * Unusual wordings can still slip through. Nothing private can leak that way: the Knowledge Base holds only
+    published content, and visitor data is never searched. Such a wording gets the default reply or a website answer
+    instead of the refusal.
+  * Other languages are not detected.
+* **Approved-reply variations** match all words of a multi-word keyword in any order, with simple English word forms.
+  Synonyms are not matched; add them as extra keywords in the rule.
 * **Voice:** a notice only; no microphone access, recording or speech processing.
 * **Page views** are recorded only for visitors who have opened the chat, after they opened it.
 * **Daily maintenance** (auto-close, retention) runs once a day, so "close after 24 hours"
@@ -329,6 +360,9 @@ reply array also carries `context`: subject words and page/passage IDs used for 
   inside the period shifts at most one hour between days).
 * **Lead notification email** uses WordPress `wp_mail()`. Delivery depends on the site's mail
   setup (an SMTP plugin is recommended).
+  * 1.3.0 records whether WordPress accepted the email, and warns administrators when it did not.
+  * "Accepted" is not proof of delivery to the inbox.
+  * Without a notification address, emails go to the WordPress administration email.
 * **Privacy erase/export** finds people by the email they entered in the chat. Anonymous
   visitors can be deleted from Visitors & Leads.
 * **Updates** need outbound HTTPS to GitHub; see the rate-limit note in section 5.

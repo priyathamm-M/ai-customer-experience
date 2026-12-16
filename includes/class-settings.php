@@ -575,25 +575,26 @@ final class AICXA_Settings {
 			return;
 		}
 		$saved = get_option( self::OPTION );
-		if ( is_array( $saved ) ) {
-			$old     = array(
-				'fallback_reply'      => array(
-					'Thanks for your message. I could not find an answer to that on this website. Leave your contact details and the team will get back to you.',
-					'Thanks for your message. This chat is in demo mode, so replies are predefined. Leave your contact details and our team will get back to you.',
-				),
-				'contact_form_prompt' => array( 'Want us to follow up? Leave your details (optional).' ),
-			);
-			$changed = false;
-			foreach ( $old as $key => $texts ) {
-				if ( isset( $saved[ $key ] ) && in_array( $saved[ $key ], $texts, true ) ) {
-					$saved[ $key ] = self::defaults()[ $key ];
-					$changed       = true;
-				}
+		if ( ! is_array( $saved ) ) {
+			return; // Nothing stored yet (new install in progress): check again on a later request.
+		}
+		$old     = array(
+			'fallback_reply'      => array(
+				'Thanks for your message. I could not find an answer to that on this website. Leave your contact details and the team will get back to you.',
+				'Thanks for your message. This chat is in demo mode, so replies are predefined. Leave your contact details and our team will get back to you.',
+			),
+			'contact_form_prompt' => array( 'Want us to follow up? Leave your details (optional).' ),
+		);
+		$changed = false;
+		foreach ( $old as $key => $texts ) {
+			if ( isset( $saved[ $key ] ) && in_array( $saved[ $key ], $texts, true ) ) {
+				$saved[ $key ] = self::defaults()[ $key ];
+				$changed       = true;
 			}
-			if ( $changed ) {
-				update_option( self::OPTION, $saved );
-				self::flush_cache();
-			}
+		}
+		if ( $changed ) {
+			update_option( self::OPTION, $saved );
+			self::flush_cache();
 		}
 		update_option( self::TEXTS_VERSION, '1.3.0', true );
 	}
