@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $aicxa_tabs           = AICXA_Settings::sections();
+$aicxa_tabs['search'] = __( 'Search index', 'ai-customer-experience' );
 $aicxa_tabs['status'] = __( 'System Status', 'ai-customer-experience' );
 
 $aicxa_tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -26,6 +27,8 @@ if ( ! isset( $aicxa_tabs[ $aicxa_tab ] ) ) {
 <?php
 if ( 'status' === $aicxa_tab ) {
 	include AICXA_PLUGIN_DIR . 'admin/views/partials/system-status.php';
+} elseif ( 'search' === $aicxa_tab ) {
+	include AICXA_PLUGIN_DIR . 'admin/views/partials/search-status.php';
 } else {
 	$aicxa_settings_section = $aicxa_tab;
 	include AICXA_PLUGIN_DIR . 'admin/views/partials/settings-form.php';

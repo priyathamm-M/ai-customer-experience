@@ -14,7 +14,7 @@
 
 | Table | Phase 2 use |
 |---|---|
-| `aicxa_knowledge` | Read. Approvals of PII-flagged passages are stored in its existing `manual_data` JSON column; no new column. |
+| `aicxa_knowledge` | Read only. Approvals of PII-flagged passages are stored in the option `aicxa_pii_approvals` (keyed by the passage's SHA-256 `chunk_hash`, with the approving user ID and time), not in this table: an approval applies to the exact approved text, and editing the passage flags it again. No new column. |
 | `aicxa_knowledge_chunks`, FULLTEXT `ft_chunk(content)` | Read; the source for the compact index. **The FULLTEXT index is kept** for the 1.3.0 fallback and rollback (decision 5). |
 | `aicxa_knowledge` FULLTEXT `ft_content` | Kept, unchanged. |
 | `aicxa_visitors`, `aicxa_conversations`, `aicxa_messages`, `aicxa_activity`, `aicxa_notes` | Read by conversation management and exports (M5). Never written by search; never indexed. |

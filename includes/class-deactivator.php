@@ -26,6 +26,7 @@ final class AICXA_Deactivator {
 		'aicxa_scanner_batch',
 		'aicxa_scanner_discover',
 		'aicxa_daily_maintenance',
+		'aicxa_search_build',
 	);
 
 	/**

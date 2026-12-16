@@ -396,6 +396,25 @@ final class AICXA_Settings {
 				'label'       => __( 'Content types to index', 'ai-customer-experience' ),
 				'description' => __( 'Only public content types are listed. Drafts, private, password-protected and trashed content is never indexed.', 'ai-customer-experience' ),
 			),
+			'search_engine'               => array(
+				'section'     => 'scanner',
+				'type'        => 'select',
+				'default'     => 'auto',
+				'options'     => array(
+					'auto'   => __( 'Search index (1.4.0) when it is complete', 'ai-customer-experience' ),
+					'legacy' => __( 'Previous search (1.3.0) only', 'ai-customer-experience' ),
+				),
+				'label'       => __( 'Search engine for chat answers', 'ai-customer-experience' ),
+				'description' => __( 'The search index ranks website content with BM25 (a local, deterministic relevance formula). While it is being built, or if it fails, the previous search answers automatically. Choose "Previous search only" as an emergency switch. Details: Settings → Search index.', 'ai-customer-experience' ),
+			),
+			'pii_allowlist'               => array(
+				'section'     => 'scanner',
+				'type'        => 'rules',
+				'default'     => '',
+				'label'       => __( 'Public contact details on your pages', 'ai-customer-experience' ),
+				'placeholder' => "info@example.com\n@example.com\n(402) 555-0100",
+				'description' => __( 'Passages with email addresses or phone numbers are kept out of chat answers until you approve them (they may be personal information). The public business email and phone under Contact Options are always allowed. List other public ones here, one per line: an email address, @domain for all addresses of a domain, or a phone number.', 'ai-customer-experience' ),
+			),
 			'answer_post_types'           => array(
 				'section'     => 'scanner',
 				'type'        => 'post_types',

@@ -38,6 +38,7 @@ final class AICXA_Admin {
 		add_action( 'admin_notices', array( $this, 'migration_notice' ) );
 		add_action( 'admin_notices', array( $this, 'lead_email_notice' ) );
 		add_action( 'admin_post_aicxa_check_updates', array( $this, 'handle_check_updates' ) );
+		AICXA_Admin_Search::register();
 		AICXA_Admin_Knowledge::register();
 		AICXA_Admin_Crm::register();
 		AICXA_Export::register();
@@ -508,6 +509,7 @@ final class AICXA_Admin {
 			$notices,
 			AICXA_Admin_Knowledge::notices( $count ),
 			AICXA_Admin_Crm::notices( $count ),
+			AICXA_Admin_Search::notices( $count ),
 			array(
 				'migration_retried'      => array( 'success', __( 'Migration check finished. See the result below.', 'ai-customer-experience' ) ),
 				'legacy_cleaned'         => array( 'success', __( 'Legacy data from plugin version 0.2 and earlier was removed.', 'ai-customer-experience' ) ),

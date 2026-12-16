@@ -29,6 +29,7 @@ final class AICXA_Autoloader {
 		'includes/scanner/',
 		'includes/scanner/extractors/',
 		'includes/chat/',
+		'includes/search/',
 		'includes/rest/',
 		'admin/',
 	);

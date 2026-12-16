@@ -172,6 +172,75 @@ else :
 			<dd data-aicxa-retrievable="<?php echo $aicxa_retrievable ? '1' : '0'; ?>"><?php echo esc_html( $aicxa_why ); ?></dd>
 			<dt><?php esc_html_e( 'Chat answers', 'ai-customer-experience' ); ?></dt>
 			<dd data-aicxa-answers="<?php echo $aicxa_in_answers ? '1' : '0'; ?>"><?php echo esc_html( $aicxa_answer_why ); ?></dd>
+			<?php
+			$aicxa_pii_rows = array();
+			if ( AICXA_Search_Index::tables_installed() ) {
+				$aicxa_si       = AICXA_Database::table( 'search_index' );
+				$aicxa_pii_rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT s.chunk_id, s.pii_flag, s.pii_reason, c.heading_path, c.chunk_index, c.chunk_hash FROM {$aicxa_si} s INNER JOIN {$aicxa_kt}_chunks c ON c.id = s.chunk_id WHERE s.knowledge_id = %d AND s.pii_flag > 0 ORDER BY c.chunk_index", $aicxa_row->id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			}
+			$aicxa_approvals = AICXA_Pii::approvals();
+			?>
+			<?php if ( $aicxa_pii_rows ) : ?>
+				<dt><?php esc_html_e( 'Possible personal information', 'ai-customer-experience' ); ?></dt>
+				<dd data-aicxa-pii="<?php echo esc_attr( count( $aicxa_pii_rows ) ); ?>">
+					<ul class="aicxa-list">
+						<?php foreach ( $aicxa_pii_rows as $aicxa_p ) : ?>
+							<li>
+								<?php
+								echo esc_html(
+									sprintf(
+										/* translators: 1: passage number, 2: heading, 3: what was found. */
+										__( 'Passage %1$d (%2$s): %3$s.', 'ai-customer-experience' ),
+										(int) $aicxa_p->chunk_index + 1,
+										'' !== (string) $aicxa_p->heading_path ? $aicxa_p->heading_path : __( 'no heading', 'ai-customer-experience' ),
+										implode(
+											', ',
+											array_map(
+												function ( $r ) {
+													$l = AICXA_Pii::labels();
+													return $l[ $r ] ?? $r;
+												},
+												array_filter( explode( ',', (string) $aicxa_p->pii_reason ) )
+											)
+										)
+									)
+								);
+								echo ' ';
+								if ( 2 === (int) $aicxa_p->pii_flag ) {
+									$aicxa_ap   = isset( $aicxa_approvals[ $aicxa_p->chunk_hash ] ) ? $aicxa_approvals[ $aicxa_p->chunk_hash ] : null;
+									$aicxa_user = $aicxa_ap ? get_userdata( (int) $aicxa_ap['user'] ) : null;
+									echo esc_html(
+										$aicxa_ap
+											/* translators: 1: user, 2: date. */
+											? sprintf( __( 'Approved for chat answers by %1$s on %2$s.', 'ai-customer-experience' ), $aicxa_user ? $aicxa_user->display_name : __( 'unknown user', 'ai-customer-experience' ), AICXA_Admin::format_datetime( gmdate( 'Y-m-d H:i:s', (int) $aicxa_ap['time'] ) ) )
+											: __( 'Approved for chat answers.', 'ai-customer-experience' )
+									);
+									AICXA_Admin_Search::button(
+										'aicxa_pii_approval',
+										__( 'Revoke approval', 'ai-customer-experience' ),
+										array(
+											'chunk'  => (int) $aicxa_p->chunk_id,
+											'record' => (int) $aicxa_row->id,
+										)
+									);
+								} else {
+									esc_html_e( 'Kept out of chat answers.', 'ai-customer-experience' );
+									AICXA_Admin_Search::button(
+										'aicxa_pii_approval',
+										__( 'Approve', 'ai-customer-experience' ),
+										array(
+											'chunk'   => (int) $aicxa_p->chunk_id,
+											'approve' => 1,
+											'record'  => (int) $aicxa_row->id,
+										)
+									);
+								}
+								?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				</dd>
+			<?php endif; ?>
 		</dl>
 	</section>
 

@@ -1,18 +1,79 @@
-# Copyright (C) 2026 Your Company
+# Copyright (C) Omaha SEO Company
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: AI Customer Experience Assistant 0.1.0\n"
+"Project-Id-Version: AI Customer Experience Assistant 1.4.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "X-Domain: ai-customer-experience\n"
 
+#: admin/class-admin-search.php:43
+msgid "The search index is being rebuilt. The previous search answers visitors until it is complete."
+msgstr ""
+
+#. translators: %d: knowledge records processed.
+#: admin/class-admin-search.php:45
+#, php-format
+msgid "Build step finished (%d records processed so far)."
+msgstr ""
+
+#: admin/class-admin-search.php:46
+msgid "Benchmark finished. See the results below."
+msgstr ""
+
+#. translators: %d: synthetic passages.
+#: admin/class-admin-search.php:48
+#, php-format
+msgid "Creating synthetic benchmark data: %d passages so far…"
+msgstr ""
+
+#: admin/class-admin-search.php:49
+msgid "Synthetic benchmark data is ready. Run the synthetic benchmark below."
+msgstr ""
+
+#: admin/class-admin-search.php:50
+msgid "The synthetic benchmark tables could not be created. Check that the database user can create tables."
+msgstr ""
+
+#: admin/class-admin-search.php:51
+msgid "Please confirm that you made a backup before creating synthetic data."
+msgstr ""
+
+#: admin/class-admin-search.php:52
+msgid "Synthetic benchmark data was removed (only the aicxa_bench_* tables were dropped)."
+msgstr ""
+
+#: admin/class-admin-search.php:53
+msgid "Some synthetic benchmark tables could not be removed."
+msgstr ""
+
+#: admin/class-admin-search.php:54
+msgid "The passage is approved and can be used in chat answers again (other rules still apply)."
+msgstr ""
+
+#: admin/class-admin-search.php:55
+msgid "Approval revoked: the passage is kept out of chat answers."
+msgstr ""
+
+#: admin/class-admin-search.php:56
+msgid "Fallback counters were reset."
+msgstr ""
+
+#: admin/class-admin-search.php:68 admin/class-admin.php:342 admin/class-admin.php:369 admin/class-admin.php:385
+msgid "You do not have permission to do this."
+msgstr ""
+
 #: admin/views/settings.php:13
+msgid "Search index"
+msgstr ""
+
+#: admin/views/settings.php:14
 msgid "System Status"
 msgstr ""
 
-#: admin/views/settings.php:20
+#: admin/views/settings.php:21
 msgid "Settings sections"
 msgstr ""
 
@@ -32,8 +93,314 @@ msgstr ""
 msgid "not currently registered (plugin inactive?)"
 msgstr ""
 
-#: admin/views/partials/settings-form.php:176 admin/views/knowledge-record.php:455
+#: admin/views/partials/settings-form.php:176 admin/views/knowledge-record.php:524
 msgid "Save changes"
+msgstr ""
+
+#: admin/views/partials/search-status.php:25
+msgid "the index is being built"
+msgstr ""
+
+#: admin/views/partials/search-status.php:26
+msgid "the index format changed and is being rebuilt"
+msgstr ""
+
+#: admin/views/partials/search-status.php:27
+msgid "the search index tables are not installed (database upgrade pending or failed)"
+msgstr ""
+
+#: admin/views/partials/search-status.php:28
+msgid "the previous search was chosen in Settings → Content Scanner"
+msgstr ""
+
+#: admin/views/partials/search-status.php:29
+msgid "a database error in the index query (the previous search answered instead)"
+msgstr ""
+
+#: admin/views/partials/search-status.php:35
+msgid "Search engine"
+msgstr ""
+
+#: admin/views/partials/search-status.php:37
+msgid "Chat answers come from approved replies, fixed rules and a local search of your published website content. The search index ranks passages with BM25, a deterministic relevance formula. No AI service or external API is used, and nothing is sent anywhere."
+msgstr ""
+
+#: admin/views/partials/search-status.php:40
+msgid "Used for chat answers now"
+msgstr ""
+
+#: admin/views/partials/search-status.php:44 admin/views/partials/search-status.php:204
+msgid "Search index (1.4.0)"
+msgstr ""
+
+#. translators: %s: reason.
+#: admin/views/partials/search-status.php:47
+#, php-format
+msgid "Previous search (1.3.0), because %s"
+msgstr ""
+
+#: admin/views/partials/search-status.php:51
+msgid "Index status"
+msgstr ""
+
+#. translators: 1: done, 2: total.
+#: admin/views/partials/search-status.php:57
+#, php-format
+msgid "%1$s of %2$s records"
+msgstr ""
+
+#: admin/views/partials/search-status.php:64
+msgid "Indexed passages"
+msgstr ""
+
+#. translators: %s: average.
+#: admin/views/partials/search-status.php:65
+#, php-format
+msgid "average weighted length %s"
+msgstr ""
+
+#: admin/views/partials/search-status.php:66
+msgid "Candidate search"
+msgstr ""
+
+#: admin/views/partials/search-status.php:67
+msgid "MySQL FULLTEXT on the index (fast)"
+msgstr ""
+
+#: admin/views/partials/search-status.php:67
+msgid "Degraded mode: LIKE on the index (this server could not add a FULLTEXT index; results are the same, slower on large sites)"
+msgstr ""
+
+#: admin/views/partials/search-status.php:72
+msgid "Continue building now"
+msgstr ""
+
+#: admin/views/partials/search-status.php:74
+msgid "Rebuild the search index"
+msgstr ""
+
+#: admin/views/partials/search-status.php:80
+msgid "Fallbacks to the previous search"
+msgstr ""
+
+#: admin/views/partials/search-status.php:82
+msgid "None recorded."
+msgstr ""
+
+#: admin/views/partials/search-status.php:86
+msgid "Reason"
+msgstr ""
+
+#: admin/views/partials/search-status.php:86
+msgid "Chat questions"
+msgstr ""
+
+#: admin/views/partials/search-status.php:86
+msgid "Last"
+msgstr ""
+
+#: admin/views/partials/search-status.php:98
+msgid "Reset counters"
+msgstr ""
+
+#: admin/views/partials/search-status.php:103
+msgid "Passages that may contain personal information"
+msgstr ""
+
+#: admin/views/partials/search-status.php:104
+msgid "These passages contain an email address, phone number, card or bank number, or a key-like string that is not one of your public contact details. They are kept out of chat answers until you approve them. Approval only lifts this check: excluded, private or unpublished content stays out of answers."
+msgstr ""
+
+#: admin/views/partials/search-status.php:106
+msgid "No flagged passages."
+msgstr ""
+
+#: admin/views/partials/search-status.php:110
+msgid "Page and section"
+msgstr ""
+
+#: admin/views/partials/search-status.php:110
+msgid "Found"
+msgstr ""
+
+#: admin/views/partials/search-status.php:110 admin/views/partials/system-status.php:120 admin/views/visitors.php:151 admin/views/conversations.php:296
+msgid "Status"
+msgstr ""
+
+#: admin/views/partials/search-status.php:110 admin/views/visitors.php:154 admin/views/scanner.php:189 admin/views/knowledge.php:336
+msgid "Actions"
+msgstr ""
+
+#: admin/views/partials/search-status.php:135
+msgid "Approved"
+msgstr ""
+
+#: admin/views/partials/search-status.php:135
+msgid "Kept out of answers"
+msgstr ""
+
+#: admin/views/partials/search-status.php:139 admin/views/knowledge-record.php:220
+msgid "Revoke approval"
+msgstr ""
+
+#: admin/views/partials/search-status.php:143 admin/views/knowledge-record.php:230
+msgid "Approve"
+msgstr ""
+
+#: admin/views/partials/search-status.php:161
+msgid "Database storage"
+msgstr ""
+
+#: admin/views/partials/search-status.php:163
+msgid "The plugin tables are larger than 250 MB or 25% of the database. Consider excluding content types or pages that do not need to be answered in the chat."
+msgstr ""
+
+#: admin/views/partials/search-status.php:167 admin/views/partials/system-status.php:119 admin/views/partials/system-status.php:196
+msgid "Table"
+msgstr ""
+
+#: admin/views/partials/search-status.php:167
+msgid "Rows (estimate)"
+msgstr ""
+
+#: admin/views/partials/search-status.php:167
+msgid "Data"
+msgstr ""
+
+#: admin/views/partials/search-status.php:167
+msgid "Indexes"
+msgstr ""
+
+#. translators: %s: table.
+#: admin/views/partials/search-status.php:174
+#, php-format
+msgid "FULLTEXT data of %s"
+msgstr ""
+
+#: admin/views/partials/search-status.php:178
+msgid "Total plugin storage"
+msgstr ""
+
+#: admin/views/partials/search-status.php:184
+msgid "FULLTEXT index data is stored in separate InnoDB files and is included in the total."
+msgstr ""
+
+#: admin/views/partials/search-status.php:185
+msgid "This database server does not report the size of FULLTEXT index files to this user; the total does not include them."
+msgstr ""
+
+#. translators: %s: database size.
+#: admin/views/partials/search-status.php:187
+#, php-format
+msgid "Whole database: %s."
+msgstr ""
+
+#: admin/views/partials/search-status.php:193
+msgid "Benchmark on this server"
+msgstr ""
+
+#: admin/views/partials/search-status.php:194
+msgid "Answers 40 generic questions and 5 unrelated ones with the search index and with the previous search, and measures the time and memory per question. Questions are not stored as conversations."
+msgstr ""
+
+#: admin/views/partials/search-status.php:195
+msgid "Run benchmark"
+msgstr ""
+
+#. translators: 1: date, 2: passages, 3: PHP version.
+#: admin/views/partials/search-status.php:200
+#, php-format
+msgid "%1$s · %2$s indexed passages · PHP %3$s"
+msgstr ""
+
+#: admin/views/partials/search-status.php:201 admin/views/partials/system-status.php:121
+msgid "Engine"
+msgstr ""
+
+#: admin/views/partials/search-status.php:201
+msgid "Max"
+msgstr ""
+
+#: admin/views/partials/search-status.php:201 admin/views/partials/search-status.php:243
+msgid "Memory p95"
+msgstr ""
+
+#: admin/views/partials/search-status.php:201
+msgid "Answered"
+msgstr ""
+
+#: admin/views/partials/search-status.php:201 admin/views/partials/search-status.php:243
+msgid "Unrelated answered"
+msgstr ""
+
+#: admin/views/partials/search-status.php:204
+msgid "Previous search (1.3.0)"
+msgstr ""
+
+#: admin/views/partials/search-status.php:213
+msgid "Synthetic benchmark data (large Knowledge Bases)"
+msgstr ""
+
+#: admin/views/partials/search-status.php:214
+msgid "Creates generated text (no real content) in separate tables named aicxa_bench_*, to measure the search on 1,000 to 20,000 passages. Visitor chat, the Knowledge Base screens, exports and analytics never use these tables. Removing the data drops only these tables. Make a database backup first."
+msgstr ""
+
+#. translators: 1: done, 2: target.
+#: admin/views/partials/search-status.php:216
+#, php-format
+msgid "Creating: %1$s of %2$s passages."
+msgstr ""
+
+#: admin/views/partials/search-status.php:217 admin/views/scanner.php:303
+msgid "Continue"
+msgstr ""
+
+#: admin/views/partials/search-status.php:219
+msgid "Synthetic benchmark data exists."
+msgstr ""
+
+#. translators: %s: passages.
+#: admin/views/partials/search-status.php:219
+#, php-format
+msgid "%s passages."
+msgstr ""
+
+#: admin/views/partials/search-status.php:221
+msgid "Run synthetic benchmark"
+msgstr ""
+
+#: admin/views/partials/search-status.php:222
+msgid "Remove synthetic data"
+msgstr ""
+
+#: admin/views/partials/search-status.php:228
+msgid "Size"
+msgstr ""
+
+#. translators: %s: passages.
+#: admin/views/partials/search-status.php:231
+#, php-format
+msgid "%s passages"
+msgstr ""
+
+#: admin/views/partials/search-status.php:235
+msgid "I made a database backup"
+msgstr ""
+
+#: admin/views/partials/search-status.php:236
+msgid "Create synthetic data"
+msgstr ""
+
+#: admin/views/partials/search-status.php:243
+msgid "Passages"
+msgstr ""
+
+#: admin/views/partials/search-status.php:243
+msgid "Precision@1"
+msgstr ""
+
+#: admin/views/partials/search-status.php:243
+msgid "Storage"
 msgstr ""
 
 #: admin/views/partials/system-status.php:21
@@ -202,18 +569,6 @@ msgstr ""
 msgid "Problems found"
 msgstr ""
 
-#: admin/views/partials/system-status.php:119 admin/views/partials/system-status.php:196
-msgid "Table"
-msgstr ""
-
-#: admin/views/partials/system-status.php:120 admin/views/visitors.php:151 admin/views/conversations.php:296 admin/views/scanner.php:185
-msgid "Status"
-msgstr ""
-
-#: admin/views/partials/system-status.php:121
-msgid "Engine"
-msgstr ""
-
 #: admin/views/partials/system-status.php:122
 msgid "Collation"
 msgstr ""
@@ -342,7 +697,7 @@ msgstr ""
 msgid "Customer Experience navigation"
 msgstr ""
 
-#: admin/views/partials/layout-start.php:25 admin/class-admin.php:160
+#: admin/views/partials/layout-start.php:25 admin/class-admin.php:161
 msgid "Customer Experience"
 msgstr ""
 
@@ -506,10 +861,6 @@ msgstr ""
 msgid "Started on page"
 msgstr ""
 
-#: admin/views/visitors.php:154 admin/views/scanner.php:189 admin/views/knowledge.php:336
-msgid "Actions"
-msgstr ""
-
 #: admin/views/visitors.php:163 admin/views/scanner.php:229
 msgid "View"
 msgstr ""
@@ -569,6 +920,13 @@ msgid "Visitor views"
 msgstr ""
 
 #. translators: %s: number.
+#: admin/views/visitors.php:276
+#, php-format
+msgid "%s visitor"
+msgid_plural "%s visitors"
+msgstr[0] ""
+msgstr[1] ""
+
 #: admin/views/visitors.php:285
 msgid "Search visitors"
 msgstr ""
@@ -1136,6 +1494,13 @@ msgid "Conversation status"
 msgstr ""
 
 #. translators: %s: number.
+#: admin/views/conversations.php:234
+#, php-format
+msgid "%s conversation"
+msgid_plural "%s conversations"
+msgstr[0] ""
+msgstr[1] ""
+
 #: admin/views/conversations.php:243
 msgid "Search conversations"
 msgstr ""
@@ -1264,7 +1629,7 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: admin/views/scanner.php:98 admin/views/scanner.php:220 admin/views/knowledge-record.php:88 admin/views/knowledge-record.php:324
+#: admin/views/scanner.php:98 admin/views/scanner.php:220 admin/views/knowledge-record.php:88 admin/views/knowledge-record.php:393
 msgid "Excluded"
 msgstr ""
 
@@ -1309,6 +1674,13 @@ msgid "Indexed content"
 msgstr ""
 
 #. translators: %s: number of items.
+#: admin/views/scanner.php:126
+#, php-format
+msgid "%s item"
+msgid_plural "%s items"
+msgstr[0] ""
+msgstr[1] ""
+
 #: admin/views/scanner.php:133
 msgid "Search content"
 msgstr ""
@@ -1365,7 +1737,7 @@ msgstr ""
 msgid "Select all"
 msgstr ""
 
-#: admin/views/scanner.php:183 admin/views/knowledge-record.php:353 admin/views/knowledge.php:329 includes/class-export.php:230
+#: admin/views/scanner.php:183 admin/views/knowledge-record.php:422 admin/views/knowledge.php:329 includes/class-export.php:230
 msgid "Title"
 msgstr ""
 
@@ -1429,16 +1801,12 @@ msgstr ""
 msgid "Extracted content"
 msgstr ""
 
-#: admin/views/scanner.php:293 admin/class-admin.php:251
+#: admin/views/scanner.php:293 admin/class-admin.php:252
 msgid "Loading…"
 msgstr ""
 
 #: admin/views/scanner.php:299
 msgid "Please confirm"
-msgstr ""
-
-#: admin/views/scanner.php:303
-msgid "Continue"
 msgstr ""
 
 #: admin/views/knowledge-record.php:18 admin/class-admin-knowledge.php:317
@@ -1477,7 +1845,7 @@ msgstr ""
 msgid "← Knowledge base"
 msgstr ""
 
-#: admin/views/knowledge-record.php:90 admin/views/knowledge-record.php:324 admin/views/knowledge.php:333 admin/views/knowledge.php:382
+#: admin/views/knowledge-record.php:90 admin/views/knowledge-record.php:393 admin/views/knowledge.php:333 admin/views/knowledge.php:382
 msgid "Included"
 msgstr ""
 
@@ -1563,7 +1931,7 @@ msgstr ""
 msgid "%1$s — by %2$s on %3$s"
 msgstr ""
 
-#: admin/views/knowledge-record.php:162
+#: admin/views/knowledge-record.php:162 admin/views/knowledge-record.php:215
 msgid "unknown user"
 msgstr ""
 
@@ -1579,314 +1947,349 @@ msgstr ""
 msgid "Chat answers"
 msgstr ""
 
-#: admin/views/knowledge-record.php:179
+#: admin/views/knowledge-record.php:184
+msgid "Possible personal information"
+msgstr ""
+
+#. translators: 1: passage number, 2: heading, 3: what was found.
+#: admin/views/knowledge-record.php:193
+#, php-format
+msgid "Passage %1$d (%2$s): %3$s."
+msgstr ""
+
+#: admin/views/knowledge-record.php:195
+msgid "no heading"
+msgstr ""
+
+#. translators: 1: user, 2: date.
+#: admin/views/knowledge-record.php:215
+#, php-format
+msgid "Approved for chat answers by %1$s on %2$s."
+msgstr ""
+
+#: admin/views/knowledge-record.php:216
+msgid "Approved for chat answers."
+msgstr ""
+
+#: admin/views/knowledge-record.php:227
+msgid "Kept out of chat answers."
+msgstr ""
+
+#: admin/views/knowledge-record.php:248
 msgid "Headings and FAQ"
 msgstr ""
 
-#: admin/views/knowledge-record.php:188
+#: admin/views/knowledge-record.php:257
 msgid "No headings found."
 msgstr ""
 
 #. translators: %d: count.
-#: admin/views/knowledge-record.php:191
+#: admin/views/knowledge-record.php:260
 #, php-format
 msgid "FAQ (%d)"
 msgstr ""
 
-#: admin/views/knowledge-record.php:206
+#: admin/views/knowledge-record.php:275
 msgid "Product information"
 msgstr ""
 
-#: admin/views/knowledge-record.php:208
+#: admin/views/knowledge-record.php:277
 msgid "Indexed by 0.2.0 — reindex for full product data"
 msgstr ""
 
-#: admin/views/knowledge-record.php:212
+#: admin/views/knowledge-record.php:281
 msgid "Product name"
 msgstr ""
 
-#: admin/views/knowledge-record.php:213 admin/views/knowledge-record.php:215 admin/views/knowledge-record.php:221 admin/views/knowledge-record.php:250
+#: admin/views/knowledge-record.php:282 admin/views/knowledge-record.php:284 admin/views/knowledge-record.php:290 admin/views/knowledge-record.php:319
 msgid "Not available"
 msgstr ""
 
-#: admin/views/knowledge-record.php:214
+#: admin/views/knowledge-record.php:283
 msgid "Product type"
 msgstr ""
 
-#: admin/views/knowledge-record.php:216
+#: admin/views/knowledge-record.php:285
 msgid "Product URL"
 msgstr ""
 
-#: admin/views/knowledge-record.php:224
+#: admin/views/knowledge-record.php:293
 msgid "Product images"
 msgstr ""
 
-#: admin/views/knowledge-record.php:233
+#: admin/views/knowledge-record.php:302
 msgid "No product image is set in WooCommerce."
 msgstr ""
 
-#: admin/views/knowledge-record.php:236 admin/views/knowledge-record.php:291 admin/views/knowledge.php:186 includes/class-export.php:232
+#: admin/views/knowledge-record.php:305 admin/views/knowledge-record.php:360 admin/views/knowledge.php:186 includes/class-export.php:232
 msgid "SKU"
 msgstr ""
 
-#: admin/views/knowledge-record.php:237
+#: admin/views/knowledge-record.php:306
 msgid "No SKU is set in WooCommerce."
 msgstr ""
 
-#: admin/views/knowledge-record.php:237 admin/views/knowledge-record.php:245 admin/views/knowledge-record.php:254 admin/views/knowledge-record.php:272
+#: admin/views/knowledge-record.php:306 admin/views/knowledge-record.php:314 admin/views/knowledge-record.php:323 admin/views/knowledge-record.php:341
 msgid "Edited"
 msgstr ""
 
-#: admin/views/knowledge-record.php:238
+#: admin/views/knowledge-record.php:307
 msgid "Current price"
 msgstr ""
 
-#: admin/views/knowledge-record.php:239 admin/views/knowledge-record.php:245
+#: admin/views/knowledge-record.php:308 admin/views/knowledge-record.php:314
 msgid "No price is set in WooCommerce."
 msgstr ""
 
-#: admin/views/knowledge-record.php:240
+#: admin/views/knowledge-record.php:309
 msgid "Regular price"
 msgstr ""
 
-#: admin/views/knowledge-record.php:241
+#: admin/views/knowledge-record.php:310
 msgid "Set per variation (see below)."
 msgstr ""
 
-#: admin/views/knowledge-record.php:241
+#: admin/views/knowledge-record.php:310
 msgid "No regular price is set."
 msgstr ""
 
-#: admin/views/knowledge-record.php:242
+#: admin/views/knowledge-record.php:311
 msgid "Sale price"
 msgstr ""
 
-#: admin/views/knowledge-record.php:243
+#: admin/views/knowledge-record.php:312
 msgid "Not on sale."
 msgstr ""
 
-#: admin/views/knowledge-record.php:244
+#: admin/views/knowledge-record.php:313
 msgid "Price as shown"
 msgstr ""
 
-#: admin/views/knowledge-record.php:246 includes/scanner/class-product-facts.php:28
+#: admin/views/knowledge-record.php:315 includes/scanner/class-product-facts.php:28
 msgid "Stock status"
 msgstr ""
 
 #. translators: %d: quantity.
-#: admin/views/knowledge-record.php:252
+#: admin/views/knowledge-record.php:321
 #, php-format
 msgid "%d in stock"
 msgstr ""
 
-#: admin/views/knowledge-record.php:257
+#: admin/views/knowledge-record.php:326
 msgid "Categories"
 msgstr ""
 
-#: admin/views/knowledge-record.php:258
+#: admin/views/knowledge-record.php:327
 msgid "No categories assigned."
 msgstr ""
 
-#: admin/views/knowledge-record.php:259
+#: admin/views/knowledge-record.php:328
 msgid "Tags"
 msgstr ""
 
-#: admin/views/knowledge-record.php:260
+#: admin/views/knowledge-record.php:329
 msgid "No tags assigned."
 msgstr ""
 
-#: admin/views/knowledge-record.php:261 admin/views/knowledge-record.php:290
+#: admin/views/knowledge-record.php:330 admin/views/knowledge-record.php:359
 msgid "Attributes"
 msgstr ""
 
-#: admin/views/knowledge-record.php:268
+#: admin/views/knowledge-record.php:337
 msgid "No visible attributes."
 msgstr ""
 
-#: admin/views/knowledge-record.php:271 includes/scanner/class-product-facts.php:30
+#: admin/views/knowledge-record.php:340 includes/scanner/class-product-facts.php:30
 msgid "Short description"
 msgstr ""
 
-#: admin/views/knowledge-record.php:272
+#: admin/views/knowledge-record.php:341
 msgid "No short description."
 msgstr ""
 
-#: admin/views/knowledge-record.php:273 includes/scanner/extractors/class-extractor-woocommerce.php:118
+#: admin/views/knowledge-record.php:342 includes/scanner/extractors/class-extractor-woocommerce.php:118
 msgid "Description"
 msgstr ""
 
-#: admin/views/knowledge-record.php:274
+#: admin/views/knowledge-record.php:343
 msgid "No description."
 msgstr ""
 
-#: admin/views/knowledge-record.php:277 includes/scanner/class-product-facts.php:94
+#: admin/views/knowledge-record.php:346 includes/scanner/class-product-facts.php:94
 msgid "Variations"
 msgstr ""
 
-#: admin/views/knowledge-record.php:281
+#: admin/views/knowledge-record.php:350
 msgid "Not applicable: this is not a variable product."
 msgstr ""
 
-#: admin/views/knowledge-record.php:283
+#: admin/views/knowledge-record.php:352
 msgid "This variable product has no enabled variations."
 msgstr ""
 
-#: admin/views/knowledge-record.php:289 admin/views/knowledge.php:331
+#: admin/views/knowledge-record.php:358 admin/views/knowledge.php:331
 msgid "ID"
 msgstr ""
 
-#: admin/views/knowledge-record.php:292
+#: admin/views/knowledge-record.php:361
 msgid "Price"
 msgstr ""
 
-#: admin/views/knowledge-record.php:293
+#: admin/views/knowledge-record.php:362
 msgid "Regular"
 msgstr ""
 
-#: admin/views/knowledge-record.php:294
+#: admin/views/knowledge-record.php:363
 msgid "Sale"
 msgstr ""
 
-#: admin/views/knowledge-record.php:295
+#: admin/views/knowledge-record.php:364
 msgid "Stock"
 msgstr ""
 
-#: admin/views/knowledge-record.php:296 admin/views/knowledge-record.php:319
+#: admin/views/knowledge-record.php:365 admin/views/knowledge-record.php:388
 msgid "Image"
 msgstr ""
 
-#: admin/views/knowledge-record.php:297
+#: admin/views/knowledge-record.php:366
 msgid "In knowledge base"
 msgstr ""
 
-#: admin/views/knowledge-record.php:311
+#: admin/views/knowledge-record.php:380
 msgid "Not stored"
 msgstr ""
 
-#: admin/views/knowledge-record.php:313
+#: admin/views/knowledge-record.php:382
 msgid "Not on sale"
 msgstr ""
 
-#: admin/views/knowledge-record.php:323
+#: admin/views/knowledge-record.php:392
 msgid "Uses product image"
 msgstr ""
 
 #. translators: %d: count.
-#: admin/views/knowledge-record.php:339
+#: admin/views/knowledge-record.php:400
+#, php-format
+msgid "%d disabled variation is not public and was not indexed."
+msgid_plural "%d disabled variations are not public and were not indexed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/knowledge-record.php:408
 msgid "Edit knowledge-base content"
 msgstr ""
 
-#: admin/views/knowledge-record.php:340
+#: admin/views/knowledge-record.php:409
 msgid "Edits are stored separately from the scanner data and are kept when the content is reindexed. The WordPress content is not changed."
 msgstr ""
 
-#: admin/views/knowledge-record.php:343
+#: admin/views/knowledge-record.php:412
 msgid "Product fields can be edited after this product is reindexed with the current plugin version (it was indexed by 0.2.0). Title and text can be edited now."
 msgstr ""
 
-#: admin/views/knowledge-record.php:360
+#: admin/views/knowledge-record.php:429
 msgid "Scanner title:"
 msgstr ""
 
-#: admin/views/knowledge-record.php:362
+#: admin/views/knowledge-record.php:431
 msgid "Restore original title"
 msgstr ""
 
-#: admin/views/knowledge-record.php:394
+#: admin/views/knowledge-record.php:463
 msgid "Scanner value:"
 msgstr ""
 
-#: admin/views/knowledge-record.php:394
+#: admin/views/knowledge-record.php:463
 msgid "(empty)"
 msgstr ""
 
-#: admin/views/knowledge-record.php:396
+#: admin/views/knowledge-record.php:465
 msgid "Restore original"
 msgstr ""
 
-#: admin/views/knowledge-record.php:405
+#: admin/views/knowledge-record.php:474
 msgid "Variations to include"
 msgstr ""
 
-#: admin/views/knowledge-record.php:424
+#: admin/views/knowledge-record.php:493
 msgid "Include all variations again"
 msgstr ""
 
-#: admin/views/knowledge-record.php:437
+#: admin/views/knowledge-record.php:506
 msgid "Description text"
 msgstr ""
 
-#: admin/views/knowledge-record.php:437
+#: admin/views/knowledge-record.php:506
 msgid "Extracted text"
 msgstr ""
 
-#: admin/views/knowledge-record.php:441
+#: admin/views/knowledge-record.php:510
 msgid "Use \"## \" for headings and \"- \" for list items."
 msgstr ""
 
-#: admin/views/knowledge-record.php:446
+#: admin/views/knowledge-record.php:515
 msgid "The product facts (price, stock, SKU, categories, attributes, variations) are added above this text automatically from the fields above."
 msgstr ""
 
-#: admin/views/knowledge-record.php:449
+#: admin/views/knowledge-record.php:518
 msgid "Restore original text"
 msgstr ""
 
-#: admin/views/knowledge-record.php:457
+#: admin/views/knowledge-record.php:526
 msgid "Remove all manual edits and use the scanner content again?"
 msgstr ""
 
-#: admin/views/knowledge-record.php:457
+#: admin/views/knowledge-record.php:526
 msgid "Restore all original content"
 msgstr ""
 
-#: admin/views/knowledge-record.php:466
+#: admin/views/knowledge-record.php:535
 msgid "Content in use"
 msgstr ""
 
-#: admin/views/knowledge-record.php:467
+#: admin/views/knowledge-record.php:536
 msgid "Scanner content with your edits applied"
 msgstr ""
 
-#: admin/views/knowledge-record.php:467
+#: admin/views/knowledge-record.php:536
 msgid "Scanner content"
 msgstr ""
 
-#: admin/views/knowledge-record.php:469 admin/views/knowledge-record.php:476
+#: admin/views/knowledge-record.php:538 admin/views/knowledge-record.php:545
 msgid "No text."
 msgstr ""
 
-#: admin/views/knowledge-record.php:473
+#: admin/views/knowledge-record.php:542
 msgid "Original scanner text"
 msgstr ""
 
-#: admin/views/knowledge-record.php:474
+#: admin/views/knowledge-record.php:543
 msgid "Never changed by manual edits"
 msgstr ""
 
 #. translators: %d: count.
-#: admin/views/knowledge-record.php:482
+#: admin/views/knowledge-record.php:551
 #, php-format
 msgid "Chunks (%d)"
 msgstr ""
 
-#: admin/views/knowledge-record.php:483
+#: admin/views/knowledge-record.php:552
 msgid "Sections used by the chat's website search. Generated from the content in use."
 msgstr ""
 
-#: admin/views/knowledge-record.php:486
+#: admin/views/knowledge-record.php:555
 msgid "No chunks: the record is unavailable, empty or not indexed yet."
 msgstr ""
 
-#: admin/views/knowledge-record.php:490
+#: admin/views/knowledge-record.php:559
 msgid "includes manual edits"
 msgstr ""
 
-#: admin/views/knowledge-record.php:490
+#: admin/views/knowledge-record.php:559
 msgid "scanner"
 msgstr ""
 
-#: admin/views/knowledge-record.php:498
+#: admin/views/knowledge-record.php:567
 msgid "Metadata (structured data stored by the scanner)"
 msgstr ""
 
@@ -1981,6 +2384,13 @@ msgid "Records"
 msgstr ""
 
 #. translators: %s: number of records.
+#: admin/views/knowledge.php:171
+#, php-format
+msgid "%s record"
+msgid_plural "%s records"
+msgstr[0] ""
+msgstr[1] ""
+
 #: admin/views/knowledge.php:179 admin/views/knowledge.php:188
 msgid "Search"
 msgstr ""
@@ -2132,6 +2542,37 @@ msgid "You do not have permission to manage the knowledge base."
 msgstr ""
 
 #. translators: %d: number of records.
+#: admin/class-admin-knowledge.php:305
+#, php-format
+msgid "%d record included in the knowledge base."
+msgid_plural "%d records included in the knowledge base."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of records.
+#: admin/class-admin-knowledge.php:307
+#, php-format
+msgid "%d record excluded. Its data is kept and it can be restored at any time."
+msgid_plural "%d records excluded. Their data is kept and they can be restored at any time."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of records.
+#: admin/class-admin-knowledge.php:309
+#, php-format
+msgid "%d record queued for reindexing. Manual edits are kept."
+msgid_plural "%d records queued for reindexing. Manual edits are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of records.
+#: admin/class-admin-knowledge.php:311
+#, php-format
+msgid "%d knowledge-base record deleted. The WordPress content was not changed."
+msgid_plural "%d knowledge-base records deleted. The WordPress content was not changed."
+msgstr[0] ""
+msgstr[1] ""
+
 #: admin/class-admin-knowledge.php:312
 msgid "Changes saved. They are kept when the content is reindexed."
 msgstr ""
@@ -2144,11 +2585,11 @@ msgstr ""
 msgid "Marked as reviewed."
 msgstr ""
 
-#: admin/class-admin-knowledge.php:315 admin/class-admin.php:268
+#: admin/class-admin-knowledge.php:315 admin/class-admin.php:269
 msgid "Select at least one record."
 msgstr ""
 
-#: admin/class-admin-knowledge.php:316 admin/class-admin.php:267
+#: admin/class-admin-knowledge.php:316 admin/class-admin.php:268
 msgid "Choose an action."
 msgstr ""
 
@@ -2156,215 +2597,211 @@ msgstr ""
 msgid "The change could not be saved."
 msgstr ""
 
-#: admin/class-admin.php:77
+#: admin/class-admin.php:78
 msgid "Overview"
 msgstr ""
 
-#: admin/class-admin.php:84
+#: admin/class-admin.php:85
 msgid "Visitors & Leads"
 msgstr ""
 
-#: admin/class-admin.php:98
+#: admin/class-admin.php:99
 msgid "Knowledge Base"
 msgstr ""
 
-#: admin/class-admin.php:105 includes/class-settings.php:47
+#: admin/class-admin.php:106 includes/class-settings.php:47
 msgid "Content Scanner"
 msgstr ""
 
-#: admin/class-admin.php:112
+#: admin/class-admin.php:113
 msgid "Chat Widget"
 msgstr ""
 
-#: admin/class-admin.php:120
+#: admin/class-admin.php:121
 msgid "Voice Interface"
 msgstr ""
 
-#: admin/class-admin.php:128
+#: admin/class-admin.php:129
 msgid "Analytics"
 msgstr ""
 
-#: admin/class-admin.php:135
+#: admin/class-admin.php:136
 msgid "Export Data"
 msgstr ""
 
-#: admin/class-admin.php:142 admin/class-admin.php:303
+#: admin/class-admin.php:143 admin/class-admin.php:304
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin.php:159
+#: admin/class-admin.php:160
 msgid "AI Customer Experience"
 msgstr ""
 
-#: admin/class-admin.php:234
+#: admin/class-admin.php:235
 msgid "Idle"
 msgstr ""
 
-#: admin/class-admin.php:235
+#: admin/class-admin.php:236
 msgid "Scanning…"
 msgstr ""
 
-#: admin/class-admin.php:236
+#: admin/class-admin.php:237
 msgid "Completed"
 msgstr ""
 
-#: admin/class-admin.php:237
+#: admin/class-admin.php:238
 msgid "Stopped"
 msgstr ""
 
-#: admin/class-admin.php:238
+#: admin/class-admin.php:239
 msgid "Discovering content"
 msgstr ""
 
-#: admin/class-admin.php:239
+#: admin/class-admin.php:240
 msgid "Removing content that is no longer published"
 msgstr ""
 
-#: admin/class-admin.php:240
+#: admin/class-admin.php:241
 msgid "Extracting and indexing content"
 msgstr ""
 
-#: admin/class-admin.php:241
+#: admin/class-admin.php:242
 msgid "Processing content updates in the background"
 msgstr ""
 
-#: admin/class-admin.php:242
+#: admin/class-admin.php:243
 msgid "Reindex the whole website? Every page is extracted again. Exclusions are kept."
 msgstr ""
 
-#: admin/class-admin.php:243
+#: admin/class-admin.php:244
 msgid "Exclude the selected items? Their extracted text is removed and they will be skipped by future scans until you include them again."
 msgstr ""
 
-#: admin/class-admin.php:244
+#: admin/class-admin.php:245
 msgid "Stop the scan? Items already indexed are kept; the rest return to their previous status."
 msgstr ""
 
-#: admin/class-admin.php:245
+#: admin/class-admin.php:246
 msgid "Select at least one item first."
 msgstr ""
 
-#: admin/class-admin.php:246 includes/class-frontend.php:250
+#: admin/class-admin.php:247 includes/class-frontend.php:250
 msgid "Something went wrong. Please try again."
 msgstr ""
 
 #. translators: %d: number of items.
-#: admin/class-admin.php:248
+#: admin/class-admin.php:249
 #, php-format
 msgid "%d item(s) updated."
 msgstr ""
 
-#: admin/class-admin.php:249
+#: admin/class-admin.php:250
 msgid "No chunks stored."
 msgstr ""
 
-#: admin/class-admin.php:250
+#: admin/class-admin.php:251
 msgid "No extracted text."
 msgstr ""
 
-#: admin/class-admin.php:262
+#: admin/class-admin.php:263
 msgid "Are you sure?"
 msgstr ""
 
-#: admin/class-admin.php:263
+#: admin/class-admin.php:264
 msgid "Select at least one item."
 msgstr ""
 
-#: admin/class-admin.php:264
+#: admin/class-admin.php:265
 msgid "Choose avatar"
 msgstr ""
 
-#: admin/class-admin.php:265
+#: admin/class-admin.php:266
 msgid "Use this image"
 msgstr ""
 
-#: admin/class-admin.php:269
+#: admin/class-admin.php:270
 msgid "Delete the selected knowledge-base records, including any manual edits? WordPress content is not changed. Published content is added back by the next scan; use Exclude to keep it out."
 msgstr ""
 
-#: admin/class-admin.php:270
+#: admin/class-admin.php:271
 msgid "Exclude the selected records? Their data and manual edits are kept and they can be restored at any time."
 msgstr ""
 
-#: admin/class-admin.php:271
+#: admin/class-admin.php:272
 msgid "This applies to every record matching the current filters, not only this page."
 msgstr ""
 
-#: admin/class-admin.php:322
+#: admin/class-admin.php:323
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: admin/class-admin.php:341 admin/class-admin.php:368 admin/class-admin.php:384 admin/class-admin.php:399
-msgid "You do not have permission to do this."
-msgstr ""
-
-#: admin/class-admin.php:436
+#: admin/class-admin.php:437
 msgid "Data in the legacy tables changed after the upgrade (plugin version 0.2 was used again). Those changes are not in the current data yet."
 msgstr ""
 
-#: admin/class-admin.php:438
+#: admin/class-admin.php:439
 msgid "Review and sync"
 msgstr ""
 
-#: admin/class-admin.php:444
+#: admin/class-admin.php:445
 msgid "Data from the previous plugin version could not be fully migrated. Your previous data is untouched."
 msgstr ""
 
-#: admin/class-admin.php:446 vendor/plugin-update-checker/Puc/v6p0/Plugin/Ui.php:56
+#: admin/class-admin.php:447
 msgid "View details"
 msgstr ""
 
-#: admin/class-admin.php:469
+#: admin/class-admin.php:470
 msgid "New-lead emails are on, but there is no valid address to send them to (the notification address and the site administration email are both empty or invalid). Leads are still saved under Visitors & Leads."
 msgstr ""
 
-#: admin/class-admin.php:471
+#: admin/class-admin.php:472
 msgid "Set the notification address"
 msgstr ""
 
 #. translators: %s: date and time.
-#: admin/class-admin.php:482
+#: admin/class-admin.php:483
 #, php-format
 msgid "The last new-lead email (%s) could not be sent: WordPress reported an email error. Check the site's email setup, for example with an SMTP plugin. The lead itself was saved under Visitors & Leads."
 msgstr ""
 
-#: admin/class-admin.php:487
+#: admin/class-admin.php:488
 msgid "View leads"
 msgstr ""
 
-#: admin/class-admin.php:503
+#: admin/class-admin.php:504
 msgid "Database tables were checked and are up to date."
 msgstr ""
 
-#: admin/class-admin.php:504
+#: admin/class-admin.php:505
 msgid "Some database tables could not be created or updated. Check that the database user can create and alter tables."
 msgstr ""
 
-#: admin/class-admin.php:512
+#: admin/class-admin.php:514
 msgid "Migration check finished. See the result below."
 msgstr ""
 
-#: admin/class-admin.php:513
+#: admin/class-admin.php:515
 msgid "Legacy data from plugin version 0.2 and earlier was removed."
 msgstr ""
 
-#: admin/class-admin.php:514
+#: admin/class-admin.php:516
 msgid "Legacy data was not removed because the migration could not be verified."
 msgstr ""
 
-#: admin/class-admin.php:515
+#: admin/class-admin.php:517
 msgid "Changes from the legacy data were copied."
 msgstr ""
 
-#: admin/class-admin.php:516
+#: admin/class-admin.php:518
 msgid "Legacy changes could not be copied."
 msgstr ""
 
-#: admin/class-admin.php:517
+#: admin/class-admin.php:519
 msgid "Update check finished. See the result below."
 msgstr ""
 
-#: admin/class-admin.php:518
+#: admin/class-admin.php:520
 msgid "Update checks are not configured: no GitHub repository is set."
 msgstr ""
 
@@ -2372,7 +2809,38 @@ msgstr ""
 msgid "Visitor details saved."
 msgstr ""
 
+#. translators: %d: number of visitors.
+#: admin/class-admin-crm.php:100
+#, php-format
+msgid "%d visitor updated."
+msgid_plural "%d visitors updated."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of visitors.
+#: admin/class-admin-crm.php:102
+#, php-format
+msgid "%d visitor and their conversations were deleted."
+msgid_plural "%d visitors and their conversations were deleted."
+msgstr[0] ""
+msgstr[1] ""
+
 #. translators: %d: number of conversations.
+#: admin/class-admin-crm.php:104
+#, php-format
+msgid "%d conversation updated."
+msgid_plural "%d conversations updated."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of conversations.
+#: admin/class-admin-crm.php:106
+#, php-format
+msgid "%d conversation deleted."
+msgid_plural "%d conversations deleted."
+msgstr[0] ""
+msgstr[1] ""
+
 #: admin/class-admin-crm.php:107
 msgid "Note added."
 msgstr ""
@@ -2457,7 +2925,7 @@ msgstr ""
 msgid "You do not have permission to manage the content scanner."
 msgstr ""
 
-#: includes/rest/class-rest-admin.php:235 includes/models/class-knowledge-base.php:592 includes/models/class-knowledge-base.php:675
+#: includes/rest/class-rest-admin.php:235 includes/models/class-knowledge-base.php:599 includes/models/class-knowledge-base.php:682
 msgid "Record not found."
 msgstr ""
 
@@ -3017,91 +3485,115 @@ msgstr ""
 msgid "Only public content types are listed. Drafts, private, password-protected and trashed content is never indexed."
 msgstr ""
 
-#: includes/class-settings.php:403
+#: includes/class-settings.php:404
+msgid "Search index (1.4.0) when it is complete"
+msgstr ""
+
+#: includes/class-settings.php:405
+msgid "Previous search (1.3.0) only"
+msgstr ""
+
+#: includes/class-settings.php:407
+msgid "Search engine for chat answers"
+msgstr ""
+
+#: includes/class-settings.php:408
+msgid "The search index ranks website content with BM25 (a local, deterministic relevance formula). While it is being built, or if it fails, the previous search answers automatically. Choose \"Previous search only\" as an emergency switch. Details: Settings → Search index."
+msgstr ""
+
+#: includes/class-settings.php:414
+msgid "Public contact details on your pages"
+msgstr ""
+
+#: includes/class-settings.php:416
+msgid "Passages with email addresses or phone numbers are kept out of chat answers until you approve them (they may be personal information). The public business email and phone under Contact Options are always allowed. List other public ones here, one per line: an email address, @domain for all addresses of a domain, or a phone number."
+msgstr ""
+
+#: includes/class-settings.php:422
 msgid "Content types used in chat answers"
 msgstr ""
 
-#: includes/class-settings.php:404
+#: includes/class-settings.php:423
 msgid "Indexed content of these types can be quoted in chat answers. Untick Posts to keep blog articles out of visitor answers while they stay indexed. Predefined replies are not affected."
 msgstr ""
 
-#: includes/class-settings.php:410
+#: includes/class-settings.php:429
 msgid "Excluded pages or posts"
 msgstr ""
 
-#: includes/class-settings.php:411
+#: includes/class-settings.php:430
 msgid "Comma-separated post IDs that should never be indexed."
 msgstr ""
 
-#: includes/class-settings.php:419
+#: includes/class-settings.php:438
 msgid "Indexing batch size"
 msgstr ""
 
-#: includes/class-settings.php:420
+#: includes/class-settings.php:439
 msgid "Items processed per background request. Lower this on slow hosting."
 msgstr ""
 
-#: includes/class-settings.php:426
+#: includes/class-settings.php:445
 msgid "Skip content marked \"noindex\" by SEO plugins"
 msgstr ""
 
-#: includes/class-settings.php:432
+#: includes/class-settings.php:451
 msgid "Index public product prices"
 msgstr ""
 
-#: includes/class-settings.php:439
+#: includes/class-settings.php:458
 msgid "Blocks and shortcodes only (recommended)"
 msgstr ""
 
-#: includes/class-settings.php:440
+#: includes/class-settings.php:459
 msgid "Full the_content filter (includes output added by other plugins)"
 msgstr ""
 
-#: includes/class-settings.php:442
+#: includes/class-settings.php:461
 msgid "Content rendering"
 msgstr ""
 
-#: includes/class-settings.php:452
+#: includes/class-settings.php:471
 msgid "Delete conversations older than (days)"
 msgstr ""
 
-#: includes/class-settings.php:453
+#: includes/class-settings.php:472
 msgid "0 keeps conversations until you delete them."
 msgstr ""
 
-#: includes/class-settings.php:461
+#: includes/class-settings.php:480
 msgid "Close inactive conversations after (hours)"
 msgstr ""
 
-#: includes/class-settings.php:462
+#: includes/class-settings.php:481
 msgid "Open conversations with no new message for this long are marked Closed. A visitor writing again reopens them. 0 never closes them automatically."
 msgstr ""
 
-#: includes/class-settings.php:470
+#: includes/class-settings.php:489
 msgid "Delete activity records older than (days)"
 msgstr ""
 
-#: includes/class-settings.php:471
+#: includes/class-settings.php:490
 msgid "0 keeps activity records indefinitely."
 msgstr ""
 
-#: includes/class-settings.php:477
+#: includes/class-settings.php:496
 msgid "Delete all plugin data when the plugin is uninstalled"
 msgstr ""
 
-#: includes/class-settings.php:478
+#: includes/class-settings.php:497
 msgid "Removes all plugin tables and settings when you delete the plugin from the Plugins screen. Deactivating never deletes data."
 msgstr ""
 
-#: includes/class-settings.php:732
+#: includes/class-settings.php:752
 msgid "is not a valid email address and was not saved."
 msgstr ""
 
-#: includes/class-settings.php:747
+#: includes/class-settings.php:767
 msgid "must be a web address starting with https://, http:// or /. It was not saved."
 msgstr ""
 
-#: includes/class-settings.php:758
+#: includes/class-settings.php:778
 msgid "is not a valid phone number and was not saved."
 msgstr ""
 
@@ -3111,6 +3603,26 @@ msgstr ""
 
 #: includes/class-activator.php:27 includes/class-activator.php:36
 msgid "Plugin activation error"
+msgstr ""
+
+#: includes/search/class-pii.php:51
+msgid "email address"
+msgstr ""
+
+#: includes/search/class-pii.php:52
+msgid "phone number"
+msgstr ""
+
+#: includes/search/class-pii.php:53
+msgid "payment card number"
+msgstr ""
+
+#: includes/search/class-pii.php:54
+msgid "bank account number (IBAN)"
+msgstr ""
+
+#: includes/search/class-pii.php:55
+msgid "API key or password-like string"
 msgstr ""
 
 #: includes/chat/class-responder.php:68
@@ -3480,31 +3992,31 @@ msgstr ""
 msgid "Please enter an email address or a phone number."
 msgstr ""
 
-#: includes/models/class-knowledge-base.php:571 includes/scanner/extractors/class-extractor-woocommerce.php:113
+#: includes/models/class-knowledge-base.php:578 includes/scanner/extractors/class-extractor-woocommerce.php:113
 msgid "Summary"
 msgstr ""
 
-#: includes/models/class-knowledge-base.php:696
+#: includes/models/class-knowledge-base.php:703
 msgid "Unknown field."
 msgstr ""
 
-#: includes/models/class-knowledge-base.php:870
+#: includes/models/class-knowledge-base.php:888
 msgid "Not used in chat answers: excluded by an administrator."
 msgstr ""
 
-#: includes/models/class-knowledge-base.php:873
+#: includes/models/class-knowledge-base.php:891
 msgid "Not used in chat answers: the source content is not public."
 msgstr ""
 
-#: includes/models/class-knowledge-base.php:876
+#: includes/models/class-knowledge-base.php:894
 msgid "Not used in chat answers: not indexed yet."
 msgstr ""
 
-#: includes/models/class-knowledge-base.php:879
+#: includes/models/class-knowledge-base.php:897
 msgid "Not used in chat answers: this content type is turned off under Settings → Content Scanner → Content types used in chat answers."
 msgstr ""
 
-#: includes/models/class-knowledge-base.php:881
+#: includes/models/class-knowledge-base.php:899
 msgid "Used in chat answers."
 msgstr ""
 
@@ -3784,23 +4296,5 @@ msgstr ""
 
 #: includes/class-migration.php:385
 msgid "Legacy data was not removed: it changed after the migration. Sync it first."
-msgstr ""
-
-#: vendor/plugin-update-checker/Puc/v6p0/Vcs/PluginUpdateChecker.php:113
-msgid "There is no changelog available."
-msgstr ""
-
-#: vendor/plugin-update-checker/Puc/v6p0/Plugin/Ui.php:79
-#, php-format
-msgid "More information about %s"
-msgstr ""
-
-#: vendor/plugin-update-checker/Puc/v6p0/Plugin/Ui.php:130
-msgid "Check for updates"
-msgstr ""
-
-#: vendor/plugin-update-checker/Puc/v6p0/Plugin/Ui.php:227
-#, php-format
-msgid "Unknown update checker status \"%s\""
 msgstr ""
 

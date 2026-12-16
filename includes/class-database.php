@@ -32,6 +32,16 @@ final class AICXA_Database {
 	const TABLES = array( 'visitors', 'conversations', 'messages', 'knowledge', 'knowledge_chunks', 'activity', 'notes' );
 
 	/**
+	 * Search index tables (schema 1.4.0). Derived data, rebuilt from the
+	 * knowledge tables; kept apart from TABLES, which the 0.1/0.2 legacy
+	 * migration copies table by table.
+	 */
+	const SEARCH_TABLES = array( 'search_index', 'search_terms' );
+
+	/** Whether the FULLTEXT index on the search index exists ('yes'/'no'). */
+	const OPTION_SEARCH_FULLTEXT = 'aicxa_search_fulltext';
+
+	/**
 	 * Full table name for a logical key, e.g. 'visitors' => 'wp_aicxa_visitors'.
 	 *
 	 * @param string $key Logical table key.
@@ -49,7 +59,7 @@ final class AICXA_Database {
 	 */
 	public static function tables() {
 		$out = array();
-		foreach ( self::TABLES as $key ) {
+		foreach ( array_merge( self::TABLES, self::SEARCH_TABLES ) as $key ) {
 			$out[ $key ] = self::table( $key );
 		}
 		return $out;
@@ -238,6 +248,35 @@ final class AICXA_Database {
   KEY user_id (user_id)
 ) $collate;";
 
+		// Search index (1.4.0): one row per passage; weighted stem tokens for
+		// FULLTEXT candidate search and BM25. Derived from knowledge_chunks.
+		$sql['search_index'] = "CREATE TABLE {$t['search_index']} (
+  chunk_id bigint(20) unsigned NOT NULL,
+  knowledge_id bigint(20) unsigned NOT NULL,
+  post_type varchar(40) NOT NULL DEFAULT '',
+  heading_key varchar(191) NOT NULL DEFAULT '',
+  tokens mediumtext NOT NULL,
+  token_count smallint(5) unsigned NOT NULL DEFAULT 0,
+  pii_flag tinyint(1) unsigned NOT NULL DEFAULT 0,
+  pii_reason varchar(40) NOT NULL DEFAULT '',
+  index_version smallint(5) unsigned NOT NULL DEFAULT 1,
+  chunk_hash char(64) NOT NULL DEFAULT '',
+  updated_at datetime NOT NULL,
+  PRIMARY KEY  (chunk_id),
+  KEY knowledge (knowledge_id),
+  KEY post_type (post_type),
+  KEY heading_key (heading_key),
+  KEY pii_flag (pii_flag),
+  KEY index_version (index_version)
+) $collate;";
+
+		// Number of indexed passages containing each term (BM25 statistics).
+		$sql['search_terms'] = "CREATE TABLE {$t['search_terms']} (
+  term varchar(64) NOT NULL,
+  df int(10) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (term)
+) $collate;";
+
 		return $sql;
 	}
 
@@ -309,11 +348,15 @@ final class AICXA_Database {
 		}
 
 		self::maybe_add_fulltext();
+		self::maybe_add_search_fulltext();
 
 		$healthy = self::is_healthy();
 		if ( $healthy ) {
 			self::upgrade_data( $from );
 			update_option( self::OPTION_DB_VERSION, AICXA_DB_VERSION, true );
+			if ( class_exists( 'AICXA_Search_Index' ) ) {
+				AICXA_Search_Index::after_schema_install( $from ); // After the version: the build checks it.
+			}
 			delete_option( self::OPTION_LAST_ERROR );
 			delete_transient( self::RETRY_TRANSIENT );
 		} else {
@@ -411,6 +454,28 @@ final class AICXA_Database {
 	}
 
 	/**
+	 * Adds the FULLTEXT index of the search index table when supported.
+	 *
+	 * Kept apart from maybe_add_fulltext(): a server that cannot add it must
+	 * not switch the 1.3.0 search (which uses the other FULLTEXT indexes) to
+	 * its slower mode. Without it, the new search uses LIKE on the tokens.
+	 *
+	 * @return bool
+	 */
+	public static function maybe_add_search_fulltext() {
+		global $wpdb;
+		$table = self::table( 'search_index' );
+		$ok    = self::table_exists( $table ) && self::index_exists( $table, 'ft_tokens' );
+		if ( ! $ok && self::table_exists( $table ) ) {
+			$suppress = $wpdb->suppress_errors( true );
+			$ok       = false !== $wpdb->query( "ALTER TABLE `{$table}` ADD FULLTEXT KEY `ft_tokens` (tokens)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange
+			$wpdb->suppress_errors( $suppress );
+		}
+		update_option( self::OPTION_SEARCH_FULLTEXT, $ok ? 'yes' : 'no', true );
+		return $ok;
+	}
+
+	/**
 	 * Whether an index exists on a table.
 	 *
 	 * @param string $table Full table name.
@@ -472,6 +537,9 @@ final class AICXA_Database {
 				if ( $fulltext && isset( self::fulltext_indexes()[ $key ] ) ) {
 					$expected_idx = array_merge( $expected_idx, array_keys( self::fulltext_indexes()[ $key ] ) );
 				}
+				if ( 'search_index' === $key && 'yes' === get_option( self::OPTION_SEARCH_FULLTEXT ) ) {
+					$expected_idx[] = 'ft_tokens';
+				}
 
 				$entry['missing_columns'] = array_values( array_diff( $columns[ $key ], $live_cols ) );
 				$entry['missing_indexes'] = array_values( array_diff( $expected_idx, $live_idx ) );
@@ -512,6 +580,11 @@ final class AICXA_Database {
 		}
 		delete_option( self::OPTION_DB_VERSION );
 		delete_option( self::OPTION_FULLTEXT );
+		delete_option( self::OPTION_SEARCH_FULLTEXT );
+		if ( class_exists( 'AICXA_Search_Index' ) ) {
+			AICXA_Search_Index::drop_benchmark_tables();
+			AICXA_Search_Index::delete_options();
+		}
 		delete_option( self::OPTION_LOCK );
 		delete_option( self::OPTION_LAST_ERROR );
 	}

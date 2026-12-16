@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AI Customer Experience Assistant
  * Description:       Website chat widget with local automated replies, visitor and lead management, conversation history, website content indexing and knowledge base, analytics and CSV export. All data stays on this website; no external AI services are used.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Omaha SEO Company
@@ -23,8 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AICXA_VERSION', '1.3.0' );
-define( 'AICXA_DB_VERSION', '1.3.0' );
+define( 'AICXA_VERSION', '1.4.0' );
+define( 'AICXA_DB_VERSION', '1.4.0' );
 define( 'AICXA_PLUGIN_FILE', __FILE__ );
 define( 'AICXA_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AICXA_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

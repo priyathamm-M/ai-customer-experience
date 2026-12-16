@@ -372,9 +372,13 @@ final class AICXA_Knowledge_Base {
 				$changed += (int) $wpdb->query( $wpdb->prepare( "UPDATE {$t} SET is_excluded = 1, queue_source = '', indexing_status = IF(indexing_status = 'processing', IF(last_indexed IS NULL, 'pending', 'stale'), indexing_status), updated_at = %s WHERE id IN ({$in}) AND is_excluded = 0", $now ) );
 			} else {
 				$changed += (int) $wpdb->query( $wpdb->prepare( "UPDATE {$t} SET is_excluded = 0, updated_at = %s WHERE id IN ({$in}) AND is_excluded = 1", $now ) );
-				$wpdb->query( $wpdb->prepare( "UPDATE {$t} SET indexing_status = IF(last_indexed IS NULL OR indexing_status = 'unavailable', 'pending', 'stale'), queue_source = 'manual' WHERE id IN ({$in}) AND (last_indexed IS NULL OR extracted_content IS NULL OR source_modified > last_indexed OR indexing_status IN ('pending','stale','unavailable'))" ) );
+				$wpdb->query( "UPDATE {$t} SET indexing_status = IF(last_indexed IS NULL OR indexing_status = 'unavailable', 'pending', 'stale'), queue_source = 'manual' WHERE id IN ({$in}) AND (last_indexed IS NULL OR extracted_content IS NULL OR source_modified > last_indexed OR indexing_status IN ('pending','stale','unavailable'))" ); // Integer list only (absint); no placeholders, so not prepared (1.3.0 passed it to prepare() and caused a notice).
 			}
 			// phpcs:enable
+			// Search index (1.4.0): excluded content leaves the index at once.
+			if ( class_exists( 'AICXA_Search_Index' ) ) {
+				AICXA_Search_Index::on_excluded( $chunk, (bool) $exclude );
+			}
 		}
 		return $changed;
 	}
@@ -427,6 +431,9 @@ final class AICXA_Knowledge_Base {
 			array( 'id' => $row->id )
 		);
 		$wpdb->delete( AICXA_Database::table( 'knowledge_chunks' ), array( 'knowledge_id' => $row->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( class_exists( 'AICXA_Search_Index' ) && AICXA_Search_Index::tables_installed() ) {
+			AICXA_Search_Index::remove_knowledge( (int) $row->id ); // Unpublished, private, excluded…: out of the index at once.
+		}
 		return 'kept';
 	}
 

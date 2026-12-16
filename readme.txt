@@ -4,7 +4,7 @@ Tags: chat, live chat widget, leads, knowledge base, customer experience
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,14 @@ Only from visitors who open the chat: a random identifier stored in their browse
 
 == Changelog ==
 
+= 1.4.0 =
+* New local search index for chat answers (Phase 2, milestone 1). Passages of your website content are indexed in two new tables, ranked with the BM25 formula, and checked for enough supporting evidence before an answer is given. Everything runs inside WordPress and your database: no external service, AI model or API key. The assistant still only quotes your own content; it does not write new text.
+* The index follows content changes at once: published, updated, unpublished, private, password-protected, trashed, deleted, excluded and included pages, Knowledge Base edits and owner overrides. Changes made without the plugin's hooks are never answered from outdated index data and are repaired by the daily check.
+* Safe fallback: while the index is built after the update, if its tables are missing, or on any database error, the chat answers with the 1.3.0 search, exactly as before. Settings → Content Scanner → "Search engine for chat answers" can switch back to the 1.3.0 search at any time (emergency switch).
+* Possible personal information in your content (email addresses and phone numbers other than your public contact details, card numbers, bank account numbers, passwords and API keys) is detected when content is indexed. Such passages are not used in chat answers until an administrator approves them on the Knowledge Base record; approvals can be revoked. An allow-list for public addresses and numbers ("Public contact details on your pages") is under Settings → Content Scanner.
+* New Settings → Search index tab: index status, fallbacks, passages waiting for review, storage, a benchmark of your real questions with both search engines, and optional synthetic test data in separate tables (removable).
+* Fixed: a PHP notice when including records in the Knowledge Base.
+
 = 1.3.0 =
 * Guest-first chat: visitors can open the chat, read the welcome message, ask questions and get answers without giving any personal details. "Ask for visitor details before chatting" (new in 1.2.0) is now off by default. Contact details are asked for only when the visitor requests a follow-up.
 * Approved replies come first, in this order: the exact approved phrase, then the keyword phrase inside the question, then all words of a multi-word keyword in any order and in simple word forms ("Where is your office located?" matches "office location"). The most specific rule wins, whatever the rule order. A question with two parts can get two approved replies. Website content is searched only when no approved reply matches.
@@ -179,6 +187,9 @@ Only from visitors who open the chat: a random identifier stored in their browse
 * Foundation: database, admin interface, settings.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Adds a local search index (two new database tables) for better-ranked chat answers, with automatic fallback to the 1.3.0 search. Existing tables, data and settings are kept. The index is built in the background after updating; the chat keeps answering in the meantime. Review any passages flagged as possible personal information under Settings → Search index.
 
 = 1.3.0 =
 Guest-first chat with approved answers, an information boundary for private requests, contact options, a follow-up form (email or phone), honest confirmations and new-lead email results. No database changes. After updating, clear your page cache so pages load the new widget files.

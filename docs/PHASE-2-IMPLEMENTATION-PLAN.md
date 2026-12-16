@@ -388,6 +388,11 @@ Working sessions like those for 1.1.0–1.3.0:
 
 ## 9. Milestone 1 scope notes
 
-- The audit log table arrives in M5. Until then, M1 records who approved or revoked a PII-flagged passage, and when,
-  on the knowledge record. The record screen shows it.
+- The audit log table arrives in M5. Until then, M1 records who approved a PII-flagged passage, and when, in the
+  option `aicxa_pii_approvals` (keyed by the passage hash); the Knowledge Base record screen shows it. A revocation
+  removes the approval entry (there is no history of revocations until the M5 audit log).
 - M1 diagnostics live in Settings → Search index. They are extended in M5.
+- As built (1.4.0): changes made without the plugin's hooks (direct database edits, a plugin removing hooks) are
+  caught at query time (an index row is used only if its stored passage hash matches the passage) and by a daily
+  repair pass. Concurrent saves of the same record are serialised with a database named lock (`GET_LOCK`); the daily
+  df recount remains as a safety net.

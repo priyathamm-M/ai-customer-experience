@@ -42,6 +42,7 @@ final class AICXA_Plugin {
 		AICXA_Content_Scanner::register();
 		AICXA_Change_Detector::register();
 		AICXA_Rest_Admin::register();
+		AICXA_Search_Index::register();
 
 		// Visitors, conversations and the public chat widget.
 		AICXA_Chat_Api::register();
