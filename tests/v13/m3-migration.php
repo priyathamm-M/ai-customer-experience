@@ -90,6 +90,7 @@ switch ( $step ) {
 		wp_cache_flush();
 		check( get_option( 'aicxa_settings' ) === $exp && 'Legacy Helper' === AICXA_Settings::get( 'assistant_name' ), 'settings migrated unchanged' . ( $replaced ? ' (except untouched old default texts, replaced in 1.3: ' . implode( ', ', $replaced ) . ')' : '' ) );
 		check( get_option( 'aca_settings' ) === $snap['options']['aca_settings'], 'legacy settings option left in place' );
+		wp_cache_flush(); wp_roles()->for_site(); // Roles from the database: the migration may have run in a concurrent WP-cron request.
 		check( get_role( 'administrator' )->has_cap( 'aicxa_manage' ) && get_role( 'administrator' )->has_cap( 'aca_manage' ), 'new capabilities granted; legacy capabilities kept until cleanup' );
 		check( false === wp_next_scheduled( 'aca_daily_maintenance' ) && false === wp_next_scheduled( 'aca_scanner_batch' ), 'legacy scheduled jobs removed' );
 		check( ! empty( $state['legacy_checksums'] ) && array() === AICXA_Migration::legacy_changed(), 'legacy checksums recorded; no changes detected' );
