@@ -1,167 +1,358 @@
-# Phase 2 implementation plan: zero external cost
+# Phase 2 implementation plan: zero-external-API-cost local chatbot
 
-**Status:** proposal for review. Implementation starts only after approval of these four documents.
+**Status:** revision 2, after the architecture review of 16 December 2026. **Milestone 1 starts only after explicit
+approval of this revision.**
 
-**Branch and release rules:**
-- All work on `develop`, in small commits, each milestone a reviewable pull request.
-- Nothing is merged into `main`, published or deployed without explicit approval.
-- Every milestone keeps all 1.3.0 behaviour and passes the full 1.3.0 regression suite, plus its own new tests.
+**Product.** A locally operated WordPress chatbot with no external API cost: approved replies, rules and local
+search, answered with copied website text. **It is not a generative AI system** (`ZERO-COST-ARCHITECTURE.md` §1).
 
-## Milestone 1: search index and BM25 ranking (version 1.4.0, schema 1.4.0)
+## 1. Rules for every milestone
 
-**Goal:** faster and better-ranked retrieval, and the evidence check. Answers look the same as in 1.3.0.
+1. **Branch and approvals:**
+   - work on `develop` only, in small commits; `main` is not modified
+   - no GitHub release is published, and nothing is deployed to client or production sites
+   - each milestone waits for explicit approval before any merge, release or deployment
+2. **Preserve 1.3.0:**
+   - all 1.3.0 functionality and stored data are preserved
+   - existing tables are never deleted
+   - the 1.3.0 search fallback is never removed
+   - nothing is replaced without the full regression suite passing
+3. **Releases:** each milestone is a complete, installable plugin release: 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, then
+   2.0.0 if justified.
+4. **The plugin must keep working if the new search fails:** fallback to 1.3.0 search, then to the default reply
+   (`LOCAL-SEARCH-ENGINE-DESIGN.md` §10).
+5. **Test data:** synthetic or sanitised fixtures only. No real dev-site content is committed. Real content is used
+   only with explicit authorisation, in a private environment.
+6. **Test reporting:** a test is reported as passed only if it was executed. Every failure, fix and harness issue is
+   documented, as in the 1.2.0 and 1.3.0 test results.
+7. **What every milestone delivers:**
+   1. implementation summary
+   2. files changed
+   3. database changes
+   4. security review
+   5. automated test results
+   6. manual test instructions
+   7. known limitations
+   8. a complete installable ZIP
+   9. its SHA-256 checksum
 
-1. **Tables.** `aicxa_search_index` and `aicxa_search_terms`, with the FULLTEXT check, the build state and uninstall handling (`DATABASE-INDEX-DESIGN.md` §2–3, §7).
-2. **`AICXA_Tokenizer`.** Shared tokenisation for content and questions: normalise, stem with the existing stemmer, field weights, phrase tokens, the `x` prefix and the cap.
-3. **`AICXA_Search_Index`.**
-   - sync per knowledge record, hooked after chunks are saved
-   - delete on exclusion or removal
-   - incremental `df`
-   - background build in batches, plus a version rebuild
-   - daily rolling recount
-4. **`AICXA_Ranker`.**
-   - FULLTEXT candidates, with a `LIKE` fallback on the token column
-   - BM25 with field weights and synonym weights
-   - phrase, intent and context bonuses with a cap
-   - grouping by page
-5. **Evidence check** (`LOCAL-SEARCH-ENGINE-DESIGN.md` §6):
-   - coverage
-   - subject present
-   - normalised strength
-   - the threshold tuned on the evaluation set
-6. **Integration.** `AICXA_Responder::answer()` uses the ranker when the build is complete; otherwise it uses the 1.3.0 retriever. The output format is unchanged for the composer.
-7. **Evaluation set** (`tests/v14/eval/`):
-   - the dev site's public pages saved read-only as fixtures
-   - about 120 labelled questions
-   - the metrics script
+   Plus: CI green on `develop`, and the CI-built ZIP identical to the tested one.
 
-**Tests:**
-- tokenizer unit tests
-- index sync: create, update, exclude, unpublish, delete, override, version rebuild; `df` correctness after each step and under concurrent syncs
-- ranking: known-order cases, synonyms, phrases, field weights, length normalisation
-- the evidence check: unrelated questions → fallback; partial cases
-- retrieval quality: hit@1, hit@3 and MRR on the evaluation set, compared with 1.3.0. 1.4.0 must not be worse on any question group.
-- performance: 1k, 5k and 20k passages; record p50 and p95; fail if p95 exceeds the 1.3.0 value at the same size
-- privacy:
-  - excluded, private, password-protected and draft content is never returned
-  - answer content types are respected
-  - visitor tables are never read by search
-- session isolation: the context comes only from the visitor's own conversation (two guests)
-- permissions: admin endpoints require `aicxa_manage`
-- upgrade 1.3.0 → 1.4.0 with data, answers during the background build, rollback to 1.3.0, re-upgrade, uninstall
-- the 1.3.0 regression suite on PHP 7.4, 8.3 and 8.4, MariaDB and MySQL 8, multisite
+## 2. Safeguards required before Milestone 1, and where each is covered
 
-**Deliverable:** the ZIP, test results, benchmark report, release notes.
+| Safeguard | Design | Tests (milestone) |
+|---|---|---|
+| 1. Safe, additive database migrations | `DATABASE-INDEX-DESIGN.md` §5: new tables only; the schema version is raised only after verification; lock and retry | Fresh install, upgrade from 1.3.0, 1.2.0, 1.1.0, 1.0.0 and 0.3.0 with data; every existing row compared before and after; interrupted upgrade; failed `CREATE TABLE` (M1) |
+| 2. Immediate invalidation of unpublished, excluded or deleted content | §6 of the same document: invalidation in the existing scanner hooks, plus query-time checks | Publish → unpublish, trash, private, password, delete, exclude, exclusion in settings, answer type off: never returned, even with the index hook disabled (M1) |
+| 3. Fallback to 1.3.0 search | `LOCAL-SEARCH-ENGINE-DESIGN.md` §10 | Build pending or partial; tables missing; FULLTEXT missing; forced DB error; forced PHP exception; emergency switch: all answered by 1.3.0 search with the same results as 1.3.0 (M1) |
+| 4. Minimum evidence and relevance checks | `LOCAL-SEARCH-ENGINE-DESIGN.md` §7 | Unrelated questions → fallback (target 0 false answers); insufficient evidence → partial or fallback (M1, refined in M3) |
+| 5. Storage monitoring | `DATABASE-INDEX-DESIGN.md` §7 | Sizes reported for all plugin tables; threshold notice (basic in M1, full in M5) |
+| 6. Migration, upgrade and rollback tests | §5 and §9 of the same document | Every milestone: upgrade, rollback to the previous release and to 1.3.0, re-upgrade, uninstall |
+| 7. Performance on the Hostinger dev site | §3 below | After installation is approved (M1 onwards) |
+| 8. Preserve 1.3.0 functionality and conversation data | the rules in §1 | The full 1.3.0 regression suite on every milestone |
 
-## Milestone 2: synonyms, phrases and question understanding (1.5.0)
+## 3. Performance testing on the Hostinger dev site
 
-1. **Lexicon:**
-   - built-in groups extended (services, local business, hours, location, pricing, e-commerce, support)
-   - phrase synonyms ("google my business" ↔ "google business profile", "ppc" ↔ "pay per click")
-   - weights per relation
-2. **Admin "Related words":** phrase support (`google my business = google business profile`) and validation.
-3. **Question types:** definition, price, hours, location, how or steps, comparison, availability, list, contact. Recognised by rules; they feed the ranking bonuses and sentence scoring.
-4. **Conversation context:** pronoun and ellipsis rules ("how much is it?", "and the second one?") resolved from the subject of the visitor's previous answer, as in 1.1.0, extended with the question type.
+Our test server is faster than shared hosting, so Hostinger figures are required. This session cannot install
+plugins on the dev site. The procedure:
 
-**Tests:**
-- the synonym and phrase evaluation group
-- question-type unit tests
-- follow-up questions within one conversation and never across two guests
-- the regression suite
+1. Milestone 1 includes a **built-in benchmark** in diagnostics (capability `aicxa_manage`, nonce).
+   - It runs a fixed set of about 40 synthetic questions against the site's own index, with the new engine and the
+     1.3.0 search.
+   - It reports p50 and p95 latency, peak PHP memory, the number of candidates and the storage footprint.
+   - Nothing is sent anywhere. Benchmark questions are not stored as conversations.
+2. After you approve installing a milestone build on the dev site (installed by you, or by me if access is provided),
+   the benchmark runs there before and after the index build.
+3. **Optional, with explicit authorisation:** a temporary synthetic Knowledge Base (5,000 and 20,000 passages) on the
+   dev site. It is removed afterwards, and real content is never mixed in.
+4. Results go into each milestone's test results. Acceptance targets on Hostinger:
+   - p95 at or below the 1.3.0 search on the same site
+   - p95 under 300 ms at the dev site's size
+   - peak memory under 64 MB per chat request
 
-## Milestone 3: evidence-based answer composer and related questions (1.6.0)
+## 4. Milestones
 
-1. **Sentence extraction and scoring:** pronoun-aware neighbours, type cues, position.
-2. **Combining evidence:** near-duplicate removal, grouping by source, comparisons by subject, conflicting values shown separately with sources.
-3. **Citations:** a source link per section and a "Sources" list.
-4. **Sufficiency check after trimming:** downgrade to partial or fallback when the subject is lost.
-5. **Related-question suggestions:**
-   - from approved-rule keywords, question-shaped headings and FAQ blocks of the source pages
-   - up to 3 buttons, keyboard accessible, sent as the next message
-6. **Template-only connecting sentences:** an automated "no unsupported sentence" test checks every answer in the evaluation set.
+### Milestone 1 (1.4.0, schema 1.4.0): compact search index and BM25 ranking
 
-**Tests:**
-- every answer line occurs in a source passage or is a template
-- no answer on unrelated questions
-- partial answers name what is missing
-- suggestions come only from the site's own approved content
-- widget rendering and accessibility of the suggestion buttons in Chrome, Firefox and WebKit at 1440, 1024, 768 and 390 px
+1. **Tables:** `aicxa_search_index` and `aicxa_search_terms`, created by the safe migration (§2, safeguard 1).
+2. **`AICXA_Tokenizer`:** shared normalisation, stemming (existing stemmer), field weights, phrase tokens, the `x`
+   prefix and the cap.
+3. **`AICXA_Search_Index`:**
+   - per-record sync in the existing scanner hooks, including immediate invalidation
+   - relative `df` updates
+   - a batched background build with a time and memory budget
+   - version rebuilds and a daily rolling recount
+4. **`AICXA_Ranker`:**
+   - FULLTEXT candidates, with a LIKE degraded mode
+   - BM25 with field and synonym weights
+   - capped bonuses and grouping by page
+5. **Evidence and relevance checks:** coverage, subject present, normalised strength, allowed content.
+6. **Fallback guard** around step 3 of the reply flow, and the emergency switch.
+7. **PII flag at index time** (basic patterns; flagged passages excluded). The full review screen is in M4. Until then,
+   the Knowledge Base record screen shows the flag and lets an administrator approve, with an audit entry.
+8. **Diagnostics (basic):**
+   - index status, build progress and degraded mode
+   - fallback counts with reasons
+   - storage of all plugin tables, with the threshold notice
+   - the built-in benchmark
+9. **Synthetic evaluation corpus and question set**, with the metrics script.
 
-## Milestone 4: WooCommerce products and sensitive-information detection (1.7.0)
+**New tests:**
+- Tokenizer.
+- Index sync for each event, including invalidation with hooks disabled, and `df` correctness after concurrent syncs.
+- Ranking order: synonyms, phrases, fields, length.
+- Evidence checks.
+- Retrieval quality: hit@1, hit@3 and MRR per question group, compared with 1.3.0.
+- Fallback for every failure case.
+- Privacy: private, draft and password content; excluded and deleted; PII-flagged; answer types; visitor tables never
+  read by search.
+- Session isolation (two guests).
+- Admin permissions for the diagnostics actions.
+- Storage footprint and latency at about 100, 1,000, 5,000 and 20,000 passages; peak PHP memory.
+- Migration, upgrade, rollback and uninstall.
+- The full 1.3.0 regression on PHP 7.4, 8.3 and 8.4, MariaDB and MySQL 8, multisite.
 
-1. **Product retrieval** from local WooCommerce data (structured data already stored by the scanner):
-   - exact SKU and product-name lookup
-   - price and sale price (with the sale window), stock status, attributes, categories
-2. **Product answers:**
-   - built from the structured facts, in the store's currency format, with the product link
-   - "out of stock" is stated only when the data says so
-   - the stock quantity is never stated unless the store shows it publicly
-3. **Sensitive information in questions:**
-   - extended patterns: card numbers with a Luhn check, IBAN, credentials ("my password is…"), government ID formats
-   - the visitor is warned, the message is masked in storage and not used as context
-4. **Sensitive information in content:** the index-time check (`DATABASE-INDEX-DESIGN.md` §5), with the allow-list of public business details, flagged passages excluded from answers until approved.
+### Milestone 2 (1.5.0): synonyms, phrases and question understanding
 
-**Tests:**
-- product questions on WooCommerce fixtures: simple, variable, sale, out of stock, hidden or private, deleted
-- masking in storage
-- flagged-passage exclusion and approval
-- the regression suite
-
-## Milestone 5: admin search and indexing diagnostics (1.8.0)
-
-1. **Search test screen** (capability `aicxa_manage`, nonce-protected). Type a question and see:
-   - the analysis: terms, synonyms, phrases, question type
-   - the safety and approved-reply decision
-   - the candidates with their BM25 parts per term
-   - the evidence check result and the composed answer
-   - timing per step
-
-   Nothing from the test is stored as a visitor conversation.
-2. **Index health:**
-   - indexed passages compared with eligible passages
-   - stale and missing rows, terms, average length
-   - FULLTEXT on or off (degraded mode)
-   - build progress, last recount
-   - flagged passages
-3. **Actions** (all batched with progress, as in the 1.3.0 scanner screen):
-   - rebuild the index
-   - recount the statistics
-   - re-check sensitive content
-4. **Search analytics** (local):
-   - share of answered, partial and fallback replies
-   - top unanswered questions (aggregated; visitor identity never shown here)
-   - a button to turn an unanswered question into a new approved reply
+1. **Synonym groups:** from about 100 to about 250 (services, local business, hours, location, pricing, e-commerce,
+   support), with weights per relation.
+2. **Phrase synonyms:** built-in and admin (`google my business = google business profile`), validated.
+3. **Better word forms:** irregular forms and more endings.
+4. **Question classification by rules:** definition, price, hours, location, how or steps, comparison, availability,
+   list, contact, product.
+5. **Paraphrase retrieval:** question templates ("do you do X", "can you help with X", "I need X") are normalised to
+   the subject.
+6. **Follow-ups:** resolved from the visitor's own previous answer.
 
 **Tests:**
-- permissions for each role and nonce
-- no visitor data on the diagnostics screen other than aggregated question text
-- rebuild and recount correctness
-- browser tests of the screens
+- the business and service-language set (paraphrases, synonyms, word forms)
+- classification unit tests
+- follow-ups within one conversation and never across guests
+- no drop in any M1 metric
+- the full regression
 
-## Final: Phase 2 release candidate (2.0.0, or as agreed)
+### Milestone 3 (1.6.0): improved answer composition
 
-- the full benchmark at 1k, 5k and 20k passages, and on the dev site after approval
-- an evaluation report comparing 1.3.0 with 2.0.0
+1. **Sentence-level extraction from approved website text:**
+   - type cues and position
+   - pronoun neighbours
+   - a length budget
+2. **Compatible evidence from multiple sources:**
+   - near-duplicate removal
+   - grouping per source
+   - one section per subject for comparisons
+3. **Contradictions:**
+   - detected for the same fact (prices, hours, phone numbers, quantities for the same named item)
+   - never merged
+   - handled per the decision in §8, item 5
+4. **Source links per section, and a sources list.**
+5. **Related-question suggestions** (up to 3) from approved rules, question headings and FAQ blocks; accessible buttons.
+6. **Traceability:** every factual line copied from an approved passage, or a fixed template. Verified automatically
+   on every evaluation answer.
+
+**Tests:**
+- traceability across the whole evaluation set
+- multiple-source answers
+- contradictory fixtures
+- insufficient evidence after trimming
+- unrelated questions
+- suggestions only from approved content
+- widget rendering and accessibility (Chrome, Firefox, WebKit at 1440, 1024, 768 and 390 px)
+- the full regression
+
+### Milestone 4 (1.7.0): WooCommerce, sensitive content and privacy
+
+1. **WooCommerce questions from local data:**
+   - SKU and name lookup
+   - price and sale price within the sale window
+   - stock status, attributes, categories
+   - the product link
+   - a stock quantity only if the store shows it publicly; hidden, private and draft products never appear
+2. **Sensitive information in messages:** card numbers (Luhn), IBANs, credentials, government ID formats → a warning,
+   masking in storage, and no use as context.
+3. **Content PII review screen:**
+   - flagged passages, pattern names, masked matches, source page and link
+   - approve or revoke, with an audit entry
+   - an allow-list of public business details
+   - re-check after changes
+   - approval clears only the PII flag
+4. **Private and mixed questions:** more boundary patterns. The public part is answered, the private part refused
+   (1.3.0 behaviour extended).
+5. **Consent and visitor isolation:** unchanged and re-tested.
+
+**Tests:**
+- product fixtures: simple, variable, sale, out of stock, hidden, private, deleted
+- masking
+- flag, approve, revoke, re-flag on change; approval never exposes excluded or private content
+- mixed questions
+- prompt-injection fixtures
+- two guests
+- the full regression
+
+### Milestone 5 (1.8.0, schema 1.8.0): admin management, diagnostics and exports
+
+1. **Search and indexing diagnostics (full):**
+   - a "test a question" view showing each step, candidates, BM25 parts, the evidence decision and timings; nothing
+     stored as a conversation
+   - index health, flagged passages, fallback history
+   - rebuild and recount with progress
+2. **Storage monitoring (full):** history per build, a threshold notice, and the evaluation of the old FULLTEXT index
+   (decision 5).
+3. **Conversation management** (AI Customer Experience → Conversations; extends the existing 1.3.0 screen):
+
+   | Requirement | 1.3.0 | 1.8.0 |
+   |---|---|---|
+   | View all conversations, paginated | yes | kept |
+   | Search by conversation ID | exact ID | kept, also partial ID |
+   | Search by visitor name or email | yes | kept |
+   | Search by phone | no | added (digits only, so "402-555-0100" finds "(402) 555 0100") |
+   | Date-range filter | yes | kept |
+   | Status filter | tabs | kept |
+   | Transcript and visitor details | yes; contact details only for users who may view leads | kept; details only when collected and permitted |
+   | Bulk selection | close, reopen, archive, delete | plus export of the selected conversations |
+   | Individual download | no | CSV, PDF and JSON buttons on the transcript |
+   | Export controls | separate CSV Export page | export panel on the Conversations screen: selected, date range or current filters; format; contact details on or off |
+   | Feedback | notices | success and error notices; progress bar for background exports |
+
+4. **Formats:**
+   - **CSV:**
+     - one row per message with conversation columns (ID, status, start, end, source page, visitor fields if
+       permitted), message columns (time, role, type, text) and answer metadata (source type, cited pages)
+     - UTF-8 with BOM for Excel; works in Google Sheets
+     - formula-injection protection (the existing `cell()` rule, applied to every column)
+   - **PDF:**
+     - a printable transcript: conversation ID, visitor details when permitted, start date, each message with its
+       timestamp and role
+     - generated by a small built-in PHP PDF writer (no library, no service)
+     - all text written as escaped PDF string objects (`\\`, `(` and `)` escaped, control characters removed)
+     - character support is a decision (§8)
+   - **JSON:**
+     - `{ "conversation": {…metadata}, "visitor": {…if permitted}, "messages": [ {id, role, type, text, time (ISO 8601 UTC), source, links} ] }`
+     - built with `wp_json_encode`, with no HTML
+     - a schema version field
+5. **Individual and bulk exports:**
+   - individual: streamed
+   - bulk, small (up to 200 conversations or 5,000 messages): streamed in batches
+   - bulk, large: a background job (cron) writes in batches to a protected file, with a progress endpoint and a
+     protected download endpoint; files deleted 24 hours after download or on cancel; at most one running job per
+     administrator
+   - the limits are shown in the interface
+6. **Export security:**
+   - the capability `aicxa_export` (administrators by default; other roles only if explicitly granted) on every
+     screen, endpoint and download
+   - nonces
+   - server-side validation of every ID and filter
+   - jobs and files bound to the requesting user
+   - conversation IDs validated against the site's own tables, so no cross-site access on multisite
+   - consent and retention respected: erased or purged data cannot be exported
+   - contact details excluded unless chosen and permitted
+   - every export written to `aicxa_audit_log`: started, downloaded, failed and denied attempts
+7. **Conversation insights**, from local data only:
+   - total conversations
+   - most frequent questions (normalised text, grouped)
+   - unanswered questions (fallback and partial)
+   - common search terms
+   - frequently triggered fallback replies
+   - trends over time
+   - a button to turn an unanswered question into an approved reply
+
+   Visitor identities are never shown in these aggregates.
+8. **Phase 2 acceptance suite and checklist.**
+
+**Tests:**
+- individual CSV, PDF and JSON exports (content and escaping checked by parsing each file)
+- bulk selected, date-range and filtered exports
+- empty conversations
+- large datasets (5,000 conversations / 100,000 messages: memory stays bounded, background job completes)
+- CSV formula injection
+- PDF and JSON escaping with hostile text
+- unauthorized downloads: other roles, a missing or wrong nonce, another user's job, a guessed file name, direct file
+  access
+- cross-site isolation on multisite
+- privacy erasure and retention before export
+- audit entries for every case
+- diagnostics permissions
+- insights correctness
+- the full regression
+
+### Final: 2.0.0 (if justified)
+
+- a consolidated release after all milestones pass acceptance
+- the full benchmark and evaluation report comparing 1.3.0 with 2.0.0, including Hostinger results
+- the decision on the old FULLTEXT index
 - updated readme, deployment guide and acceptance checklist
-- the ZIP and its checksum; CI green; `develop` only until approval
 
-## Estimated effort
+## 5. Test matrix (every milestone, as applicable)
 
-Working sessions of the kind used for 1.1.0–1.3.0:
+- **Search quality:**
+  - exact, paraphrased, synonym and word-form questions
+  - multiple sources, ambiguous, irrelevant, insufficient evidence, contradictory content
+- **Privacy and security:**
+  - suspected personal information, unapproved passages
+  - private WordPress content, deleted and excluded content
+  - mixed public and private questions, prompt injection
+  - visitor session isolation, administrator permissions, unauthorized export attempts
+- **Database and performance:**
+  - small, medium and large Knowledge Bases
+  - incremental indexing
+  - migration from 1.3.0, rollback to the existing search
+  - storage footprint, query latency, PHP memory
+- **Exports (M5):**
+  - individual CSV, PDF and JSON; bulk; date filtering
+  - empty conversations, large datasets
+  - CSV formula injection, unauthorized downloads, privacy and retention enforcement
+- **Environments:**
+  - PHP 7.4, 8.3 and 8.4; MariaDB 10.11 and MySQL 8.0; WordPress 6.6 and 7.2; multisite
+  - Chrome, Firefox and WebKit for widget and admin screens
+  - Hostinger dev site for performance, after approval
+
+## 6. Estimated effort
+
+Working sessions like those for 1.1.0–1.3.0:
 
 | Milestone | Effort |
 |---|---|
-| 1 | 2 sessions |
-| 2 | 1 session |
-| 3 | 2 sessions |
-| 4 | 1–2 sessions |
-| 5 | 1–2 sessions |
-| Final | 1 session |
+| M1 | 2–3 sessions |
+| M2 | 1–2 sessions |
+| M3 | 2 sessions |
+| M4 | 2 sessions |
+| M5 | 3 sessions (exports and diagnostics) |
+| 2.0.0 | 1 session |
 
-## Decisions needed from review
+## 7. Approved decisions (16 December 2026 review)
 
-1. **The index design:** the stemmed-token table with FULLTEXT and PHP BM25 (recommended), or the posting-list table (faster at small sizes, 4× larger).
-2. **Version numbers:** 1.4.0 to 1.8.0 per milestone, then 2.0.0; or one 2.0.0 release at the end with the milestones on `develop` only.
-3. **Content PII flagging (Milestone 4):** exclude flagged passages from answers until approved (recommended), or only warn.
-4. **Evaluation data:** may the dev site's public pages be saved as test fixtures in the repository? They are public, but the repository is public too.
-5. **Removing the 1.3.0 raw-text FULLTEXT index:** about 120 MB at 20,000 passages. It is not planned in Phase 2; keep it (recommended) or plan its removal after the new index has proven itself in production.
+1. Compact stemmed index.
+2. Separate releases 1.4.0–1.8.0, then 2.0.0 if justified; every release a complete ZIP.
+3. PII-flagged passages excluded from answers until approved; approval never overrides other restrictions; a review
+   interface.
+4. No real dev-site content in the repository; synthetic or sanitised fixtures only.
+5. Keep the old FULLTEXT index for now; benchmark combined storage; evaluate removal after acceptance and once
+   rollback is no longer needed.
+6. Admin conversation history and export (CSV, PDF, JSON) in M5.
+
+## 8. Open decisions (for review)
+
+1. **PDF characters.** A built-in PDF writer with standard fonts supports Western European text (Latin-1/WinAnsi)
+   only. Other characters (for example emoji, Cyrillic, Asian scripts) would be replaced by "?", with a note in the
+   PDF; CSV and JSON keep the full text.
+   - Alternative: bundle an open-licence Unicode font (DejaVu Sans, about 700 KB, embedded per PDF). It adds about
+     700 KB to the ZIP and more code.
+   - **Recommendation:** Latin-1 for 1.8.0. The client and visitors write in English. Revisit if needed.
+2. **Who may export.**
+   - **Recommendation:** keep the existing `aicxa_export` capability, held by administrators only. Other roles get it
+     only if an administrator grants it explicitly, for example with a role-editor plugin.
+   - Alternative: add a settings screen for granting it.
+3. **Audit log retention.** Default 365 days, configurable, never shorter than 30 days. Should audit entries survive a
+   full uninstall? **Recommendation:** no, uninstall removes all plugin data, as today.
+4. **Large export storage.** Protected files in `uploads/aicxa-exports/`, deleted after 24 hours.
+   - Hostinger serves `.htaccess`, so the deny rule works there.
+   - On nginx hosts protection relies on random names and the admin-only download endpoint.
+   - **Recommendation:** accept. Alternative: no background exports; very large exports must be split by date.
+5. **Contradictory content.**
+   - **Recommendation:** show each conflicting statement with its source, plus a fixed note that the website gives
+     different information and the team can confirm. Never choose one value.
+   - Alternative: answer with the fallback (contact options) only.
+6. **Hostinger performance tests.** Who installs each milestone build on the dev site (you, or me with access), and
+   whether a temporary synthetic Knowledge Base may be created there for the 5,000 and 20,000-passage measurements.
+7. **The 1.3.0 CSV Export page.** Keep it alongside the new Conversations export panel (recommended, nothing removed),
+   or link it from the panel only.

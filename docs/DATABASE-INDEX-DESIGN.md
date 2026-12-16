@@ -1,149 +1,196 @@
 # Database and index design (Phase 2)
 
-**Status:** proposal for review.
+**Status:** revision 2, after the architecture review of 16 December 2026. Not implemented: no schema has been
+changed yet.
 
 **Principles:**
-- Add tables; never drop or rewrite existing tables or data.
-- The new index is derived data: it can always be rebuilt from `aicxa_knowledge` and `aicxa_knowledge_chunks`.
-- Each site (and each multisite subsite) has its own tables, via the WordPress table prefix.
+1. **Additive only.** Phase 2 creates new tables and options. It never drops, renames, rewrites or truncates an
+   existing table, column or row.
+2. **Derived data.** The search index can always be rebuilt from `aicxa_knowledge` and `aicxa_knowledge_chunks`.
+   Losing it never loses customer data.
+3. **One site, one set of tables.** Everything uses the site's WordPress table prefix (each multisite subsite has its
+   own).
 
-## 1. Existing tables (1.3.0, schema 1.3.0): unchanged
+## 1. Existing tables (schema 1.3.0): unchanged
 
-- `aicxa_knowledge`: one row per page, post or product. Status, inclusion, content hash, structured product data, overrides.
-- `aicxa_knowledge_chunks`: retrieval passages with heading path and content.
-  - FULLTEXT `ft_chunk(content)` stays, because the 1.3.0 retriever (the fallback during indexing) uses it.
-  - It costs about 120 MB at 21,000 passages. It is kept in Phase 2 and could be removed in a later version, after review, once the new index has run in production. That is not planned here.
-- `aicxa_knowledge.ft_content(title, extracted_content)`: unchanged.
-- Visitors, conversations, messages, activity, notes: untouched by Phase 2.
+| Table | Phase 2 use |
+|---|---|
+| `aicxa_knowledge` | Read. Approvals of PII-flagged passages are stored in its existing `manual_data` JSON column; no new column. |
+| `aicxa_knowledge_chunks`, FULLTEXT `ft_chunk(content)` | Read; the source for the compact index. **The FULLTEXT index is kept** for the 1.3.0 fallback and rollback (decision 5). |
+| `aicxa_knowledge` FULLTEXT `ft_content` | Kept, unchanged. |
+| `aicxa_visitors`, `aicxa_conversations`, `aicxa_messages`, `aicxa_activity`, `aicxa_notes` | Read by conversation management and exports (M5). Never written by search; never indexed. |
 
-## 2. New table: `{prefix}aicxa_search_index`
-
-One row per passage that may be used in answers.
+## 2. New table (M1, schema 1.4.0): `{prefix}aicxa_search_index`
 
 ```sql
 CREATE TABLE {prefix}aicxa_search_index (
-  chunk_id      bigint(20) unsigned NOT NULL,      -- = aicxa_knowledge_chunks.id
-  knowledge_id  bigint(20) unsigned NOT NULL,      -- = aicxa_knowledge.id
-  post_type     varchar(40)  NOT NULL DEFAULT '',  -- copied for fast answer-type filtering
-  heading_key   varchar(191) NOT NULL DEFAULT '',  -- normalised heading path, prefix searches
-  tokens        mediumtext   NOT NULL,             -- weighted stem tokens, see below
-  token_count   smallint(5) unsigned NOT NULL DEFAULT 0,   -- field-weighted length for BM25
-  pii_flag      tinyint(1)  unsigned NOT NULL DEFAULT 0,   -- content check result (§5)
-  index_version smallint(5) unsigned NOT NULL DEFAULT 1,   -- tokeniser/ranking version
-  chunk_hash    char(64)     NOT NULL DEFAULT '',  -- chunk content hash when indexed
+  chunk_id      bigint(20) unsigned NOT NULL,      -- aicxa_knowledge_chunks.id
+  knowledge_id  bigint(20) unsigned NOT NULL,      -- aicxa_knowledge.id
+  post_type     varchar(40)  NOT NULL DEFAULT '',
+  heading_key   varchar(191) NOT NULL DEFAULT '',  -- normalised heading path (prefix searches)
+  tokens        mediumtext   NOT NULL,             -- weighted stem tokens (format below)
+  token_count   smallint(5) unsigned NOT NULL DEFAULT 0,
+  pii_flag      tinyint(1)  unsigned NOT NULL DEFAULT 0,   -- 0 none, 1 flagged, 2 flagged and approved
+  pii_reason    varchar(40)  NOT NULL DEFAULT '',  -- pattern names only, never the matched value
+  index_version smallint(5) unsigned NOT NULL DEFAULT 1,
+  chunk_hash    char(64)     NOT NULL DEFAULT '',
   updated_at    datetime     NOT NULL,
   PRIMARY KEY  (chunk_id),
   KEY knowledge (knowledge_id),
   KEY post_type (post_type),
   KEY heading_key (heading_key),
+  KEY pii_flag (pii_flag),
   KEY index_version (index_version)
 ) {charset_collate};
-ALTER TABLE {prefix}aicxa_search_index ADD FULLTEXT KEY ft_tokens (tokens);   -- when supported
+-- Added after creation, only where the server supports InnoDB FULLTEXT:
+ALTER TABLE {prefix}aicxa_search_index ADD FULLTEXT KEY ft_tokens (tokens);
 ```
 
-**`tokens` format.** Space-separated stems, each prefixed with `x`, repeated by field weight:
+**`tokens` format:** space-separated stems, each prefixed with `x`, repeated by field-weighted frequency (capped at
+20). Phrase stems are joined with `_`. For example: `xlocal xlocal xlocal xseo xseo xseo xlocal_seo xgoogl xmap …`.
 
-```
-xlocal xlocal xlocal xseo xseo xseo xlocal_seo xgoogl xmap xbusi …
-```
+- The prefix keeps 2-letter stems above InnoDB's minimum token length.
+- It also stops InnoDB's own stop-word list from dropping meaningful stems.
 
-- The `x` prefix keeps 2-letter stems ("it", "ux") above InnoDB's minimum token length (3).
-- It also stops InnoDB's built-in stop-word list from dropping meaningful stems. Our own stop words are already removed.
-- Repetition carries the field-weighted term frequency. It is capped at 20 per token, so the column stays small and BM25 saturates naturally.
-- Phrase tokens join stems with `_`.
-
-**Why a separate table** instead of new columns on `aicxa_knowledge_chunks`:
-- adding FULLTEXT to a large existing table rebuilds it
-- a separate table can be dropped and rebuilt without touching the chunks the 1.3.0 code relies on
-- rollback to 1.3.0 simply ignores it
-
-**Measured size:** 29 MB table plus 14 MB FULLTEXT for 21,204 passages, about 2 KB per passage. That is a third of the existing raw-text FULLTEXT.
-
-## 3. New table: `{prefix}aicxa_search_terms`
-
-Statistics for the whole Knowledge Base.
+## 3. New table (M1, schema 1.4.0): `{prefix}aicxa_search_terms`
 
 ```sql
 CREATE TABLE {prefix}aicxa_search_terms (
-  term  varchar(64) NOT NULL,                 -- stem or phrase token, without the x prefix
-  df    int(10) unsigned NOT NULL DEFAULT 0,  -- passages containing the term
+  term varchar(64) NOT NULL,
+  df   int(10) unsigned NOT NULL DEFAULT 0,   -- passages containing the term
   PRIMARY KEY  (term)
 ) {charset_collate};
 ```
 
-- **Size:** about 5,000 rows at 21,000 synthetic passages (0.3 MB). Real sites stay well under 100,000 rows.
-- **Two numbers in an option** (`aicxa_search_stats`): `N` (indexed passages) and `avg_len` (average `token_count`). They are updated with every batch.
-- **Read path:** the query reads only the rows for its own terms (`WHERE term IN (…)`, at most 24 rows, primary key lookups).
+**Option `aicxa_search_stats`:** `N` (indexed passages), `avg_len`, `built_at`, `version`.
 
-## 4. Keeping the index up to date (incremental)
+## 4. New table (M5, schema 1.8.0): `{prefix}aicxa_audit_log`
 
-| Event | What happens to the search index |
-|---|---|
-| A page is indexed or re-indexed (existing scanner, `save_indexed`, `replace_chunks`) | After the chunks are saved, `AICXA_Search_Index::sync_knowledge( $id )` runs in the same request. Stale rows of that record are deleted, new passages are tokenised, and `df` is updated for removed and added terms (+1 or −1 per term per passage, `INSERT … ON DUPLICATE KEY UPDATE`). Measured cost: about 0.4 ms per passage. |
-| Manual override saved (Knowledge Base record) | Same: chunks are rebuilt by the existing code, then synced. |
-| Record excluded, unpublished, made private, deleted | Rows deleted (`DELETE … WHERE knowledge_id = %d`) and `df` decremented. Excluded content is also filtered at query time by `answer_where()`, so a missed update can never expose it. |
-| "Content types used in chat answers" changed | Nothing is rebuilt; the filter applies at query time through `post_type`. |
-| Tokeniser or lexicon version changes (plugin update) | `index_version` lower than current → background rebuild in batches of 200 passages per cron run. The old rows stay usable until replaced. |
-| Drift protection | A daily maintenance step recounts `df` for 2,000 terms per run (rolling), plus `N` and `avg_len`. A full recount is available in diagnostics. |
-
-**Concurrency:**
-- Sync of one record runs under the existing per-record processing lock (`locked_until`).
-- `df` updates are relative (+1 or −1), so two records indexed at the same time cannot overwrite each other's counts.
-- The daily recount corrects rare inconsistencies after crashes.
-
-## 5. Content check for sensitive data (index time)
-
-During tokenisation each passage is checked for patterns: emails, phone numbers, card-like numbers (with a Luhn check), IBAN, API-key-like strings.
-
-- **Allow-list:** the business email and phone from the Contact Options settings (1.3.0), plus admin-added exceptions.
-- Any other match sets `pii_flag = 1`. Flagged passages are excluded from answers (`AND s.pii_flag = 0`) and listed in diagnostics with the reason, so an administrator can fix the page or approve the passage.
-- An approval is stored on the knowledge record (`manual_data`) and survives re-indexing while the passage hash is unchanged.
-
-## 6. Search queries
-
-**Candidates** (FULLTEXT available):
+This is a separate table because `aicxa_activity` is visitor-scoped and purged by visitor retention, while an export
+audit trail must outlive the data it describes.
 
 ```sql
-SELECT s.chunk_id, s.knowledge_id, s.token_count, s.tokens
-FROM {p}aicxa_search_index s
-INNER JOIN {p}aicxa_knowledge k ON k.id = s.knowledge_id
-WHERE {answer_where()} AND s.pii_flag = 0 AND s.index_version = %d
-  AND MATCH(s.tokens) AGAINST (%s IN NATURAL LANGUAGE MODE)
-LIMIT 150;
+CREATE TABLE {prefix}aicxa_audit_log (
+  id          bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  user_id     bigint(20) unsigned NOT NULL DEFAULT 0,   -- WordPress user who acted
+  action      varchar(40)  NOT NULL DEFAULT '',         -- export_started, export_downloaded, export_failed,
+                                                        -- export_denied, pii_approved, pii_revoked, index_rebuilt …
+  object_type varchar(20)  NOT NULL DEFAULT '',         -- conversation, export, passage, index
+  object_ref  varchar(64)  NOT NULL DEFAULT '',         -- conversation ID, export job ID, chunk ID
+  details     text DEFAULT NULL,                        -- JSON: format, counts, filters, contact details on/off
+  ip_hash     char(64)     NOT NULL DEFAULT '',         -- salted hash, never the IP itself
+  created_at  datetime     NOT NULL,
+  PRIMARY KEY  (id),
+  KEY user_created (user_id, created_at),
+  KEY action_created (action, created_at)
+) {charset_collate};
 ```
 
-**Statistics:** `SELECT term, df FROM {p}aicxa_search_terms WHERE term IN (…)`.
+- **What is never stored:** visitor contact details and message text. Filters are stored as entered by the
+  administrator; a search for an email address is stored masked.
+- **Retention:** separate setting, default 365 days (see the open decision in the plan).
 
-**Passage text for answers:** `SELECT id, content, heading_path … FROM aicxa_knowledge_chunks WHERE id IN (top 9)`.
+**Export jobs** need no table. Job state lives in a non-autoloaded option per job, `aicxa_export_job_{id}`, holding
+the status, progress, filters, format, file name, owner user ID and expiry. Files are covered in §8.
 
-All values go through `$wpdb->prepare()`. The `IN` lists are built from placeholders, never interpolated.
+## 5. Safe, additive migration
 
-## 7. Migration, rollback, uninstall
+`AICXA_Database::install()` (dbDelta, the upgrade lock and retry logic from 1.0) is extended. It does not create a new
+mechanism.
 
-**Schema version:** `AICXA_DB_VERSION` 1.3.0 → 1.4.0.
+| Step | What happens | If it fails |
+|---|---|---|
+| 1 | Run `CREATE TABLE` (dbDelta) for the new tables only. dbDelta adds; it never drops. | The schema version is **not** raised. The error is recorded (`aicxa_db_last_error`), retried after an hour as in 1.0, and shown in System Status. 1.3.0 search keeps answering. |
+| 2 | Verify the tables and columns exist. | Same as step 1. |
+| 3 | Add FULLTEXT `ft_tokens` where supported; record `aicxa_search_fulltext = yes/no`. | `no` means degraded mode (LIKE). This is not an error. |
+| 4 | Raise `aicxa_db_version` to 1.4.0 (later 1.8.0). | — |
+| 5 | Set `aicxa_search_build = {status: pending, last_chunk: 0, version}`. The background build starts (§6). | — |
 
-**Upgrade (the existing `AICXA_Database::install()`, dbDelta and the lock):**
-1. Create the two tables, then add FULLTEXT where supported. The result is recorded in a new option, `aicxa_search_fulltext`.
-2. Set `aicxa_search_build = {status: pending, last_chunk: 0}`. The background job indexes all eligible chunks in batches of 200, in cron and admin requests, with a time budget of 2 s per batch.
-3. Until the build reports complete, `AICXA_Responder::answer()` keeps using the 1.3.0 retriever, so there is no gap in service.
+- **Nothing else changes** during migration: no existing row is updated or deleted, and no existing index is altered.
+- **Interrupted upgrade:** the lock is released after a timeout; the next request resumes. This is the 1.0 mechanism,
+  covered by existing tests.
 
-**Rollback** to 1.3.0 by uploading the older ZIP:
-- 1.3.0 never reads the new tables.
-- Its database check sees schema 1.4.0 ≥ 1.3.0 and does nothing.
-- All existing data is untouched.
+## 6. Building and keeping the index current
 
-**Re-upgrade:** the tables are kept. Rows with an older `chunk_hash` are re-synced by the version and hash check.
+**Initial and version builds:**
+- Batches of 200 passages, in cron and in admin page loads.
+- Each batch has a 2-second time budget and a memory guard: it stops early if more than 70% of `memory_limit` is used.
+- Progress is stored in `aicxa_search_build`.
+- The new search is used only when the status is `complete` and the version matches.
 
-**Uninstall:** both tables and the options `aicxa_search_stats`, `aicxa_search_build` and `aicxa_search_fulltext` are added to the uninstaller's lists, which already remove all plugin data.
+**Incremental updates, in the same request as the existing scanner action:**
 
-**Multisite:** per-site tables are created on activation for each site, as in 1.3.0.
+| Event | Index action |
+|---|---|
+| Page or product indexed or re-indexed; manual override saved | Rows for the record are replaced; `df` adjusted (+1 or −1 per term per passage). About 0.4 ms per passage. |
+| **Unpublished, trashed, made private or password-protected, deleted, excluded, or excluded by settings** | **Immediate invalidation**, in the hook that already removes the chunks (`source_unavailable`, `delete_for_post`, `set_excluded`): `DELETE FROM aicxa_search_index WHERE knowledge_id = %d` and `df` decremented. |
+| Query-time protection | Every search joins `aicxa_knowledge` and applies `answer_where()` (included, published, indexed, allowed type), `pii_flag <> 1`, and the current `index_version`. A row that survived a failed hook is still never returned. |
+| Content types for answers changed | No rebuild; filtered at query time. |
+| Tokeniser or lexicon version change | Background rebuild; old rows are usable until replaced. |
+| Drift protection | Daily rolling recount of `df` (2,000 terms per run), plus `N` and `avg_len`. A full recount is available in diagnostics. |
 
-## 8. Storage estimate
+**Concurrency:**
+- Per-record syncs run under the existing record lock.
+- `df` changes are relative.
+- The recount repairs rare inconsistencies.
 
-| Passages | Search index | FULLTEXT on tokens | Terms table | Notes |
+## 7. Storage monitoring
+
+Diagnostics show size per table (data and index, from `information_schema.TABLES`) for every plugin table, including:
+- the old FULLTEXT on chunks
+- the new index and its FULLTEXT (InnoDB auxiliary tables, where the server reports them)
+- the terms table
+- the audit log
+
+Each is shown with its share of the database, and the figures are recorded at each full build.
+
+A notice appears when the plugin's tables exceed a threshold: 250 MB by default, or 25% of the database, configurable.
+
+**Measured at 21,200 synthetic passages:**
+
+| Item | Size |
+|---|---|
+| Chunks | 40 MB |
+| Knowledge | 13 MB |
+| Old raw-text FULLTEXT | 120 MB |
+| New index | 29 MB |
+| New FULLTEXT | 14 MB |
+| Terms | 0.3 MB |
+| **Total** | **≈ 216 MB** |
+
+**Expected for a site like the dev site** (~100 passages): about 1 MB in total.
+
+The future evaluation of removing the old FULLTEXT (decision 5) will use these figures.
+
+## 8. Export files (M5)
+
+- **Small exports** (individual conversations, or up to 200 conversations or 5,000 messages) are **streamed directly**
+  to the browser in batches, as the 1.3.0 CSV export already does.
+- **Large exports** run as background jobs. Batches of 200 conversations are appended to a file:
+  - under `wp-content/uploads/aicxa-exports/`, with a random 32-character name
+  - the folder has an `index.php` and an `.htaccess` deny rule
+  - the file is never linked directly
+  - the download is served only through an admin endpoint that checks the capability, the nonce and the job owner
+- Files are deleted after download plus 24 hours, or on job cancel, by cron.
+- **If the uploads folder is not writable:** large exports are refused with a clear message to narrow the filters.
+  Nothing is held in memory.
+
+## 9. Rollback and uninstall
+
+| Case | What happens |
+|---|---|
+| **Rollback** to 1.3.0 (upload the older ZIP) | 1.3.0 never reads the new tables. Its database check sees schema 1.4.0 or later, which is not lower than 1.3.0, and does nothing. Conversations, visitors, leads, the Knowledge Base and settings are untouched, and search works as in 1.3.0. |
+| **Re-upgrade** | The tables are kept. Rows with an older version or `chunk_hash` are re-synced. |
+| **Uninstall** (existing uninstaller lists) | The new tables, options, export jobs and export folder are removed together with all other plugin data, as today. Deactivation removes nothing. |
+
+## 10. Storage estimate
+
+| Passages | Compact index | FULLTEXT on tokens | Terms | Old raw-text FULLTEXT (kept) |
 |---|---|---|---|---|
-| 1,000 (small business site) | ~2 MB | ~1 MB | < 0.1 MB | |
-| 5,000 | ~7 MB | ~4 MB | ~0.2 MB | |
-| 20,000 (large WooCommerce catalogue) | ~29 MB | ~14 MB | ~0.3–2 MB | measured at 21,204 synthetic passages |
+| 100 (dev site) | < 0.5 MB | < 0.5 MB | < 0.1 MB | < 1 MB |
+| 1,000 | ~2 MB | ~1 MB | < 0.1 MB | ~6 MB |
+| 5,000 | ~7 MB | ~4 MB | ~0.2 MB | ~28 MB |
+| 20,000 | ~29 MB | ~14 MB | ~0.3–2 MB | ~120 MB |
 
-The dev site (26 pages, about 100 passages) will need well under 1 MB.
+The sizes at 1,000 and 5,000 passages, and for the old FULLTEXT at 100 passages, are extrapolated from the
+21,200-passage measurement; they will be measured in M1.

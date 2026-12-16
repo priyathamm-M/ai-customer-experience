@@ -1,121 +1,164 @@
 # Zero-cost architecture: AI Customer Experience Assistant, Phase 2
 
-**Status:** proposal for review. No code has been written for it.
+**Status:** revision 2, after the architecture review of 16 December 2026. The review provisionally approved the
+architecture; this revision adds the safeguards and features it asked for.
 
-**Base:** version 1.3.0 on `develop` (commit 9bee384).
+**Implementation has not started.** Milestone 1 begins only after explicit approval of this revision.
+
+**Base:** version 1.3.0 on `develop` (plugin code at 9bee384).
 
 **Companion documents:** `LOCAL-SEARCH-ENGINE-DESIGN.md`, `DATABASE-INDEX-DESIGN.md`, `PHASE-2-IMPLEMENTATION-PLAN.md`.
 
-## 1. Decision
+## 1. What this product is and is not
 
-The plugin answers visitors using only:
-- the site's own WordPress database
-- PHP code shipped in the plugin ZIP
+**What it is.** A **zero-external-API-cost, locally operated WordPress chatbot.** Every reply is produced on the
+site's own server, from:
+- the site owner's approved replies
+- fixed built-in rules
+- a local search of the site's own published content
 
-There is no paid or external service of any kind: no AI API (OpenAI, Anthropic, Google, Cohere…), no embedding service, no vector database, no search SaaS, no hosted model and no model downloaded to the server.
+**What it is not.** It is **not a generative AI system**:
+- it does not write new text
+- it does not reason or understand language the way a large language model does
+- it never calls an AI service
 
-Phase 2 improves the existing local engine into a proper search and answer system, using:
-- BM25 relevance ranking
-- word forms and synonym dictionaries
-- passage and sentence extraction
-- evidence checks before answering
-- related questions and source links
-- WooCommerce product data
-- admin diagnostics
+The product name "AI Customer Experience Assistant" is a business decision and is unchanged. Everywhere the plugin
+describes how replies are made, it uses the accurate wording:
 
-The running cost stays zero. The plugin keeps working on any WordPress host that runs 1.3.0 today: PHP 7.4–8.4, MySQL 5.7+/8.0 or MariaDB 10.3+.
+| Where | Wording (unchanged from 1.3.0 unless noted) |
+|---|---|
+| Chat widget | Each reply is labelled "Automated reply". The optional banner says replies "come from approved answers and a search of this website, not from a person or AI". |
+| Assistant introduction | "I provide automated answers about our services, hours and how to reach the team." |
+| Admin screens, readme, docs | "local search", "approved replies", "website content". Never "AI-generated", "ChatGPT-like", "smart AI answers", "understands any question". |
+| Phase 2 additions (diagnostics, exports) | The same. Search diagnostics show the matching words and scores that explain each result. |
 
-## 2. What this means in practice
+## 2. Approved decisions
 
-| | Phase 2 (local) | What it is not |
+| # | Decision | Status |
 |---|---|---|
-| Understanding a question | Keywords, phrases, word forms (hosting/host/hosted) and synonym groups (price/cost/fee). Question type: price, hours, comparison, example, steps… Context from the same conversation. | Not language understanding. A wording with no shared or related words cannot be matched. |
-| Finding content | BM25 ranking of indexed passages from the site's published pages, posts (if allowed) and WooCommerce products. | Not semantic or vector search. |
-| Writing the answer | Sentences and sections copied from the best passages, combined in a fixed format, with source links. A short fixed connecting sentence may be added. | Not generated text. Nothing is paraphrased, summarised in new words or invented. |
-| When unsure | It says it could not find an approved answer and shows the contact options. | It does not guess. |
+| 1 | Search index: the **compact stemmed index**. Stemmed tokens per passage, FULLTEXT on the tokens, Knowledge Base–wide word statistics, BM25 scored in PHP. | Approved |
+| 2 | Versioning: one release per milestone, **1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0**, then a consolidated **2.0.0** if justified. Every release is a complete, installable plugin ZIP. | Approved |
+| 3 | Personal information in content: passages that may contain personal information are **flagged automatically and excluded from public answers until an administrator approves them**. Approval never overrides other privacy, access-control or legal restrictions. A review screen shows each flagged passage and its source. | Approved |
+| 4 | Test data: **no real dev-site content in the public repository.** Synthetic or sanitised fixtures only. Real content may be used only with explicit authorisation, and only in a private test environment. | Approved |
+| 5 | The existing raw-text FULLTEXT index (`ft_chunk`) is **kept** for compatibility and rollback. Combined storage is benchmarked and monitored. Removal is evaluated only after the new engine passes acceptance testing and rollback is no longer required. | Approved |
+| 6 | New feature: **administrator conversation history and export** (CSV, PDF, JSON; individual and bulk). | Required, in Milestone 5 |
 
-Visitor-facing wording stays as in 1.3.0: "automated replies", "a search of this website", "not from a person or AI". Admin screens and readme call this local search. The plugin must never describe itself as "AI-generated" or "ChatGPT-like". The product name "AI Customer Experience Assistant" is unchanged; whether the name stays is a business decision outside this document.
+## 3. Constraints
 
-## 3. How a reply is produced
+- **Running cost:** none. No paid or external service: no AI API (OpenAI, Anthropic, Google, Cohere…), no embedding
+  service, no vector database, no search SaaS. No model is hosted on, or downloaded to, the server.
+- **Dependencies:** PHP and SQL that WordPress already uses. No Composer package or library is needed at runtime;
+  nothing is downloaded at runtime.
+- **Hosting:** shared WordPress hosting such as Hostinger: PHP 7.4–8.4, MySQL 5.7+/8.0 or MariaDB 10.3+. The plugin
+  keeps working without FULLTEXT support, in a slower degraded mode.
+- **Per installation:**
+  - each site (and each multisite subsite) has its own tables, Knowledge Base, dictionaries, settings, statistics
+    and exports
+  - nothing is shared between installations
+  - one site can never read or export another site's records
+- **Rules from the review:**
+  - all work stays on `develop`; `main` is not modified
+  - no GitHub release, no deployment to client or production sites, no deleted tables, and the 1.3.0 search
+    fallback is not removed
+  - every release waits for explicit approval
+
+## 4. How a reply is produced
 
 ```
 Visitor message
   │
-  ├─ 0. Safety: privacy help; information boundary (1.3.0, extended in Phase 2)
+  ├─ 0. Safety: privacy help; information boundary; sensitive data in the message (1.3.0, extended in M4)
   ├─ 1. Approved predefined replies (1.3.0 ranking: exact → phrase → all words)
   ├─ 2. Built-in replies (identity, person, follow-up, approval, contact…)
-  ├─ 3. Local search (Phase 2)
-  │      a. Question analysis: terms, phrases, question type, conversation context
-  │      b. Candidate passages: FULLTEXT on the stemmed search index (LIKE fallback)
-  │      c. BM25 ranking with field weights, synonyms, phrase and intent signals
-  │      d. Evidence check: enough of the question covered by strong-enough passages?
-  │      e. Answer composer: extract, combine, cite (or a partial answer that says what is missing)
-  │      f. Related questions: approved rule keywords and headings from the same pages
+  ├─ 3. Local search
+  │      a. Question analysis: terms, phrases, synonyms, question type, own-conversation context
+  │      b. Candidate passages from the compact index ─┐  index unavailable, incomplete or failing:
+  │      c. BM25 ranking                                │  → 1.3.0 search (unchanged, always kept)
+  │      d. Minimum evidence and relevance checks       │
+  │      e. Deterministic answer composer, source links ┘
+  │      f. Related questions from approved content
   └─ 4. Safe fallback with contact options
 ```
 
-Steps 0–2 and 4 exist in 1.3.0 and stay first. Phase 2 replaces step 3's internals. It keeps step 3's inputs and outputs (`AICXA_Responder::answer()`), so everything around it keeps working:
-- the widget and REST API
-- transcripts and analytics
-- the `aicxa_chat_reply` filter
+**Failure isolation.** Step 3 runs inside a guard:
+- If the new index is missing, still being built, of an older version, or raises a database or PHP error, the request
+  uses the 1.3.0 search instead.
+- If that also fails, the visitor gets the fallback reply.
+- An error never breaks the chat, and an error message never reaches the visitor.
+- The failure is recorded for administrators in diagnostics.
 
-## 4. Components and where they live
+**Content limits.** Only published, included, indexed, approved content of the content types chosen for answers is
+used:
+- unpublished, excluded and deleted content is invalidated immediately
+- visitor messages, leads and conversations are never indexed or searched
 
-| Component | 1.3.0 | Phase 2 |
-|---|---|---|
-| Content scanner, chunker, change detector | `includes/scanner/*`, about 1,200-character chunks | Kept. Each indexed chunk is also written to the new search index. |
-| Word handling | `AICXA_Lexicon`: light English stemmer, about 100 related-word groups, admin "Related words" | Kept. More groups, phrase synonyms, weights per relation. |
-| Question analysis | `AICXA_Query_Analyzer`: terms, facets, flags | Kept. Adds phrases, question type, a context resolver. |
-| Retrieval | `AICXA_Retriever`: candidates from FULLTEXT on raw text plus `LIKE` scans; rarity computed over the candidates only | New `AICXA_Search_Index` and `AICXA_Ranker` (BM25 with Knowledge Base–wide statistics). The old retriever stays as a fallback while the index is built. |
-| Answer building | `AICXA_Answer_Composer`: passage and line based | Extended: sentence-level evidence, de-duplication, evidence check, citations, related questions. |
-| Products | Product facts written into chunk text | Product lookup from structured data: SKU, price, stock, attributes, categories. |
-| Admin | Knowledge Base list and record, "Used in chat answers" (1.3.0) | New Search diagnostics: test a question, see each step, index health, rebuild. |
+## 5. Components
 
-All data is stored in the site's own database tables. On multisite, each site has its own tables, Knowledge Base, settings and statistics, as today.
+| Component | 1.3.0 | Phase 2 | Milestone |
+|---|---|---|---|
+| Scanner, chunker, change detector | kept | also writes each passage to the compact index | M1 |
+| Compact search index, word statistics, BM25 ranker, evidence check | — | new | M1 |
+| Storage and performance diagnostics (basic) | — | index status, sizes of all plugin tables including the old FULLTEXT, timings | M1 |
+| Lexicon: stemmer, synonyms, phrases; question types | stemmer, ~100 groups, admin Related words | extended | M2 |
+| Answer composer | passage and line based | sentence-level evidence, multiple sources, citations, contradiction handling, related questions | M3 |
+| WooCommerce products | facts in chunk text | lookup from structured product data | M4 |
+| Sensitive data: questions and content | information boundary | extended detection; flagged-content review screen | M1 (flag), M4 (review UI and patterns) |
+| Search and indexing diagnostics, storage monitoring | — | full screens | M5 |
+| Conversation management and exports (CSV, PDF, JSON), export audit log, conversation analytics | list, transcript, CSV export page | individual and bulk downloads, background jobs, audit, insights | M5 |
 
-## 5. Why this approach
+## 6. Why the compact stemmed index
 
-**What was measured.** On 16 December 2026, local test site only, synthetic pages with realistic English vocabulary, MariaDB 10.11, PHP 8.3. Details and the scripts are in `LOCAL-SEARCH-ENGINE-DESIGN.md` §8.
+Measured on 16 December 2026, on a local test site with synthetic data. Details are in `LOCAL-SEARCH-ENGINE-DESIGN.md`
+§9.
 
-| Knowledge Base size | 1.3.0 search, median / p95 | Full posting-list BM25 index, median / storage | Proposed stemmed index + BM25, median / storage |
+| Knowledge Base size | 1.3.0 search, median / p95 | Full posting-list BM25, median / storage | Compact stemmed index + BM25, median / storage |
 |---|---|---|---|
 | ~1,100 passages | 101 / 131 ms | 5 ms / 6 MB | — |
 | ~5,300 passages | 143 / 180 ms | 20 ms / 49 MB | — |
-| ~21,200 passages | 330 / 429 ms | 97 ms / **170 MB** | **37 ms / 43 MB** (29 MB table + 14 MB FULLTEXT) |
+| ~21,200 passages | 330 / 429 ms | 97 ms / 170 MB | **37 ms / 43 MB** |
 
-**What the numbers show:**
-- **1.3.0 slows down as content grows.** The search uses `LIKE '%word%'` scans and re-stems every candidate passage on every question.
-- **1.3.0 rarity weights are unreliable.** They are computed over the candidate set only, not the whole Knowledge Base.
-- **The existing FULLTEXT index on raw passage text is large:** 120 MB for 21,200 passages.
-- **A classic posting-list index is fast but too large for shared hosting.** It stores one row per (word, passage).
-- **The proposed design is fast and small.** It stores each passage's weighted word stems once, puts a FULLTEXT index on them to find candidates, keeps a small Knowledge Base–wide word-frequency table for BM25, and scores the top 150 candidates in PHP. This was the fastest of the three at 21,000 passages and about a quarter of the posting-list size. Its precision@1 is the same as 1.3.0's best on the benchmark (24/30).
+At 21,200 passages, the existing raw-text FULLTEXT index (kept, decision 5) used 120 MB, and the chunk table 40 MB.
+
+**Combined plugin storage during Phase 2** at that size: chunks and knowledge (~53 MB), the old FULLTEXT (~120 MB) and
+the new index (~43 MB), about 216 MB. A small business site with about 100 passages needs about 1 MB in total.
+Diagnostics report these figures for each site (§5).
 
 **Ruled out:**
 - external services (cost, privacy, the client's decision)
 - vector or embedding search (needs a model or a service)
-- running a model on the server (Hostinger shared hosting: memory and CPU limits, and the client's decision)
-- Elasticsearch, Meilisearch or SQLite FTS5 (not available on standard WordPress hosting, or adds a dependency the site must run)
+- running a model on the server (shared hosting limits, the client's decision)
+- Elasticsearch, Meilisearch or SQLite FTS5 (not available on standard WordPress hosting)
 
-## 6. Constraints the design respects
+## 7. Privacy and security principles (all milestones)
 
-1. **No new dependency.** Pure PHP and SQL that WordPress already uses. No Composer package is needed at runtime, and nothing is downloaded at runtime.
-2. **Existing tables and data are kept.** Phase 2 adds two tables and fills them from existing chunks. It deletes nothing. Rollback to 1.3.0 works, because 1.3.0 ignores the new tables. Uninstall removes them with the rest.
-3. **Works while indexing.** Until the new index is complete, the 1.3.0 retriever answers, so a site is never without search. Indexing runs in small batches: background cron plus the admin "Rebuild" button.
-4. **Bounded cost per request.**
-   - At most 150 candidates are scored.
-   - At most 24 query stems are used.
-   - Answers use at most 3 sources and about 1,800 characters.
-   - Target: p95 under 150 ms at 20,000 passages on typical shared hosting. Our test server is faster than Hostinger, so this will be measured on the dev site after deployment.
-5. **Privacy.**
-   - Only published, included and indexed content is searched (`answer_where()`, as in 1.3.0).
-   - Visitor messages, leads and conversations are never indexed.
-   - Conversation context is read only from the visitor's own conversation.
-   - The 1.3.0 information boundary runs before search.
-6. **One site, one index.** No data leaves the site and nothing is shared between installations. Each site's configuration and dictionaries are independent.
+1. **Least data:** only what an answer or an export needs is read.
+2. **Visitor isolation:** a visitor reads only their own conversation (token plus ownership check, 1.3.0). Conversation
+   context comes only from that conversation.
+3. **Administrator access:**
+   - capability checks on every admin screen, AJAX, REST and admin-post action
+   - nonces on every state-changing or exporting request
+   - server-side validation of every parameter
+4. **Exports:**
+   - require `aicxa_export`; administrators only by default
+   - contact details are left out unless the administrator chooses to include them
+   - CSV formula-injection protection; correct escaping in PDF and JSON
+   - files are protected and deleted after 24 hours
+   - every export is written to an audit log
+5. **Consent and retention:** the 1.3.0 rules stay in force. Data removed by retention or privacy erasure cannot be
+   exported. Visitor data is never added to the search index.
+6. **Content PII flags:** they exclude passages from answers until approved. Approval clears only the PII flag; every
+   other rule still applies (excluded, private, unpublished, answer content types, information boundary).
+7. **Prompt injection:** a deterministic engine has no instructions to subvert. Text in pages or messages such as
+   "ignore previous instructions" is treated as ordinary text, and tests confirm it changes nothing.
 
-## 7. Honest limits
+## 8. Honest limits
 
-- **Wording.** Questions phrased with words that appear nowhere on the site and in no synonym group get the fallback. Administrators can add synonym groups and approved replies.
-- **Language.** English only for stemming and synonyms. Other languages fall back to exact-word matching.
-- **Answers are made of the site's own sentences.** If a page is badly written or out of date, so is the answer. The evidence check reduces wrong answers but cannot judge truth.
-- **No reasoning.** The engine cannot calculate, compare numbers across pages, or follow instructions in a question. Comparisons are shown side by side from the pages, as in 1.1.0.
+- **Wording.** Questions using words that appear nowhere on the site and in no synonym group get the fallback.
+  Administrators can add synonyms and approved replies.
+- **Language.** English stemming and synonyms only. Other languages match exact words.
+- **Answers come from the site's own sentences.** Outdated or unclear pages give outdated or unclear answers. The
+  evidence check reduces wrong answers but cannot judge truth.
+- **No calculation or reasoning across pages.** Comparisons are shown side by side; conflicting statements are never
+  merged.
+- **Performance** was measured on a faster test server. Hostinger figures will be measured on the dev site after
+  installation is approved (`PHASE-2-IMPLEMENTATION-PLAN.md` §3).
