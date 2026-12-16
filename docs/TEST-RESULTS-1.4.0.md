@@ -2,7 +2,8 @@
 
 ## What was tested
 
-- **ZIP:** `ai-customer-experience.zip`, version 1.4.0. The SHA-256 is at the end of this document.
+- **ZIP:** `ai-customer-experience.zip`, version 1.4.0, 209 files. SHA-256
+  `a82d494cffe8f3d98346aa21b24530f60cc7888f9899d8a087180d0629e26d37`.
 - **Software:**
   - WordPress 7.2 and 6.6, WooCommerce 11.3.2, Elementor 4.0.8
   - PHP 7.4.33, 8.3.6 and 8.4.28
@@ -357,9 +358,20 @@ have many more distinct words, so the terms table will be larger and the token c
 |---|---|
 | File | `ai-customer-experience.zip` |
 | Version | 1.4.0 (schema 1.4.0) |
-| Files | FILES_PLACEHOLDER |
-| SHA-256 | `SHA_PLACEHOLDER` |
-| Built from | `develop` commit COMMIT_PLACEHOLDER |
+| Files | 209 |
+| SHA-256 | `a82d494cffe8f3d98346aa21b24530f60cc7888f9899d8a087180d0629e26d37` |
+| Built from | `develop` commit abaf37d (the documentation commit after it does not change the ZIP: docs are not packaged and the file timestamps come from the last plugin-file commit) |
 
 **Final ZIP re-check.** These suites were re-run against the final ZIP:
-FINAL_CHECK_PLACEHOLDER
+
+| Suite | Result |
+|---|---|
+| search index (`search.php`) | 100 passed, 0 failed |
+| retrieval (1.1 regression) | 63 passed, 0 failed |
+| client feedback (1.3 regression) | 101 passed, 0 failed |
+| quality evaluation | 14 passed, 0 failed |
+| admin screens in Chrome | 22 passed, 0 failed |
+| upgrade 1.3.0 → 1.4.0 → rollback → 1.4.0 | 32 checks plus 3 ZIP uploads, all passed |
+| failed migration, retry, uninstall | 20 checks plus 1 ZIP upload, all passed |
+
+No plugin entries in the PHP debug log.
